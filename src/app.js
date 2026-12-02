@@ -979,6 +979,8 @@ A.ativarPush=async function(el){
 /* ================= TESTE DE NIVELAMENTO ================= */
 function diagAno(ano){ return ANOS.indexOf(ano)>=0?ano:'6º ano'; }
 function diagKid(ano){ return diagAno(ano)==='4º ano'||diagAno(ano)==='5º ano'; }
+// 4º ano faz o nivelamento em escada (NIV4, em jogos.js): do 1º ao 5º ano, sem Português
+function diagEscada(ano){ return diagAno(ano)==='4º ano'; }
 // o teste vale para o ano em que foi feito; se o professor mudou o ano do aluno, ele faz de novo
 function diagValido(al){ var g=al&&al.diagnostico; if(g==null) return false; var ano=diagAno(al.ano);
   if(g.ano) return g.ano===ano;
@@ -990,8 +992,8 @@ function vDiag(){
   var d=ST.diag;
   if(!d||d.fim===undefined&&!d.qs){ ST.diag=d={inicio:true}; }
   if(d.inicio){
-    var n=diagTopics(ST.me.ano).length;
-    if(diagKid(ST.me.ano)){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Eu sou a Corujinha. Vamos ver o que você já sabe'+(diagComPt(ST.me.ano)?' de matemática e português':' de matemática')+' do <b>'+esc((diagTopics(ST.me.ano)[0]||{}).ano||diagAno(ST.me.ano))+'</b>? 🎯</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+n+' perguntinhas de Matemática</b>'+(diagComPt(ST.me.ano)?' e depois <b>12 de Português</b>':'')+', uma de cada vez.</li><li>Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Agora não</button>'}); return; }
+    var esc4=diagEscada(ST.me.ano), n=esc4?NIV4.length:diagTopics(ST.me.ano).length;
+    if(diagKid(ST.me.ano)){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Eu sou a Corujinha. Vamos ver o que você já sabe'+(diagComPt(ST.me.ano)?' de matemática e português':' de matemática')+(esc4?'':' do <b>'+esc((diagTopics(ST.me.ano)[0]||{}).ano||diagAno(ST.me.ano))+'</b>')+'? 🎯</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+(esc4?'Até ':'')+n+' perguntinhas de Matemática</b>'+(diagComPt(ST.me.ano)?' e depois <b>12 de Português</b>':'')+', uma de cada vez'+(esc4?', das mais fáceis para as mais difíceis':'')+'.</li><li>Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Agora não</button>'}); return; }
     page({title:'Teste de nivelamento',nav:'',body:'<div class="hero" style="text-align:center"><div style="font-size:52px">🎯</div><h1>Vamos ver o que você já sabe?</h1><p>'+n+' perguntas rápidas de múltipla escolha · uns 10 minutos</p></div><div class="card" style="margin-top:12px"><ul style="margin:0;padding-left:20px"><li>Não vale nota. Se não souber, toque em <b>“Não sei”</b>.</li><li>No final você vê o que já domina e o que precisa reforçar.</li><li>O professor usa o resultado para montar seu plano.</li></ul></div><button class="btn gold block" style="margin-top:14px" data-a="diagIni">Começar o teste</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Pular por agora</button><p class="small muted" style="text-align:center">Dá para fazer depois em Perfil → Refazer teste de nivelamento.</p>'}); return;
   }
   if(d.fim){ return diagFim(); }
@@ -1008,23 +1010,40 @@ function vDiagKid(d,q,tot,resp){
   var est=''; for(var k=0;k<tot;k++){ var r=d.qs[k]&&d.res[dKey(d.qs[k])]; est+='<span>'+(k<d.i||(k===d.i&&resp!==undefined)?(r?'⭐':'🌱'):(k===d.i?'🔵':'⚪'))+'</span>'; }
   var h='<div class="jg-topo"><b class="grow">'+(q.disc==='Português'?'📚 Português':'🔢 Matemática')+' · '+(d.i+1)+' de '+tot+'</b><button class="btn sm ghost" data-a="diagPular">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
   h+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">'+q.g.q+'</div></div><div class="jg-area">'+(q.g.visual?'<div class="jg-vis">'+q.g.visual+'</div>':'')+'<div class="jg-opts">'+q.opts.map(function(o,k){ var cls=''; if(resp!==undefined){ if(o===q.g.a) cls=' certo'; else if(d.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" data-a="diagResp" data-v="'+k+'"'+(resp!==undefined?' disabled':'')+'>'+o+'</button>'; }).join('')+'<button class="jg-opt" style="background:#fff;font-size:17px" data-a="diagResp" data-v="-1"'+(resp!==undefined?' disabled':'')+'>🤷 Ainda não aprendi</button></div></div>';
-  if(resp!==undefined) h+='<div class="jg-fb '+(resp?'ok':'bad')+'"><div class="jg-fb-tit">'+(resp?JG_OK[d.i%JG_OK.length]:'Tudo bem! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp?'Você já sabe isso!':'Esse a gente vai aprender juntos, com joguinhos.')+'</p><button class="btn primary block" data-a="diagProx">'+(d.i===tot-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  if(resp!==undefined) h+='<div class="jg-fb '+(resp?'ok':'bad')+'"><div class="jg-fb-tit">'+(resp?JG_OK[d.i%JG_OK.length]:'Tudo bem! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp?'Você já sabe isso!':'Esse a gente vai aprender juntos, com joguinhos.')+'</p><button class="btn primary block" data-a="diagProx">'+(d.i===tot-1||d.escada&&niv4Parar(d.qs,d.res,d.i)?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
   page({title:'Vamos brincar?',nav:'',body:h});
 }
 function dKey(q){ return q.key||q.t.id; }
-function diagComPt(ano){ return diagKid(ano); }
-A.diagIni=function(){ var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
+function diagComPt(ano){ return diagKid(ano)&&!diagEscada(ano); }
+A.diagIni=function(){ if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
 A.diagResp=function(el){ var d=ST.diag, q=d.qs[d.i], k=+el.dataset.v; if(d.res[dKey(q)]!==undefined) return; d.pick=k; d.res[dKey(q)]=k>=0&&q.opts[k]===q.g.a; vDiag(); if(d.res[dKey(q)]&&diagKid(ST.me.ano)) confete(); };
 A.diagIntervalo=function(){ if(ST.diag){ ST.diag.intervalo=true; vDiag(); window.scrollTo(0,0); } };
-A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
+A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.escada&&d.i<d.qs.length-1&&niv4Parar(d.qs,d.res,d.i)){ d.parou=d.i+1; d.fim=true; diagSalvar(); return; } if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
 A.diagPular=async function(){ if(ST.diag&&ST.diag.qs&&!confirmar('Sair do teste? Você pode fazer depois pelo seu perfil.')) return; await salvarDiag({pulado:true,em:new Date().toISOString(),ano:diagAno(ST.me.ano)}); ST.diag=null; location.hash='#/inicio'; setTimeout(installNudge,800); };
 async function salvarDiag(obj){ ST.me.diagnostico=obj; if(MOCK) return; try{ var r=await ST.sb.rpc('salvar_diagnostico',{d:obj}); if(r.error) throw r.error; }catch(e){ toast('Não salvou o teste: '+erroMsg(e)); } }
-async function diagSalvar(){ var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
+// escada do 4º ano: guarda cada pergunta respondida, o resumo por nível e o resultado por assunto do 4º ano
+async function diagSalvarEscada(){ var d=ST.diag, itens={}, res={};
+  d.qs.forEach(function(q){ var v=d.res[q.key]; if(v===undefined) return; itens[q.key]=!!v; if(q.topic) res[q.topic]=(res[q.topic]!==false)&&!!v; });
+  var rs=niv4Resumo(itens); d.nota=rs.nota; d.rs=rs;
+  var temas=Object.keys(res); for(var i=0;i<temas.length;i++){ var id=temas[i]; if(res[id]){ var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
+  var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),escada:1,nota:rs.nota,acertos:rs.acertos,total:rs.total,niveis:rs.niveis,firme:rs.firme,parou:d.parou||null,itens:itens,resultados:res};
+  await salvarDiag(obj); await addXP(20); diagFim(); }
+async function diagSalvar(){ if(ST.diag&&ST.diag.escada) return diagSalvarEscada(); var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
   for(var i=0;i<mat.length;i++){ var id=mat[i].t.id; res[id]=!!d.res[id]; if(d.res[id]){ ac++; var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
   d.nota=Math.round(ac/mat.length*100); var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),nota:d.nota,resultados:res};
   if(d.qs.some(function(q){return q.disc==='Português';})){ d.pt=ptDiagResumo(d.qs,d.res); obj.pt=d.pt; }
   await salvarDiag(obj); await addXP(20); diagFim(); }
-function diagFim(){ var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
+// assuntos do 4º ano da escada: o que acertou e o que treinar (errou ou não chegou)
+function niv4Temas(d){ var ok={}, ruim={}; d.qs.forEach(function(q){ if(!q.topic||!TBY[q.topic]) return; if(d.res[q.key]===true&&!ruim[q.topic]) ok[q.topic]=1; else { ruim[q.topic]=1; delete ok[q.topic]; } });
+  return {ok:Object.keys(ok).map(function(id){return TBY[id];}),ruim:Object.keys(ruim).map(function(id){return TBY[id];})}; }
+function diagFimEscada(){ var d=ST.diag, tm=niv4Temas(d), resp=d.qs.filter(function(q){return d.res[q.key]!==undefined;}), ac=resp.filter(function(q){return d.res[q.key];}).length;
+  var hk='<div class="jg-fim"><div class="jg-trofeu">'+(ac>=resp.length/2?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Você acertou <b>'+ac+'</b> '+(ac===1?'pergunta':'perguntas')+'! '+emojiRep('⭐',Math.min(ac,10))+'</p></div>';
+  if(d.parou) hk+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Por hoje está ótimo! 😊 As próximas a gente aprende juntos, com calma, nas aulas.</div></div>';
+  hk+='<h2>⭐ Você já sabe</h2>'+(tm.ok.length?'<div class="stack">'+tm.ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">'+(ac?'Você já sabe as contas mais básicas. Agora é subir os degraus! 💪':'Vamos descobrir juntos! 💪')+'</p>');
+  hk+='<h2>🎮 Para treinar com joguinhos</h2>'+(tm.ruim.length?'<div class="stack">'+tm.ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
+  hk+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
+  page({title:'Meu resultado',nav:'',body:hk}); }
+function diagFim(){ if(ST.diag&&ST.diag.escada) return diagFimEscada(); var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
   if(diagKid(ST.me.ano)){ var hk='<div class="jg-fim"><div class="jg-trofeu">'+(ok.length>=ruim.length?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Em Matemática, você já sabe <b>'+ok.length+' de '+(ok.length+ruim.length)+'</b> assuntos! '+emojiRep('⭐',ok.length)+'</p></div>';
     hk+='<h2>⭐ Você já sabe</h2>'+(ok.length?'<div class="stack">'+ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">Vamos descobrir juntos! 💪</p>');
     hk+='<h2>🎮 Matemática para treinar com joguinhos</h2>'+(ruim.length?'<div class="stack">'+ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
@@ -1036,15 +1055,28 @@ function diagFim(){ var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(
   h+='<h2>📌 Precisa reforçar</h2>'+(ruim.length?'<div class="stack">'+ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><div class="grow"><b>'+t.nome+'</b><span class="small muted">'+t.ano+'</span></div><span class="badge bad">reforçar</span></a>';}).join('')+'</div><button class="btn gold block" style="margin-top:12px" data-a="diagPlano">Criar meu plano com esses assuntos</button>':'<p class="muted">Nada! Mandou muito bem. 🎉</p>');
   h+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
   page({title:'Resultado do nivelamento',nav:'',body:h}); }
-A.diagPlano=async function(el){ var d=ST.diag; var ruim=d.qs.filter(function(q){return q.disc!=='Português'&&!d.res[q.t.id];}).map(function(q){ return {topic_id:q.t.id,titulo:'Reforçar: '+q.t.nome}; }); el.disabled=true;
+A.diagPlano=async function(el){ var d=ST.diag; var ruim=d.escada?niv4Temas(d).ruim.map(function(t){ return {topic_id:t.id,titulo:'Reforçar: '+t.nome}; }):d.qs.filter(function(q){return q.disc!=='Português'&&!d.res[q.t.id];}).map(function(q){ return {topic_id:q.t.id,titulo:'Reforçar: '+q.t.nome}; }); el.disabled=true;
   if(d.pt) Object.keys(d.pt.topicos).forEach(function(id){ if(d.pt.topicos[id]==='reforcar'){ var t=ptTopico(id); ruim.push({topic_id:null,titulo:'Português: '+(t?t.nome:id)}); } });
   var rows=ruim.map(function(q,k){ var x=hoje(); x.setDate(x.getDate()+k*2); return {student_id:ST.me.id,topic_id:q.topic_id,titulo:q.titulo,data:isoDate(x),feito:false,criado_por:ST.me.id}; });
   try{ await DB.ins('plan_items',rows); toast(rows.length+' tarefas no seu plano'); ST.diag=null; location.hash='#/plano'; }catch(e){ toast(erroMsg(e)); el.disabled=false; } };
 function diagResumo(a){ var g=a.diagnostico, novo='<button class="btn sm ghost" style="margin-top:8px" data-a="diagNovo" data-id="'+a.id+'">🔁 Pedir novo nivelamento</button>';
   if(g&&!diagValido(a)) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">o teste anterior foi de outro ano'+(g.ano?' ('+esc(g.ano)+')':'')+'. '+esc(primeiroNome(a.nome))+' vai fazer o do '+esc(diagAno(a.ano))+' ao entrar no app.</span></div>';
   if(!g) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span></div>'; if(g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">pulou o teste</span><br>'+novo+'</div>';
+  if(g.escada) return diagResumoEscada(g,novo);
   var r=g.resultados||{}, ok=[], ruim=[]; Object.keys(r).forEach(function(id){ if(TBY[id]) (r[id]?ok:ruim).push(TBY[id].nome); });
   return '<div class="card" style="margin-bottom:10px"><b>Nivelamento'+(g.ano?' do '+esc(g.ano):'')+(g.pt?' · Matemática':'')+': '+(g.nota||0)+'% de acerto</b> <span class="small muted">('+fmtData(g.em)+')</span>'+(ruim.length?'<p class="small" style="margin:6px 0 0"><b>Reforçar:</b> '+ruim.join(', ')+'</p>':'')+(ok.length?'<p class="small muted" style="margin:4px 0 0"><b>Já sabe:</b> '+ok.join(', ')+'</p>':'')+diagPtResumo(g)+novo+'</div>'; }
+// visão do professor da escada do 4º ano: em que degrau o aluno está e o que errou
+function diagResumoEscada(g,novo){ var it=g.itens||{}, nv=g.niveis||{}, errou=[], acertou=[], nao=[];
+  NIV4.forEach(function(q){ var v=it[q.key], txt=esc(q.tit)+' <span class="muted">('+esc(q.nivel)+')</span>'; if(v===true) acertou.push(txt); else if(v===false) errou.push(txt); else nao.push(esc(q.tit)); });
+  var linha=NIV4_NIVEIS.map(function(n){ var c=nv[n]||[0,0]; return '<span style="white-space:nowrap">'+esc(n)+': <b>'+c[0]+'/'+c[1]+'</b>'+(c[1]&&c[0]===c[1]?' ✅':'')+'</span>'; }).join(' · ');
+  return '<div class="card" style="margin-bottom:10px"><b>Nivelamento do 4º ano (escada): '+(g.acertos||0)+' de '+(g.total||NIV4.length)+' acertos</b> <span class="small muted">('+fmtData(g.em)+')</span>'
+    +'<p style="margin:8px 0 0"><b>Está firme até:</b> '+(g.firme?esc(g.firme):'<span class="muted">ainda não firmou o 1º ano</span>')+'</p>'
+    +'<p class="small" style="margin:6px 0 0">'+linha+'</p>'
+    +(g.parou?'<p class="small muted" style="margin:6px 0 0">Parou na pergunta '+g.parou+' de '+NIV4.length+' ('+NIV4_PARA+' seguidas sem acertar).</p>':'')
+    +(errou.length?'<p class="small" style="margin:6px 0 0"><b>Errou:</b> '+errou.join('; ')+'</p>':'')
+    +(acertou.length?'<p class="small muted" style="margin:4px 0 0"><b>Acertou:</b> '+acertou.join('; ')+'</p>':'')
+    +(nao.length?'<p class="small muted" style="margin:4px 0 0"><b>Não chegou:</b> '+nao.join('; ')+'</p>':'')
+    +novo+'</div>'; }
 function diagPtResumo(g){ var p=g&&g.pt; if(!p) return ''; var grupos={sabe:[],parcial:[],reforcar:[]};
   Object.keys(p.topicos||{}).forEach(function(id){ var t=ptTopico(id), nm=t?t.nome:id, f=(p.falhas||{})[id]; grupos[p.topicos[id]].push(esc(nm)+(f&&p.topicos[id]==='parcial'?' <span class="muted">(errou: '+esc(f.join(', '))+')</span>':'')); });
   return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b>Português: '+p.acertos+' de '+p.total+' ('+p.nota+'%)</b>'+(grupos.reforcar.length?'<p class="small" style="margin:6px 0 0"><b>🌱 Reforçar:</b> '+grupos.reforcar.join(', ')+'</p>':'')+(grupos.parcial.length?'<p class="small" style="margin:4px 0 0"><b>🌤️ Mais ou menos:</b> '+grupos.parcial.join('; ')+'</p>':'')+(grupos.sabe.length?'<p class="small muted" style="margin:4px 0 0"><b>⭐ Já sabe:</b> '+grupos.sabe.join(', ')+'</p>':'')+'</div>'; }

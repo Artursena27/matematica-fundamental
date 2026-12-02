@@ -491,3 +491,42 @@ function ptDiagResumo(qs,res){ var por={}, ac=0, tot=0;
   var topicos={}, falhas={}; Object.keys(por).forEach(function(id){ var p=por[id]; topicos[id]=p.c===p.n?'sabe':p.c?'parcial':'reforcar'; if(p.falhou.length) falhas[id]=p.falhou; });
   return {nota:tot?Math.round(ac/tot*100):0,acertos:ac,total:tot,topicos:topicos,falhas:falhas}; }
 var PT_NIVEL={sabe:['⭐','já sabe','ok'],parcial:['🌤️','mais ou menos','gray'],reforcar:['🌱','vamos reforçar','bad']};
+
+/* ================= NIVELAMENTO EM ESCADA (4º ano) =================
+   20 perguntas fixas, da mais fácil para a mais difícil:
+   2 do 1º ano, 2 do 2º, 2 do 3º, 10 do 4º e 4 do 5º.
+   Para sozinho depois de 3 erros seguidos, para o aluno não passar por um monte de perguntas que não sabe.
+   As do 4º ano apontam para o assunto do app (topic), que entra no plano de reforço. */
+var NIV4_NIVEIS=['1º ano','2º ano','3º ano','4º ano','5º ano'];
+var NIV4_PARA=3; // erros seguidos que encerram o teste
+var NIV4=[
+  {key:'e01',nivel:'1º ano',tit:'Número que vem depois (até 20)',q:'Qual número vem logo depois do 19?',a:'20',o:['18','21','29']},
+  {key:'e02',nivel:'1º ano',tit:'Soma simples',q:'Quanto é 6 + 3?',a:'9',o:['8','10','63']},
+  {key:'e03',nivel:'2º ano',tit:'Comparar números',q:'Qual número é maior: 47 ou 74?',a:'74',o:['47','Os dois são iguais']},
+  {key:'e04',nivel:'2º ano',tit:'Soma sem “vai um”',q:'Quanto é 32 + 15?',a:'47',o:['37','57','46']},
+  {key:'e05',nivel:'3º ano',tit:'Valor do algarismo (centenas)',q:'No número 352, quanto vale o algarismo 5?',a:'50',o:['5','500','352']},
+  {key:'e06',nivel:'3º ano',tit:'Repartir em partes iguais',q:'Repartindo 12 balas igualmente entre 3 amigos, quantas balas cada um ganha?',a:'4',o:['3','6','9']},
+  {key:'e07',nivel:'4º ano',topic:'4-sistema-decimal',tit:'Escrever números até milhar',q:'Como se escreve com algarismos: dois mil, trezentos e cinco?',a:'2.305',o:['2.350','20.305','235']},
+  {key:'e08',nivel:'4º ano',topic:'4-composicao-decomposicao',tit:'Composição de números',q:'4.000 + 600 + 20 + 7 é igual a qual número?',a:'4.627',o:['4.267','46.207','40.627']},
+  {key:'e09',nivel:'4º ano',topic:'4-adicao-subtracao-reagrupamento',tit:'Adição com “vai um”',q:'Quanto é 368 + 257?',a:'625',o:['515','615','525']},
+  {key:'e10',nivel:'4º ano',topic:'4-adicao-subtracao-reagrupamento',tit:'Subtração com reagrupamento',q:'Quanto é 502 − 148?',a:'354',o:['446','364','456']},
+  {key:'e11',nivel:'4º ano',topic:'4-multiplicacao',tit:'Tabuada',q:'Quanto é 6 × 7?',a:'42',o:['36','48','13']},
+  {key:'e12',nivel:'4º ano',topic:'4-divisao',tit:'Divisão',q:'Quanto é 35 ÷ 5?',a:'7',o:['6','8','30']},
+  {key:'e13',nivel:'4º ano',topic:'4-fracoes-unitarias',tit:'Frações',q:'Uma pizza foi cortada em 4 pedaços iguais. Um pedaço é que fração da pizza?',a:'1/4',o:['1/2','4/1','1/3']},
+  {key:'e14',nivel:'4º ano',topic:'4-decimais-dinheiro',tit:'Dinheiro e troco',q:'Um lanche custa R$ 6,50. Pagando com R$ 10,00, qual é o troco?',a:'R$ 3,50',o:['R$ 4,50','R$ 4,00','R$ 16,50']},
+  {key:'e15',nivel:'4º ano',topic:'4-medidas-area',tit:'Medidas de comprimento',q:'Quantos centímetros tem 1 metro?',a:'100 cm',o:['10 cm','1.000 cm','60 cm']},
+  {key:'e16',nivel:'4º ano',topic:'4-horas-duracao',tit:'Horas e duração',q:'Um filme começou às 14h e durou 1 hora e 30 minutos. A que horas terminou?',a:'15h30',o:['15h','16h30','14h30']},
+  {key:'e17',nivel:'5º ano',tit:'Multiplicação por 2 algarismos',q:'Quanto é 24 × 13?',a:'312',o:['72','302','412']},
+  {key:'e18',nivel:'5º ano',tit:'Divisão por 2 algarismos',q:'Quanto é 144 ÷ 12?',a:'12',o:['14','11','132']},
+  {key:'e19',nivel:'5º ano',tit:'Frações equivalentes',q:'Qual fração é igual a 1/2?',a:'2/4',o:['1/4','2/3','3/4']},
+  {key:'e20',nivel:'5º ano',tit:'Soma com vírgula',q:'Quanto é 2,5 + 1,25?',a:'3,75',o:['3,30','2,75','4,75']}
+];
+function niv4Qs(){ return NIV4.map(function(it){ return {key:it.key,disc:'Matemática',escada:1,nivel:it.nivel,topic:it.topic||null,tit:it.tit,g:{q:it.q,a:it.a},opts:R(hashStr('niv4|'+it.key)).sh([it.a].concat(it.o))}; }); }
+// true quando as últimas NIV4_PARA respostas (até a pergunta i) foram todas erradas
+function niv4Parar(qs,res,i){ if(i+1<NIV4_PARA) return false; for(var k=i-NIV4_PARA+1;k<=i;k++){ if(res[qs[k].key]!==false) return false; } return true; }
+// itens: {key: true/false} só das perguntas respondidas
+function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
+  NIV4_NIVEIS.forEach(function(nv){ niveis[nv]=[0,0]; });
+  NIV4.forEach(function(it){ var c=niveis[it.nivel]; c[1]++; if(itens[it.key]){ c[0]++; ac++; } });
+  NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
+  return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
