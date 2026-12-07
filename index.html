@@ -3203,8 +3203,11 @@ async function server(path,body){
 function erroMsg(e){ var m=(e&&(e.message||e.erro))||String(e); if(/JWT|session|token/i.test(m)) return 'Sua sessão expirou. Entre de novo.'; if(/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com a internet.'; return m; }
 
 /* ---------- progresso ---------- */
-function calcPct(p){ if(!p) return 0; var ac=0; for(var k in (p.acertos||{})) if(p.acertos[k]===true) ac++; return Math.min(100,(p.teoria?20:0)+Math.round(80*Math.min(ac,20)/20)); }
-async function loadProg(uid){ var rows=await DB.q('progress',{eq:{student_id:uid}}); var m={}; rows.forEach(function(r){m[r.topic_id]=r;}); return m; }
+function calcPct(p){ if(!p) return 0; var ac=0; for(var k in (p.acertos||{})) if(p.acertos[k]===true) ac++; if(/^pt\d/.test(p.topic_id||'')) return Math.min(100,Math.round(100*Math.min(ac,20)/20)); /* Português: só exercícios, 20 acertos = 100% */ return Math.min(100,(p.teoria?20:0)+Math.round(80*Math.min(ac,20)/20)); }
+async function loadProg(uid){ var rows=await DB.q('progress',{eq:{student_id:uid}}); var m={}; rows.forEach(function(r){ if(/^pt\d/.test(r.topic_id)) r.pct=calcPct(r); m[r.topic_id]=r;}); return m; }
+// assunto de Matemática (TBY) ou de Português (pt4-*, pt5-*)
+function topicoQ(id){ return TBY[id]||ptTopico(id); }
+function hrefTopico(id){ return TBY[id]?'#/assunto/'+id:'#/pt/'+id; }
 async function saveProg(tid,patch){
   var cur=ST.prog[tid]||{student_id:ST.me.id,topic_id:tid,teoria:false,acertos:{},pct:0};
   var n=Object.assign({},cur,patch); n.pct=calcPct(n); n.updated_at=new Date().toISOString(); ST.prog[tid]=n;
@@ -3304,11 +3307,11 @@ async function vInicio(){
   var dv=await DB.q('doubts',{eq:{student_id:me.id,status:'respondida'},order:['respondida_em',false],limit:3});
   var meus=TOPICS.filter(function(t){return t.ano===me.ano;}); var media=meus.length?Math.round(meus.reduce(function(s,t){return s+pctOf(t.id);},0)/meus.length):0;
   var started=Object.values(ST.prog).sort(function(a,b){return a.updated_at<b.updated_at?1:-1;});
-  var cont=started.filter(function(p){return p.pct<100 && TBY[p.topic_id];})[0];
+  var cont=started.filter(function(p){return p.pct<100 && topicoQ(p.topic_id);})[0];
   var pend=asg.filter(function(a){return a.status==='enviada';});
   var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
   if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+ptDiagQs(1,me.ano).length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
-  if(cont){ var t=TBY[cont.topic_id]; h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct); }
+  if(cont){ var t=topicoQ(cont.topic_id); h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct,hrefTopico(cont.topic_id)); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
   var atras=plan.filter(function(p){return p.data && new Date(p.data+'T12:00')<hoje();});
   h+='<h2>Próximas tarefas</h2>'+(plan.length?'<div class="stack">'+plan.slice(0,4).map(planItem).join('')+'</div>'+(atras.length?'<p class="small" style="color:var(--bad);font-weight:700">'+atras.length+' tarefa(s) atrasada(s)</p>':''):'<p class="muted">Sem tarefas. Monte seu plano na aba <a href="#/plano">Plano</a>.</p>');
@@ -3548,11 +3551,11 @@ FORMS.entregar=async function(f){ var id=+f.dataset.id; var n=f.querySelectorAll
 /* ----- Perfil do aluno ----- */
 async function vPerfil(){
   var me=ST.me; var notes=await DB.q('notes',{eq:{student_id:me.id},order:['created_at',false]});
-  var prog=Object.values(ST.prog).filter(function(p){return TBY[p.topic_id];});
+  var prog=Object.values(ST.prog).filter(function(p){return topicoQ(p.topic_id);});
   var conc=prog.filter(function(p){return p.pct>=90;}).length, media=prog.length?Math.round(prog.reduce(function(s,p){return s+p.pct;},0)/prog.length):0;
   var h='<div class="card row"><span class="avatar" style="width:56px;height:56px;font-size:20px">'+esc(iniciais(me.nome))+'</span><div class="grow"><b style="font-size:18px">'+esc(me.nome)+'</b><span class="muted small">@'+esc(me.username||'')+' · '+esc(me.ano||'')+'</span></div></div>';
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><b>'+prog.length+'</b><span>assuntos iniciados</span></div><div class="stat"><b>'+conc+'</b><span>concluídos (≥ 90%)</span></div><div class="stat"><b>'+media+'%</b><span>média nos iniciados</span></div><div class="stat"><b>'+notes.length+'</b><span>anotações</span></div></div>';
-  h+='<h2>Meu andamento</h2>'+(prog.length?'<div class="grid g3">'+prog.sort(function(a,b){return b.pct-a.pct;}).map(function(p){return topicCard(TBY[p.topic_id],p.pct);}).join('')+'</div>':'<p class="muted">Comece um assunto na aba Assuntos.</p>');
+  h+='<h2>Meu andamento</h2>'+(prog.length?'<div class="grid g3">'+prog.sort(function(a,b){return b.pct-a.pct;}).map(function(p){return topicCard(topicoQ(p.topic_id),p.pct,hrefTopico(p.topic_id));}).join('')+'</div>':'<p class="muted">Comece um assunto na aba Assuntos.</p>');
   h+='<h2>Minhas anotações</h2>'+(notes.length?'<div class="stack">'+notes.map(noteItem).join('')+'</div>':'<p class="muted">Nenhuma anotação.</p>');
   h+='<h2>Configurações</h2><div class="stack"><a class="btn ghost block" href="#/financeiro">💰 Meus pagamentos</a><a class="btn ghost block" href="#/sequencia">'+flame(20,'on')+' Minha sequência e meta diária</a><a class="btn ghost block" href="#/diagnostico">Refazer teste de nivelamento</a>'+(diagKid(ST.me.ano)?'<a class="btn ghost block" href="#/nivel-pt">📚 '+(ST.me.diagnostico&&ST.me.diagnostico.pt?'Refazer':'Fazer')+' teste de Português</a>':'')+pushBtn()+'</div>'+installCard();
   h+='<div class="card small" style="margin-top:16px"><b>🔒 Privacidade</b><p style="margin:6px 0 0">Para acompanhar seus estudos, o professor vê quando você usou o app pela última vez, quais assuntos, listas, questões e PDFs você abriu, suas respostas e se você viu os avisos. Nada disso é compartilhado com outras pessoas, e os registros são apagados depois de 90 dias. Dúvidas? Fale com o professor.</p></div>';
@@ -3596,7 +3599,7 @@ A.copiar=async function(el){ try{ await navigator.clipboard.writeText(el.dataset
 async function vAluno(id,tab){
   await getAlunos(); var a=(ALUNOS||[]).filter(function(x){return x.id===id;})[0]; if(!a){ location.hash='#/alunos'; return; }
   tab=tab||ST.tab['al'+id]||'prog'; ST.tab['al'+id]=tab; loading(esc(a.nome),'alunos');
-  var prog=await loadProg(id); var ps=Object.values(prog).filter(function(p){return TBY[p.topic_id];});
+  var prog=await loadProg(id); var ps=Object.values(prog).filter(function(p){return topicoQ(p.topic_id);});
   var media=ps.length?Math.round(ps.reduce(function(s,p){return s+p.pct;},0)/ps.length):0;
   var h='<div class="card row"><span class="avatar" style="width:52px;height:52px">'+esc(iniciais(a.nome))+'</span><div class="grow"><b style="font-size:18px">'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(media)+'</div></div><b style="color:'+pctColor(media)+'">'+media+'%</b></div>';
   var tabs=[['prog','Progresso'],['ativ','Atividade'],['fin','Financeiro'],['notas','Anotações'],['plano','Plano'],['listas','Listas'],['conta','Conta']];
@@ -3604,7 +3607,7 @@ async function vAluno(id,tab){
   h+='<div class="chips" style="margin-top:12px">'+tabs.map(function(x){return '<button class="chip'+(tab===x[0]?' on':'')+'" data-a="alTab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="alBody" style="margin-top:6px"></div>';
   page({title:esc(a.nome),sub:esc(a.ano||''),back:true,nav:'alunos',body:h});
   var b=document.getElementById('alBody'), x='';
-  if(tab==='prog'){ x=diagResumo(a)+'<p class="small muted">'+ps.length+' assunto(s) iniciados.</p>'+(ps.length?'<div class="grid g3">'+ps.sort(function(p,q){return q.pct-p.pct;}).map(function(p){return topicCard(TBY[p.topic_id],p.pct,'#/assunto/'+p.topic_id);}).join('')+'</div>':'<p class="empty">Ainda não começou nenhum assunto.</p>')+ptProgHTML(a,prog)+'<h2>Assuntos do '+esc(a.ano||'ano')+' ainda não iniciados</h2><div class="stack">'+TOPICS.filter(function(t){return t.ano===a.ano&&!prog[t.id];}).map(function(t){return '<div class="item"><div class="grow"><b>'+t.nome+'</b></div><span class="badge bad">0%</span></div>';}).join('')+'</div>'; }
+  if(tab==='prog'){ x=diagResumo(a)+'<p class="small muted">'+ps.length+' assunto(s) iniciados.</p>'+(ps.length?'<div class="grid g3">'+ps.sort(function(p,q){return q.pct-p.pct;}).map(function(p){return topicCard(topicoQ(p.topic_id),p.pct,hrefTopico(p.topic_id));}).join('')+'</div>':'<p class="empty">Ainda não começou nenhum assunto.</p>')+ptProgHTML(a,prog)+'<h2>Assuntos do '+esc(a.ano||'ano')+' ainda não iniciados</h2><div class="stack">'+TOPICS.filter(function(t){return t.ano===a.ano&&!prog[t.id];}).map(function(t){return '<div class="item"><div class="grow"><b>'+t.nome+'</b></div><span class="badge bad">0%</span></div>';}).join('')+'</div>'; }
   else if(tab==='fin'){ x=await finProfHTML(a); }
   else if(tab==='ativ'){ x=await ativHTML(a); }
   else if(tab==='notas'){ var nn=await DB.q('notes',{eq:{student_id:id},order:['created_at',false]}); x=nn.length?'<div class="stack">'+nn.map(noteItem).join('')+'</div>':'<p class="empty">Nenhuma anotação.</p>'; }
@@ -4253,7 +4256,7 @@ async function vRelatorio(id){
   loading('Relatório',''); var per=ST.relPer||30; var desde=diaBR(-(per-1));
   var prog=await loadProg(id), ativ=await loadAtiv(id), asg=await DB.q('assignments',{eq:{student_id:id},order:['created_at',false]}), notes=await DB.q('notes',{eq:{student_id:id,dificuldade:true},order:['created_at',false]});
   var s=streakInfo(ativ,a.meta_xp||20); var diasEst=Object.keys(ativ).filter(function(d){return d>=desde&&ativ[d]>0;}).length; var xpPer=Object.keys(ativ).filter(function(d){return d>=desde;}).reduce(function(t,d){return t+ativ[d];},0);
-  var ps=Object.values(prog).filter(function(p){return TBY[p.topic_id];}).sort(function(x,y){return y.pct-x.pct;});
+  var ps=Object.values(prog).filter(function(p){return topicoQ(p.topic_id);}).sort(function(x,y){return y.pct-x.pct;});
   var corr=asg.filter(function(l){return l.status==='corrigida'&&(l.corrigida_em||'').slice(0,10)>=desde;}); var media=corr.filter(function(l){return l.nota!=null;}); var med=media.length?Math.round(media.reduce(function(t,l){return t+ +l.nota;},0)/media.length*10)/10:null;
   var pend=asg.filter(function(l){return l.status==='enviada';});
   var nts=notes.filter(function(n){return (n.created_at||'').slice(0,10)>=desde;});
@@ -4263,7 +4266,7 @@ async function vRelatorio(id){
   h+='<div class="report" id="report"><div class="reporthead"><div class="logo" style="width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:var(--navy)">∑</div><div><b style="font-size:19px">Relatório de Matemática</b><div class="small muted">'+esc(a.nome)+' · '+esc(a.ano||'')+' · '+de+' a '+hoje_+'</div></div></div>';
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><b>'+diasEst+'</b><span>dias estudando</span></div><div class="stat"><b>🔥 '+s.seq+'</b><span>sequência atual (recorde '+s.recorde+')</span></div><div class="stat"><b>'+xpPer+'</b><span>XP no período</span></div><div class="stat"><b>'+(med==null?'—':String(med).replace('.',','))+'</b><span>média nas listas ('+corr.length+')</span></div></div>';
   if(a.diagnostico&&a.diagnostico.nota!=null) h+='<p class="small" style="margin:10px 0 0"><b>Nivelamento inicial:</b> '+a.diagnostico.nota+'% de acerto ('+fmtData(a.diagnostico.em)+').</p>';
-  h+='<h3>Andamento por assunto</h3>'+(ps.length?'<div class="stack">'+ps.map(function(p){var t=TBY[p.topic_id];return '<div class="reprow"><div class="grow"><b>'+t.nome+'</b><div style="margin-top:4px">'+ruler(p.pct)+'</div></div><b style="color:'+pctColor(p.pct)+';min-width:44px;text-align:right">'+p.pct+'%</b></div>';}).join('')+'</div>':'<p class="muted">Ainda não começou nenhum assunto.</p>');
+  h+='<h3>Andamento por assunto</h3>'+(ps.length?'<div class="stack">'+ps.map(function(p){var t=topicoQ(p.topic_id);return '<div class="reprow"><div class="grow"><b>'+t.nome+'</b><div style="margin-top:4px">'+ruler(p.pct)+'</div></div><b style="color:'+pctColor(p.pct)+';min-width:44px;text-align:right">'+p.pct+'%</b></div>';}).join('')+'</div>':'<p class="muted">Ainda não começou nenhum assunto.</p>');
   h+='<h3>Listas</h3>'+(corr.length?'<div class="stack">'+corr.map(function(l){return '<div class="reprow"><div class="grow">'+esc(l.titulo)+'</div><b>'+(l.nota==null?'—':String(l.nota).replace('.',','))+'</b></div>';}).join('')+'</div>':'<p class="muted small">Nenhuma lista corrigida no período.</p>')+(pend.length?'<p class="small" style="color:var(--bad);font-weight:700">'+pend.length+' lista(s) ainda não entregue(s).</p>':'');
   h+='<h3>Dificuldades que o aluno anotou</h3>'+(nts.length?'<ul>'+nts.map(function(n){return '<li>'+(n.topic_id&&TBY[n.topic_id]?'<b>'+TBY[n.topic_id].nome+':</b> ':'')+esc(n.texto)+'</li>';}).join('')+'</ul>':'<p class="muted small">Nenhuma anotada no período.</p>');
   h+='<h3>Comentário do professor</h3><textarea id="relcom" class="noprint" placeholder="Ex.: Maria evoluiu muito em frações; vamos focar em equações nas próximas aulas.">'+esc(com)+'</textarea><div class="printonly" id="relcomp">'+nl2br(com)+'</div><p class="small muted" style="margin-top:14px">Professor '+esc(ST.me.nome)+' · Aulas particulares de Matemática</p></div>';
@@ -4279,7 +4282,7 @@ A.relWa=async function(el){ var r=ST.rel, a=r.a, w=document.getElementById('relw
   var t='📊 *Relatório de Matemática*\n'+a.nome+' — '+(a.ano||'')+'\nPeríodo: '+r.de+' a '+r.ate+'\n\n✅ Dias estudando: '+r.diasEst+'\n🔥 Sequência atual: '+r.s.seq+' dia(s) (recorde '+r.s.recorde+')\n';
   if(r.corr.length) t+='📝 Listas corrigidas: '+r.corr.length+(r.med!=null?' · média '+String(r.med).replace('.',','):'')+'\n';
   if(r.pend.length) t+='⏳ Listas pendentes: '+r.pend.length+'\n';
-  if(r.ps.length) t+='\n📚 *Assuntos*\n'+r.ps.slice(0,8).map(function(p){return '• '+TBY[p.topic_id].nome+': '+p.pct+'%';}).join('\n')+'\n';
+  if(r.ps.length) t+='\n📚 *Assuntos*\n'+r.ps.slice(0,8).map(function(p){return '• '+topicoQ(p.topic_id).nome+': '+p.pct+'%';}).join('\n')+'\n';
   if(r.nts.length) t+='\n⚠️ *Dificuldades anotadas*\n'+r.nts.slice(0,4).map(function(n){return '• '+(n.topic_id&&TBY[n.topic_id]?TBY[n.topic_id].nome+': ':'')+n.texto;}).join('\n')+'\n';
   if(com) t+='\n💬 *Comentário do professor*\n'+com+'\n';
   t+='\n— Prof. '+ST.me.nome;
