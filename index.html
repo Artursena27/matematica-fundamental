@@ -2986,6 +2986,99 @@ var PT5_TEORIA = {
 'pt5-6':'<h3>Quem está falando?</h3><ul><li><b>Discurso direto</b>: a fala do personagem aparece do jeito que foi dita, com <b>dois-pontos</b> e <b>travessão</b> (—) ou aspas. <i>Ana disse: — Estou feliz!</i></li><li><b>Discurso indireto</b>: o narrador conta o que o personagem disse, geralmente com “que”. <i>Ana disse que estava feliz.</i></li></ul><h3>Sinais importantes</h3><ul><li><b>Travessão</b>: começa a fala no diálogo; cada personagem fala numa linha nova.</li><li><b>Dois-pontos</b>: anunciam uma fala, uma lista ou uma explicação.</li><li><b>Aspas</b>: mostram palavras copiadas exatamente (citação).</li><li><b>Vírgula</b>: depois do nome de quem chamamos, para separar lista, lugar e data.</li></ul>'
 };
 
+/* ---------- 5º ANO: questões extras (cada lista sorteia 20) ---------- */
+var T_ROBO = TX('O robô que queria dormir','Bip era um robô de limpeza que trabalhava dia e noite na biblioteca da cidade. Ele via as crianças bocejando nas mesas e pensava: "Como será que é dormir?". Uma noite, a bibliotecária esqueceu de desligá-lo. Bip parou ao lado da janela, apagou as próprias luzes e ficou olhando as estrelas até o sol nascer. Quando ela chegou, encontrou o robô quietinho, com um livro de histórias aberto no colo.');
+var T_ABELHAS = TX('Sem abelhas, sem frutas','As abelhas fazem muito mais do que mel. Ao voar de flor em flor, elas levam o pólen de uma planta para outra, e é isso que permite que muitas frutas nasçam, como a maçã, o maracujá e o melão. Segundo pesquisadores, o uso exagerado de agrotóxicos está diminuindo o número de abelhas em várias regiões do Brasil. Para ajudar, especialistas recomendam plantar flores e evitar venenos nos jardins.');
+var T_POEMA2 = TX('Varal','No varal do quintal<br>a roupa dança ao sol,<br>a camisa abre os braços,<br>o lençol vira farol.<br><br>Quando o vento vai embora,<br>tudo para de brincar:<br>a meia fica sozinha<br>esperando a mãe chegar.');
+
+PT_EX['pt5-1'] = PT_EX['pt5-1'].concat([
+ ['Leia:'+T_ROBO+'Onde Bip trabalhava?','Na biblioteca da cidade',['Numa escola','Numa fábrica de robôs','Num hospital'],['Está escrito: “trabalhava dia e noite na <b>biblioteca da cidade</b>”.']],
+ ['Leia:'+T_ROBO+'Por que Bip tinha curiosidade sobre dormir?','Porque via as crianças bocejando e ele nunca dormia',['Porque estava quebrado','Porque a bibliotecária mandou','Porque leu um livro sobre robôs'],['Bip trabalhava <b>dia e noite</b>, sem parar.','Ao ver as crianças com sono, ficou curioso.']],
+ ['Leia:'+T_ROBO+'O que podemos deduzir sobre o final?','Bip passou a noite descansando, como se tivesse dormido',['Bip quebrou e precisou de conserto','A bibliotecária ficou brava com Bip','Bip fugiu da biblioteca'],['O texto não diz “dormiu”, mas dá pistas: apagou as luzes, ficou quietinho a noite toda.','Isso é uma <b>inferência</b>.']],
+ ['Leia:'+T_ROBO+'Qual é o tema do texto?','A curiosidade de um robô sobre como é dormir',['Como limpar uma biblioteca','A vida das estrelas','Uma bibliotecária esquecida'],['O tema é o assunto principal: tudo gira em torno do desejo de Bip de saber como é dormir.']],
+ ['Leia:'+T_ROBO+'O texto é…','Uma narrativa ficcional (conto)',['Uma notícia','Uma receita','Um anúncio'],['Tem personagem inventado (um robô que pensa), lugar, tempo e um acontecimento.','É uma história inventada: conto.']],
+ ['Leia:'+T_ABELHAS+'Segundo o texto, como as abelhas ajudam a nascer frutas?','Levando o pólen de uma flor para outra',['Fazendo mel','Regando as plantas','Comendo as pragas'],['O texto explica: “levam o <b>pólen</b> de uma planta para outra”.']],
+ ['Leia:'+T_ABELHAS+'O que está diminuindo o número de abelhas, segundo os pesquisadores?','O uso exagerado de agrotóxicos',['O excesso de flores','A falta de mel','O frio do inverno'],['Está escrito: “o uso exagerado de <b>agrotóxicos</b>”.']],
+ ['Leia:'+T_ABELHAS+'Qual é a finalidade do texto?','Informar sobre a importância das abelhas e como ajudá-las',['Contar uma história engraçada','Vender mel','Ensinar a fazer um bolo'],['O texto <b>informa</b> (dados e pesquisa) e termina com uma <b>recomendação</b>.']],
+ ['Leia:'+T_ABELHAS+'O título “Sem abelhas, sem frutas” quer dizer que…','Se as abelhas sumirem, muitas frutas deixam de nascer',['As abelhas comem todas as frutas','Frutas não precisam de abelhas','As abelhas só vivem sem frutas'],['O título resume a ideia principal: as frutas <b>dependem</b> das abelhas.']],
+ ['Na frase “Choveu canivete ontem à noite”, a expressão significa…','Choveu muito forte',['Caíram canivetes do céu','Não choveu','Choveu bem fraquinho'],['É sentido <b>figurado</b>: um exagero para dizer que a chuva foi forte.']],
+ ['Na frase “Ela ficou com a pulga atrás da orelha”, a expressão significa…','Ela ficou desconfiada',['Ela tinha uma pulga de verdade','Ela ficou feliz','Ela ficou com coceira'],['“Pulga atrás da orelha” = desconfiança, suspeita.']],
+ ['Leia:'+TX('','Rafael chegou da rua com a roupa toda molhada, o guarda-chuva virado do avesso e o cabelo bagunçado.')+'O que podemos deduzir?','Estava chovendo e ventando muito lá fora',['Rafael caiu na piscina','Estava um dia de sol','Rafael tomou banho de roupa'],['Roupa molhada + guarda-chuva virado pelo vento = chuva com vento forte.','Isso é uma inferência pelas pistas.']]
+]);
+PT_EX['pt5-2'] = PT_EX['pt5-2'].concat([
+ ['Leia:'+T_POEMA2+'Quantas estrofes tem o poema?','Duas',['Uma','Quatro','Oito'],['Estrofe é cada <b>grupo de versos</b> separado por espaço.','O poema tem 2 grupos de 4 versos.']],
+ ['Leia:'+T_POEMA2+'Quantos versos tem a primeira estrofe?','Quatro',['Dois','Três','Oito'],['Cada <b>linha</b> é um verso.','A primeira estrofe tem 4 linhas.']],
+ ['Leia:'+T_POEMA2+'Que palavra rima com <b>sol</b>?','farol',['braços','varal','vento'],['Rima é a repetição de som no final: s<b>ol</b> / far<b>ol</b>.']],
+ ['Leia:'+T_POEMA2+'Em “a roupa dança ao sol”, o poeta…','Dá ações de gente para a roupa',['Conta uma notícia','Dá uma ordem','Faz uma pergunta'],['Roupa não dança de verdade: o poeta dá a ela uma ação humana.','Isso deixa o poema mais bonito e imaginativo.']],
+ ['Leia:'+T_ROBO+'No conto do robô Bip, qual é o desfecho (final)?','A bibliotecária encontra Bip quietinho, com um livro aberto no colo',['Bip é desligado para sempre','Bip vira uma pessoa','As crianças levam Bip para casa'],['O desfecho é como a história <b>termina</b>.']],
+ ['Num conto, quem conta a história se chama…','Narrador',['Personagem principal','Autor do jornal','Leitor'],['O <b>narrador</b> é a “voz” que conta a história.','Ele pode participar da história ou só observar.']],
+ ['Leia:'+T_ABELHAS+'Esse texto é uma reportagem porque…','Explica um assunto com dados e opinião de especialistas',['Tem rimas e versos','Tem ingredientes','Tem animais que falam e moral'],['A reportagem traz <b>pesquisas</b>, explicações e o que dizem os especialistas.']],
+ ['Leia:'+TX('','<b>Promoção de férias!</b><br>Picolé de fruta: compre 2 e leve 3! 🍦<br>Só nesta semana na Sorveteria Gelinho.')+'Que recurso esse anúncio usa para convencer?','Uma oferta vantajosa e um prazo curto',['Uma moral no final','Uma pesquisa científica','Versos com estrofes'],['“Compre 2 e leve 3” chama atenção pela vantagem.','“Só nesta semana” cria pressa para comprar.']],
+ ['Num anúncio, a frase curta e chamativa que fica na cabeça se chama…','Slogan',['Moral','Estrofe','Manchete de jornal'],['O <b>slogan</b> é a frase marcante da marca ou campanha.']],
+ ['Na notícia, o título principal em letras grandes se chama…','Manchete',['Slogan','Estrofe','Moral'],['A <b>manchete</b> é o título da notícia, que resume o fato.']],
+ ['Qual parte da carta vem logo no começo, cumprimentando quem vai ler?','Saudação (vocativo), como “Querida vovó,”',['Despedida','Assinatura','Pós-escrito'],['Depois do local e data vem a <b>saudação</b>.']],
+ ['Qual é a principal diferença entre <b>carta</b> e <b>bilhete</b>?','A carta é mais longa e tem local, data, saudação e despedida',['O bilhete sempre tem rima','A carta não tem assinatura','Não há diferença'],['O bilhete é um recado rápido.','A carta é mais completa e organizada.']],
+ ['Leia:'+TX('','<b>Modo de preparo:</b> 1. Lave as frutas. 2. Corte em pedaços. 3. Bata no liquidificador com gelo. 4. Sirva gelado.')+'Por que o modo de preparo é numerado?','Para mostrar a ordem dos passos',['Para contar quantas frutas usar','Porque é um poema','Para dizer o preço'],['Na receita, a <b>ordem</b> importa: os números indicam o que fazer primeiro.']]
+]);
+PT_EX['pt5-3'] = PT_EX['pt5-3'].concat([
+ ['Qual é a sílaba tônica de <b>médico</b>?','mé',['di','co','Não tem'],['<b>MÉ</b>-di-co: a sílaba forte é a primeira (antepenúltima).','Por isso é proparoxítona e tem acento.']],
+ ['A palavra <b>computador</b> é…','Oxítona',['Paroxítona','Proparoxítona','Monossílaba'],['com-pu-ta-<b>DOR</b>: tônica na última sílaba.','Termina em R, por isso não leva acento.']],
+ ['A palavra <b>lápis</b> é…','Paroxítona',['Oxítona','Proparoxítona','Monossílaba'],['<b>LÁ</b>-pis: tônica na penúltima.','Paroxítonas terminadas em <b>-is</b> levam acento.']],
+ ['Qual palavra é <b>paroxítona</b>?','caderno',['você','sábado','jacaré'],['ca-<b>DER</b>-no: tônica na penúltima.']],
+ ['Qual grupo tem só proparoxítonas?','árvore, música, número',['café, sofá, avó','mesa, livro, casa','lápis, açúcar, fácil'],['<b>ÁR</b>-vo-re, <b>MÚ</b>-si-ca, <b>NÚ</b>-me-ro: tônica na antepenúltima.']],
+ ['Por que <b>você</b> tem acento?','Porque é oxítona terminada em e',['Porque é proparoxítona','Porque é pronome','Porque tem duas sílabas'],['vo-<b>CÊ</b>: oxítona terminada em <b>e</b> leva acento.']],
+ ['Qual palavra está escrita corretamente?','açúcar',['assúcar','açucar','asúcar'],['Açúcar: <b>ç</b> antes do u e acento (paroxítona terminada em r).']],
+ ['Complete com <b>s</b> ou <b>z</b>:'+FR('A me__a da ca__a é de madeira.'),'s e s: mesa, casa',['z e z: meza, caza','s e z: mesa, caza','z e s: meza, casa'],['Mesa e casa: <b>s</b> entre vogais tem som de Z.']],
+ ['Complete com <b>r</b> ou <b>rr</b>:'+FR('O ca__o passou pela ca__eta.'),'rr e rr: carro, carreta',['r e r: caro, careta','r e rr: caro, carreta','rr e r: carro, careta'],['Som forte de R entre vogais: <b>rr</b> (carro, carreta).','“Caro” e “careta” são outras palavras!']],
+ ['Qual palavra está escrita corretamente?','exceção',['esseção','excessão','ecessão'],['O certo é <b>exceção</b>, com xc e ç.']],
+ ['Separe as sílabas de <b>carroça</b>:','car-ro-ça',['ca-rro-ça','carr-o-ça','ca-rroç-a'],['O <b>rr</b> se separa: car-ro.']],
+ ['Separe as sílabas de <b>chuveiro</b>:','chu-vei-ro',['c-hu-vei-ro','chuv-ei-ro','chu-ve-i-ro'],['O <b>ch</b> fica junto.','O <b>ei</b> fica na mesma sílaba: vei.']],
+ ['Qual palavra é uma <b>monossílaba</b> (uma sílaba só)?','pé',['café','sapato','árvore'],['<b>Pé</b> tem só uma sílaba.']],
+ ['Qual palavra perdeu o acento e está errada?','musica',['casa','bola','dente'],['<b>MÚ</b>-si-ca é proparoxítona: precisa de acento.','O certo é <b>música</b>.']]
+]);
+PT_EX['pt5-4'] = PT_EX['pt5-4'].concat([
+ ['Na frase'+FR('<b class="hl">Uns</b> meninos chegaram atrasados.')+'a palavra destacada é…','Artigo indefinido',['Artigo definido','Numeral','Pronome'],['<b>Um, uma, uns, umas</b> são artigos indefinidos.']],
+ ['Na frase'+FR('Ele ficou em <b class="hl">segundo</b> lugar.')+'a palavra destacada é um numeral…','Ordinal (ordem)',['Cardinal (quantidade)','Multiplicativo','Fracionário'],['<b>Segundo</b> indica posição: numeral ordinal.']],
+ ['Qual palavra é um <b>numeral multiplicativo</b>?','dobro',['dois','segundo','metade'],['Multiplicativos: <b>dobro</b>, triplo, quádruplo.']],
+ ['Qual palavra é um <b>numeral fracionário</b>?','metade',['três','terceiro','triplo'],['Fracionários indicam parte: <b>metade</b>, um terço, um quarto.']],
+ ['Qual pronome substitui <b>as meninas</b>?','elas',['eles','nós','ela'],['As meninas = mais de uma, feminino: <b>elas</b>.']],
+ ['Na frase'+FR('<b class="hl">Aquela</b> bicicleta é nova.')+'a palavra destacada é…','Pronome demonstrativo',['Artigo','Adjetivo','Advérbio'],['<b>Este, esse, aquele</b> mostram (demonstram) a posição de algo.']],
+ ['Na frase'+FR('<b class="hl">Alguém</b> deixou a porta aberta.')+'a palavra destacada é…','Pronome indefinido',['Pronome possessivo','Artigo','Numeral'],['<b>Alguém, ninguém, todo, algum</b> falam de forma vaga: pronomes indefinidos.']],
+ ['Qual frase usa um <b>pronome possessivo</b>?','Nossa casa fica perto da praia.',['Nós moramos perto da praia.','Aquela casa é grande.','Alguém mora perto da praia.'],['<b>Nossa</b> indica de quem é a casa.']],
+ ['Na frase'+FR('Moro <b class="hl">longe</b> da escola.')+'o advérbio indica…','Lugar',['Tempo','Modo','Intensidade'],['<b>Longe</b> responde “onde?”.']],
+ ['Na frase'+FR('Ela canta <b class="hl">bem</b>.')+'o advérbio indica…','Modo',['Lugar','Tempo','Negação'],['<b>Bem</b> responde “como?”.']],
+ ['Na frase'+FR('<b class="hl">Talvez</b> chova amanhã.')+'o advérbio indica…','Dúvida',['Certeza','Lugar','Modo'],['<b>Talvez</b>, provavelmente, quiçá indicam dúvida.']],
+ ['Qual frase tem um <b>advérbio de tempo</b>?','Chegamos tarde à festa.',['Chegamos rápido à festa.','Chegamos lá na festa.','Não chegamos à festa.'],['<b>Tarde</b> responde “quando?”.']],
+ ['Qual é a classe de cada palavra em “<b>Meu</b> <b>primeiro</b> gol foi <b>ontem</b>”?','pronome, numeral, advérbio',['artigo, adjetivo, verbo','pronome, adjetivo, substantivo','numeral, pronome, advérbio'],['Meu: pronome possessivo.','Primeiro: numeral ordinal.','Ontem: advérbio de tempo.']]
+]);
+PT_EX['pt5-5'] = PT_EX['pt5-5'].concat([
+ ['Complete com o verbo no presente:'+FR('Todos os dias, eles ____ cedo. (acordar)'),'acordam',['acordou','acordarão','acordei'],['“Todos os dias” indica algo que acontece sempre: presente.','Eles <b>acordam</b>.']],
+ ['Complete com o verbo no passado:'+FR('Na semana passada, nós ____ um bolo. (fazer)'),'fizemos',['fazemos','faremos','fez'],['“Semana passada” pede passado.','Nós <b>fizemos</b>.']],
+ ['Complete com o verbo no futuro:'+FR('Amanhã, você ____ a resposta. (saber)'),'saberá',['sabia','soube','sabe'],['“Amanhã” = futuro.','Você <b>saberá</b>.']],
+ ['Qual frase está no <b>futuro</b>?','As férias começarão em dezembro.',['As férias começaram em dezembro.','As férias começam em dezembro.','As férias começavam em dezembro.'],['Começar<b>ão</b> = vai acontecer.']],
+ ['Qual frase está no <b>passado</b>?','A turma visitou o museu.',['A turma visita o museu.','A turma visitará o museu.','A turma vai visitar o museu.'],['Visit<b>ou</b> = já aconteceu.']],
+ ['Qual é o infinitivo de <b>partiram</b>?','partir',['partido','parte','partindo'],['Partiram vem de <b>partir</b> (3ª conjugação, -ir).']],
+ ['Qual verbo é da <b>2ª conjugação</b>?','beber',['cantar','sorrir','andar'],['2ª conjugação termina em <b>-er</b>: beber, correr, vender.']],
+ ['Qual frase está com a concordância certa?','Faltaram dois alunos hoje.',['Faltou dois alunos hoje.','Faltaram dois aluno hoje.','Faltou dois aluno hoje.'],['Quem faltou? <b>Dois alunos</b> (plural).','O verbo vai para o plural: <b>faltaram</b>.']],
+ ['Qual frase está com a concordância certa?','Chegaram as encomendas.',['Chegou as encomendas.','Chegaram a encomendas.','Chegou a encomendas.'],['O que chegou? <b>As encomendas</b> (plural): <b>chegaram</b>.']],
+ ['Complete:'+FR('Tu ____ muito bem. (desenhar, presente)'),'desenhas',['desenha','desenhamos','desenham'],['Com <b>tu</b>, o verbo termina em -s: tu desenha<b>s</b>.']],
+ ['Na frase “Se eu tivesse tempo, viajaria”, o verbo <b>viajaria</b> indica…','Algo que poderia acontecer',['Algo que já aconteceu','Uma ordem','Algo que acontece agora'],['Viajaria indica uma <b>possibilidade</b> que depende de uma condição (ter tempo).']],
+ ['Qual frase dá uma <b>ordem</b> ou pedido (modo imperativo)?','Feche a janela, por favor.',['Eu fechei a janela.','Ela fecha a janela.','Nós fecharemos a janela.'],['O imperativo dá ordens, pedidos ou conselhos: <b>feche</b>, abra, venha.']]
+]);
+PT_EX['pt5-6'] = PT_EX['pt5-6'].concat([
+ ['Passe para o discurso indireto:'+FR('A professora disse: — A prova será na sexta.'),'A professora disse que a prova seria na sexta.',['A professora disse: a prova seria na sexta.','— A professora disse que a prova será na sexta.','A professora a prova disse sexta.'],['Tiramos o travessão e usamos “que”.','“Será” vira “seria”.']],
+ ['Passe para o discurso indireto:'+FR('Lucas perguntou: — Posso ir junto?'),'Lucas perguntou se podia ir junto.',['Lucas perguntou: posso ir junto.','— Lucas perguntou se posso ir junto?','Lucas posso perguntou junto.'],['Pergunta no indireto usa “<b>se</b>”: perguntou <b>se</b> podia.','Sai o ponto de interrogação.']],
+ ['Passe para o discurso direto:'+FR('O pai pediu que as crianças arrumassem o quarto.'),'O pai pediu: — Crianças, arrumem o quarto!',['O pai pediu que — arrumem o quarto.','— O pai pediu que arrumassem o quarto.','O pai: pediu crianças quarto.'],['No direto, o pai fala com as próprias palavras.','Usamos dois-pontos e travessão.']],
+ ['Em qual frase as aspas indicam o <b>título</b> de uma obra?','Li o livro "O Menino Maluquinho" nas férias.',['Ela disse "oi" baixinho.','Ele estava "cansado" de esperar.','A placa dizia "Pare".'],['Aspas também destacam títulos de livros, filmes e músicas.']],
+ ['Qual frase usa vírgula para separar uma <b>explicação</b>?','Recife, capital de Pernambuco, é banhada pelo mar.',['Recife capital, de Pernambuco é banhada pelo mar.','Recife capital de Pernambuco, é banhada, pelo mar.','Recife, capital de Pernambuco é banhada pelo, mar.'],['“Capital de Pernambuco” explica o que é Recife.','A explicação fica entre vírgulas.']],
+ ['Qual é a pontuação correta?','— Que delícia! — disse a menina ao provar o bolo.',['— Que delícia? — disse a menina ao provar o bolo.','Que delícia — disse, a menina ao provar o bolo!','— Que delícia. disse a menina ao provar o bolo?'],['A fala mostra emoção: “Que delícia!”.','O travessão volta para o narrador.']],
+ ['Para que servem as <b>reticências</b> (…) na frase “Eu ia contar, mas…”?','Mostrar que a frase ficou incompleta ou com suspense',['Terminar uma pergunta','Separar uma lista','Indicar uma fala'],['As reticências indicam pensamento interrompido, dúvida ou suspense.']],
+ ['Qual frase usa os <b>parênteses</b> corretamente?','O jogo (que durou três horas) terminou empatado.',['O jogo que (durou três horas terminou) empatado.','(O jogo) que durou três horas terminou empatado.','O jogo que durou (três horas terminou empatado).'],['Parênteses guardam uma <b>informação extra</b> que pode ser tirada sem estragar a frase.']],
+ ['Leia o diálogo:'+TX('','— Você trouxe o caderno?<br>— Trouxe, sim.<br>— Então vamos estudar!')+'Quantas falas há no diálogo?','Três',['Duas','Uma','Quatro'],['Cada travessão no começo da linha marca uma <b>fala</b>.','São 3 linhas com travessão.']],
+ ['No discurso indireto, que palavra costuma ligar o verbo “disse” à fala?','que',['travessão','aspas','dois-pontos'],['Ex.: Ela disse <b>que</b> estava cansada.']],
+ ['Qual frase está pontuada corretamente?','Atenção: a aula começa às sete.',['Atenção a aula: começa às sete.','Atenção a aula começa: às sete.','Atenção, a: aula começa às sete.'],['Os dois-pontos depois de “Atenção” anunciam o aviso.']]
+]);
+
 </script>
 <script>
 /* ===== Matemática Academy — aplicativo (aluno + professor) ===== */
@@ -4075,7 +4168,7 @@ function vDiagKid(d,q,tot,resp){
 }
 function dKey(q){ return q.key||q.t.id; }
 function diagComPt(ano){ return diagKid(ano)&&!diagEscada(ano); }
-A.diagIni=function(){ if(ST.diag&&ST.diag.ptSolo){ ST.diag={i:0,res:{},qs:ptDiagQs(hashStr((ST.me.id||'x')+'|pt|'+Date.now())%997+1),ptSolo:1,intervalo:true}; vDiag(); return; } if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
+A.diagIni=function(){ if(ST.diag&&ST.diag.ptSolo){ ST.diag={i:0,res:{},qs:ptDiagQs(hashStr((ST.me.id||'x')+'|pt|'+Date.now())%997+1,ST.me.ano),ptSolo:1,intervalo:true}; vDiag(); return; } if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1,ST.me.ano)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
 A.diagResp=function(el){ var d=ST.diag, q=d.qs[d.i], k=+el.dataset.v; if(d.res[dKey(q)]!==undefined) return; d.pick=k; d.res[dKey(q)]=k>=0&&q.opts[k]===q.g.a; vDiag(); if(d.res[dKey(q)]&&diagKid(ST.me.ano)) confete(); };
 A.diagIntervalo=function(){ if(ST.diag){ ST.diag.intervalo=true; vDiag(); window.scrollTo(0,0); } };
 A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.escada&&d.i<d.qs.length-1&&niv4Parar(d.qs,d.res,d.i)){ d.parou=d.i+1; d.fim=true; diagSalvar(); return; } if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
@@ -4747,7 +4840,14 @@ function genOrdemEsc(r,k){ var f=PT_ORDENAR[r.i(0,PT_ORDENAR.length-1)], w=f.rep
 var PT_DIAG=[['pt4-1',genLeitor,0,'achar a informação no texto'],['pt4-1',genDetetive,1,'deduzir pelas pistas do texto'],['pt4-2',genGenero,0,'reconhecer o tipo de texto'],['pt4-2',genPista,1,'saber as características do texto'],
   ['pt4-3',genMesmoContrario,0,'sinônimos'],['pt4-3',genMesmoContrario,1,'antônimos'],['pt4-4',genQualClasse,0,'substantivo, adjetivo e verbo'],['pt4-4',genQualClasse,1,'substantivo, adjetivo e verbo'],
   ['pt4-5',genPonto,0,'ponto final, interrogação e exclamação'],['pt4-5',genVirgula,1,'vírgula'],['pt4-6',genCompletar,0,'completar frases com sentido'],['pt4-6',genOrdemEsc,1,'organizar as palavras na frase']];
-function ptDiagQs(seed){ var vistos={};
+// 5º ano: 2 perguntas sorteadas do banco de cada assunto do 5º ano (texto-base vai na área de cima, a pergunta no balão)
+var PT5_HAB={'pt5-1':'interpretar e deduzir','pt5-2':'reconhecer gêneros','pt5-3':'sílaba tônica, acento e ortografia','pt5-4':'artigo, numeral, pronome e advérbio','pt5-5':'tempos verbais e concordância','pt5-6':'pontuação e discurso'};
+function ptDiag5(seed){ var r=R(seed*977+13), out=[];
+  PORTUGUES_TOPICS.filter(function(t){return t.ano==='5º ano';}).forEach(function(t){ r.sh((PT_EX[t.id]||[]).slice()).slice(0,2).forEach(function(e,i){
+    var m=/^([\s\S]*?)(<div class="jg-texto[\s\S]*?<\/div>)([\s\S]*)$/.exec(e[0]), vis=m?m[2]:'', q=m?(m[3]||m[1]):e[0];
+    out.push({key:t.id+'#'+i,disc:'Português',hab:PT5_HAB[t.id]||t.nome,t:{id:t.id,nome:t.nome,ano:t.ano},g:{q:q,a:e[1],visual:vis},opts:r.sh([e[1]].concat(e[2]))}); }); });
+  return out; }
+function ptDiagQs(seed,ano){ if(ano==='5º ano') return ptDiag5(seed); var vistos={};
   return PT_DIAG.map(function(d,i){ var t=ptTopico(d[0]), ro, tent=0;
     do{ ro=d[1](R(seed*131+i*7919+tent*17),d[2]); tent++; }while(vistos[stripTxt(ro.perg+ro.visual)]&&tent<8); vistos[stripTxt(ro.perg+ro.visual)]=1;
     return {key:d[0]+'#'+i,disc:'Português',hab:d[3],t:{id:d[0],nome:t?t.nome:d[0],ano:'4º ano'},g:{q:ro.perg,a:ro.certaTxt,visual:ro.visual},opts:ro.opts}; }); }
