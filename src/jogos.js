@@ -460,12 +460,13 @@ function ptTopico(id){ return PORTUGUES_TOPICS.filter(function(t){return t.id===
 async function vPt(id,tab){ var t=ptTopico(id); if(!t){ location.hash='#/assuntos'; return; }
   tab=tab||ST.tab[id]||'jogos'; ST.tab[id]=tab; var prof=isProf();
   var h='<div class="row wrap"><span class="badge">'+t.ano+'</span><span class="badge gray">Português</span></div><h1 style="margin-top:8px">'+esc(t.nome)+'</h1>';
-  var tabs=[['jogos','🎮 Jogar'],['aprender','📖 Aprender'],['pdfs','📄 PDFs']];
+  var tabs=[['jogos','🎮 Jogar'],['aprender','📖 Aprender'],['videos','🎬 Vídeos'],['pdfs','📄 PDFs']];
   h+='<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-a="ptTab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="tabBody"></div>';
   page({title:'Português',sub:t.ano,back:true,nav:prof?'conteudo':'assuntos',body:h});
   if(!prof) logEv('assunto',id);
   var tb=document.getElementById('tabBody');
   if(tab==='jogos') tb.innerHTML=jgTela(id);
+  else if(tab==='videos') renderVideos(tb,{disciplina:'Português',assunto:t.nome,nome:t.nome,ano:t.ano});
   else if(tab==='aprender') tb.innerHTML='<div class="card teoria">'+fx(PT_TEORIA[id]||'')+'</div><button class="btn gold block" style="margin-top:12px" data-a="ptTab" data-id="'+id+'" data-v="jogos">🎮 Agora vamos jogar!</button>';
   else { tb.innerHTML='<div class="loading">Carregando…</div>'; var L=[]; try{ L=((await server('materiais',{acao:'listar',disciplina:'Português'})).materiais||[]).filter(function(m){return m.assunto===t.nome;}); }catch(e){}
     L.forEach(function(m){ (ST.mats=ST.mats||{})[m.id]=m; }); if(prof) await getAlunos();

@@ -89,9 +89,10 @@ h3{font-size:17px;margin:22px 0 8px;font-weight:800}
 .ruler s{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--navy);transform:translateX(-50%)}
 .big-ruler{height:14px}
 /* tema */
-.tabs{display:flex;gap:4px;background:#E6EAF4;padding:4px;border-radius:14px;margin:12px 0}
-.tabs button{flex:1;border:none;background:none;padding:10px 6px;border-radius:11px;font-weight:800;color:var(--muted);font-size:14px;min-height:42px}
+.tabs{display:flex;gap:4px;background:#E6EAF4;padding:4px;border-radius:14px;margin:12px 0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;white-space:nowrap;border:none;background:none;padding:10px 6px;border-radius:11px;font-weight:800;color:var(--muted);font-size:14px;min-height:42px}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.vid-box{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0E1B3D}.vid-box iframe{width:100%;height:100%;border:0;display:block}video.vid-box{object-fit:contain}
 .teoria{font-size:16.5px}
 .ideia,.reconhecer,.indice,.teste{border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .ideia{background:#FFF4D1;border-left:5px solid #F5B700}
@@ -2846,7 +2847,7 @@ function mockInit(role){
     doubts:[{id:8,student_id:'a1',topic_id:'pitagoras',texto:'Na questão da escada, por que a escada é a hipotenusa?',imagem:null,status:'aberta',resposta:null,created_at:now}],
     atividade:[1,2,3,4].map(function(k){return {student_id:'a1',dia:diaBR(-k),xp:25};}),
     avisos:[{id:9,para:'a1',titulo:'Nova lista: Lista de frações',texto:'Prazo: em 3 dias',link:'#/lista/6',tipo:'lista',lido:false,created_at:now},{id:10,para:'p1',titulo:'Nova dúvida de Maria Clara',texto:'Na questão da escada…',link:'#/p-duvidas',tipo:'aluno',lido:false,created_at:now}],
-    push_subs:[], materiais:[], blobs:{}, config:[{chave:'pub_pix',valor:'(81) 98226-7438'}],
+    push_subs:[], materiais:[], videos:[], blobs:{}, config:[{chave:'pub_pix',valor:'(81) 98226-7438'}],
     eventos:(function(){ var t=Date.now(), m=60000, E=[]; var add=function(min,tipo,ref,det){ E.push({id:900+E.length,student_id:'a1',tipo:tipo,ref:ref,detalhe:det||null,created_at:new Date(t-min*m).toISOString()}); }; add(1500,'app'); add(1495,'assunto','fracoes'); [1,2,3].forEach(function(n,k){ add(1494-k*2,'questao','fracoes:0:'+(n-1),{n:n,lista:1}); add(1493-k*2,'resposta','fracoes:0:'+(n-1),{n:n,lista:1,ok:n!==2}); }); add(40,'app'); add(38,'lista','6',{titulo:'Lista de frações'}); add(30,'pagamentos'); return E; })(),
     aulas:[{id:301,student_id:'a1',data:d(-5),hora:'19:00',duracao_min:60,valor:null,status:'pendente',obs:'Aula extra',created_at:now},{id:302,student_id:'a1',data:d(-10),hora:'18:00',duracao_min:60,valor:30,status:'paga',pago_em:now,created_at:now}],
     horarios:[[1,'18:00',0],[1,'19:00',0],[1,'20:00',0],[2,'18:00',1],[2,'19:00',0],[2,'20:00',0],[3,'18:00',1],[3,'19:00',0],[4,'19:00',0],[5,'18:00',1],[6,'08:00',0],[6,'09:00',0]].map(function(h,k){return {id:200+k,dia:h[0],hora:h[1],ocupado:!!h[2],obs:h[2]?'Maria Clara':null};})
@@ -2883,6 +2884,7 @@ async function server(path,body){
     if(path==='alunos'&&body.acao==='editar'){ var pe=MEM.profiles.filter(function(p){return p.id===body.id;})[0]; if(!pe)throw new Error('Aluno não encontrado.'); if(body.ano)pe.ano=body.ano; pe.responsavel_nome=body.responsavel_nome||null; pe.responsavel_whatsapp=body.responsavel_whatsapp||null; return {ok:true,aluno:pe}; }
     if(path==='alunos'&&body.acao==='remover'){ MEM.profiles=MEM.profiles.filter(function(p){return p.id!==body.id;}); return {ok:true}; }
     if(path==='materiais') return mockMat(body);
+    if(path==='videos') return mockVid(body);
     if(path==='professor'){ await new Promise(function(r){setTimeout(r,700);}); return {resposta:'(Modo demonstração) Vamos por partes:\n1. Leia o enunciado com calma.\n2. Identifique o que o problema pede.\n\nQuer tentar o primeiro passo?'}; }
     return {ok:true}; }
   var s=(await ST.sb.auth.getSession()).data.session; var tok=s?s.access_token:'';
@@ -3059,7 +3061,7 @@ async function vAssunto(id,tab){
   var h='<div class="row wrap"><span class="badge">'+t.ano+'</span><span class="badge gray">'+t.area+'</span></div><h1 style="margin-top:8px">'+t.nome+'</h1>';
   if(!prof) h+='<div class="row"><div style="flex:1">'+ruler(p,true)+'</div><b style="color:'+pctColor(p)+'">'+p+'%</b></div>';
   var kid=temJogos(id);
-  var tabs=kid?(prof?[['jogos','🎮 Jogos'],['teoria','📖 Teoria'],['ex','✏️ Exercícios'],['meus','Meus']]:[['jogos','🎮 Jogar'],['teoria','📖 Aprender'],['ex','✏️ Treinar'],['notas','📝 Notas']]):(prof?[['teoria','Teoria'],['ex','Exercícios'],['meus','Meus exercícios']]:[['teoria','Teoria'],['ex','Exercícios'],['notas','Anotações']]);
+  var tabs=kid?(prof?[['jogos','🎮 Jogos'],['teoria','📖 Teoria'],['videos','🎬 Vídeos'],['ex','✏️ Exercícios'],['meus','Meus']]:[['jogos','🎮 Jogar'],['teoria','📖 Aprender'],['videos','🎬 Vídeos'],['ex','✏️ Treinar'],['notas','📝 Notas']]):(prof?[['teoria','Teoria'],['videos','🎬 Vídeos'],['ex','Exercícios'],['meus','Meus exercícios']]:[['teoria','Teoria'],['videos','🎬 Vídeos'],['ex','Exercícios'],['notas','Anotações']]);
   h+='<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-a="tab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="tabBody"></div>';
   var fab=prof?'':'<div class="fab"><button class="ia" data-a="abrirIA" data-id="'+id+'">'+ic('spark','#FFC93C',20)+'Professor IA</button><button class="duv" data-a="novaDuvida" data-id="'+id+'">'+ic('chat','#0E1B3D',20)+'Dúvida</button></div>';
   page({title:t.nome,sub:t.ano,back:true,nav:prof?'conteudo':'assuntos',body:h,fab:fab});
@@ -3072,6 +3074,7 @@ async function vAssunto(id,tab){
   } else if(tab==='ex'){ renderQuiz(id); }
   else if(tab==='jogos'){ tb.innerHTML=jgTela(id); }
   else if(tab==='notas'){ renderNotas(id); }
+  else if(tab==='videos'){ renderVideos(tb,{disciplina:'Matemática',topic_id:id,assunto:strip(t.nome),nome:strip(t.nome),ano:t.ano}); }
   else if(tab==='meus'){ renderMeusEx(id); }
 }
 A.tab=function(el){ ST.tab[el.dataset.id]=el.dataset.v; vAssunto(el.dataset.id,el.dataset.v); window.scrollTo(0,0); };
@@ -3465,6 +3468,69 @@ function mockMat(b){
   if(b.acao==='apagar'){ MEM.materiais=MEM.materiais.filter(function(m){return m.id!==b.id;}); return {ok:true}; }
   return {ok:true};
 }
+/* ================= VÍDEOS POR ASSUNTO ================= */
+var VID_MAX = 50*1024*1024; // limite de envio do Supabase grátis; a rota confirma
+function vidEmbed(l){ var m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(l||''); if(m) return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1';
+  m=/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/.exec(l||''); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview'; return null; }
+function vidItem(v){ var prof=isProf(), emb=v.tipo==='link'&&vidEmbed(v.link), player;
+  if(v.tipo==='arquivo') player=v.url?'<video class="vid-box" controls playsinline preload="metadata" src="'+esc(v.url)+'#t=0.1" data-vid="'+v.id+'" data-t="'+esc(v.titulo)+'"></video>':'<p class="small muted">Vídeo indisponível no momento.</p>';
+  else if(emb) player='<div class="vid-box"><iframe src="'+esc(emb)+'" title="'+esc(v.titulo)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+  else player='<a class="btn primary block" href="'+esc(v.link)+'" target="_blank" rel="noopener" data-vidl="'+v.id+'" data-t="'+esc(v.titulo)+'">▶ Assistir o vídeo</a>';
+  var info=prof?[v.para?nomeAluno(v.para):'Todos os alunos',v.tipo==='link'?(emb?(/drive/.test(emb)?'Google Drive':'YouTube'):'Link'):'Arquivo'+(v.tamanho?' · '+fmtTam(v.tamanho):''),fmtData(v.updated_at||v.created_at)].map(esc).join(' · '):'';
+  return '<div class="card vid-card"><div class="row" style="align-items:flex-start;gap:8px"><div class="grow"><b style="font-size:17px">🎬 '+esc(v.titulo)+'</b>'+(v.descricao?'<span class="small" style="display:block;margin-top:2px">'+nl2br(v.descricao)+'</span>':'')+(info?'<span class="small muted" style="display:block">'+info+'</span>':'')+'</div>'+(prof?'<button class="btn sm ghost" data-a="editVid" data-id="'+v.id+'">Editar</button>':'')+'</div><div style="margin-top:10px">'+player+'</div></div>'; }
+// ctx: {disciplina, topic_id, assunto, ano} do assunto aberto
+async function renderVideos(tb,ctx){ var prof=isProf(); ST.vidCtx=ctx; tb.innerHTML='<div class="loading">Carregando…</div>';
+  var L=[], erro=''; try{ L=(await server('videos',ctx.disciplina==='Português'?{acao:'listar',disciplina:'Português',assunto:ctx.assunto}:{acao:'listar',topic_id:ctx.topic_id})).videos||[]; }catch(e){ erro=erroMsg(e); }
+  ST.vids={}; L.forEach(function(v){ ST.vids[v.id]=v; }); if(prof) await getAlunos();
+  if(!document.body.contains(tb)) return;
+  tb.innerHTML=(prof?'<button class="btn gold block" data-a="novoVid">🎬 Adicionar vídeo neste assunto</button><p class="small muted">Envie um vídeo do celular/computador (até 50 MB) ou cole um link do YouTube ou do Google Drive.</p>':'')+(erro?'<div class="err">'+esc(erro)+'</div>':'')+
+    (L.length?'<div class="stack" style="margin-top:12px">'+L.map(vidItem).join('')+'</div>':(erro?'':'<p class="empty">'+(prof?'Nenhum vídeo neste assunto ainda.':'O professor ainda não colocou vídeos deste assunto. 🎬')+'</p>')); }
+A.novoVid=async function(){ await getAlunos(); vidForm(null); };
+A.editVid=async function(el){ await getAlunos(); var v=(ST.vids||{})[el.dataset.id]; if(v) vidForm(v); };
+function vidForm(v){ var novo=!v; v=v||{}; var link=v.tipo==='link', ctx=ST.vidCtx||{};
+  sheet(novo?'Adicionar vídeo':'Editar vídeo','<form id="fvid" data-form="vid"'+(novo?'':' data-id="'+v.id+'"')+'>'+
+    '<p class="small muted" style="margin-top:0">Assunto: <b>'+esc(ctx.nome||ctx.assunto||'')+'</b>'+(ctx.ano?' · '+esc(ctx.ano):'')+'</p>'+
+    '<label for="vtp" style="margin-top:0">Como vai mandar?</label><select id="vtp" name="tp" data-change="vidTipo"><option value="arquivo"'+(link?'':' selected')+'>📁 Arquivo de vídeo (até 50 MB)</option><option value="link"'+(link?' selected':'')+'>🔗 Link do YouTube ou Google Drive</option></select>'+
+    '<div id="vArq"'+(link?' class="hidden"':'')+'><label for="vf">'+(novo||link?'Arquivo de vídeo':'Trocar o vídeo (opcional)')+'</label><input id="vf" name="f" type="file" accept="video/mp4,video/quicktime,video/webm,video/*" data-change="vidArq">'+(!novo&&!link?'<p class="small muted" style="margin:4px 0 0">Arquivo atual: '+esc(v.nome_arquivo||'vídeo')+(v.tamanho?' · '+fmtTam(v.tamanho):'')+'</p>':'')+'</div>'+
+    '<div id="vLnk"'+(link?'':' class="hidden"')+'><label for="vl">Link do vídeo</label><input id="vl" name="l" type="url" inputmode="url" maxlength="600" value="'+esc(v.link||'')+'" placeholder="https://youtu.be/…"><p class="small muted" style="margin:4px 0 0">No YouTube pode ser "Não listado". No Drive, deixe o compartilhamento como "Qualquer pessoa com o link".</p></div>'+
+    '<label for="vt">Título</label><input id="vt" name="t" required maxlength="120" value="'+esc(v.titulo||'')+'" placeholder="Ex.: Como somar frações">'+
+    '<label for="vd">Descrição (opcional)</label><textarea id="vd" name="d" maxlength="500" placeholder="Ex.: Assista antes da aula de quarta.">'+esc(v.descricao||'')+'</textarea>'+
+    '<label for="vp">Para quem</label><select id="vp" name="p"><option value="">Todos os alunos</option>'+(ALUNOS||[]).map(function(a){return '<option value="'+a.id+'"'+(a.id===v.para?' selected':'')+'>'+esc(a.nome)+'</option>';}).join('')+'</select>'+
+    '<label class="row" style="gap:8px;font-weight:600;margin-top:14px"><input type="checkbox" name="v"'+(novo?' checked':'')+' style="width:auto;min-height:0"> Avisar os alunos (sino 🔔 e notificação)</label><div id="vidMsg"></div></form>',
+    '<button class="btn primary block" form="fvid" id="vidBtn">'+(novo?'Adicionar vídeo':'Salvar alterações')+'</button>'+(novo?'':'<button class="btn danger block" style="margin-top:8px" data-a="delVid" data-id="'+v.id+'">Apagar vídeo</button>')); }
+CHANGE.vidTipo=function(sel){ var l=sel.value==='link'; document.getElementById('vArq').classList.toggle('hidden',l); document.getElementById('vLnk').classList.toggle('hidden',!l); };
+CHANGE.vidArq=function(inp){ var f=inp.files[0], t=document.getElementById('vt'), msg=document.getElementById('vidMsg'); msg.innerHTML=''; if(!f) return;
+  if(!/^video\//i.test(f.type)&&!/\.(mp4|mov|webm|3gp|m4v)$/i.test(f.name)){ msg.innerHTML='<div class="err">Escolha um arquivo de vídeo (MP4, MOV ou WEBM).</div>'; inp.value=''; return; }
+  if(f.size>VID_MAX){ msg.innerHTML='<div class="err">Esse vídeo tem '+fmtTam(f.size)+' e o limite de envio é 50 MB. Coloque no YouTube (pode ser "Não listado") ou no Google Drive e use a opção de link.</div>'; inp.value=''; return; }
+  if(t&&!t.value.trim()) t.value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,120); };
+FORMS.vid=async function(f){ var b=document.getElementById('vidBtn'), msg=document.getElementById('vidMsg'), lbl=b.textContent, ctx=ST.vidCtx||{}, tp=f.tp.value, file=tp==='arquivo'&&f.f.files[0], up=null, edit=f.dataset.id, cur=edit&&ST.vids[edit];
+  msg.innerHTML='';
+  if(tp==='link'&&!f.l.value.trim()){ msg.innerHTML='<div class="err">Cole o link do vídeo.</div>'; return; }
+  if(tp==='arquivo'&&!file&&!(cur&&cur.tipo==='arquivo')){ msg.innerHTML='<div class="err">Escolha o arquivo do vídeo.</div>'; return; }
+  b.disabled=true;
+  try{
+    if(file){ var pr=await server('videos',{acao:'preparar',tamanho:file.size,tipo_arquivo:file.type,nome:file.name}); b.textContent='Enviando… 0%';
+      await subirArquivo(pr.uploadUrl,file,function(p){ b.textContent='Enviando… '+p+'%'; }); up=pr.path; b.textContent='Salvando…'; }
+    var body={acao:'salvar',titulo:f.t.value,descricao:f.d.value,disciplina:ctx.disciplina,ano:ctx.ano||'',topic_id:ctx.topic_id||null,assunto:ctx.assunto||null,para:f.p.value||null,avisar:f.v.checked,link_app:location.hash};
+    if(edit) body.id=+edit||edit;
+    if(tp==='link') body.link=f.l.value.trim(); else if(up){ body.path=up; body.nome_arquivo=file.name; body.tamanho=file.size; }
+    await server('videos',body); closeSheet(); toast(edit?'Vídeo atualizado':'Vídeo adicionado! 🎬'); render();
+  }catch(e){ if(up) server('videos',{acao:'descartar',path:up}).catch(function(){}); msg.innerHTML='<div class="err">'+esc(erroMsg(e))+'</div>'; b.disabled=false; b.textContent=lbl; }
+};
+A.delVid=async function(el){ if(!confirmar('Apagar este vídeo? Os alunos deixam de ver.')) return; el.disabled=true;
+  try{ await server('videos',{acao:'apagar',id:+el.dataset.id||el.dataset.id}); closeSheet(); toast('Vídeo apagado'); render(); }catch(e){ toast(erroMsg(e)); el.disabled=false; } };
+document.addEventListener('play',function(e){ var v=e.target; if(v&&v.dataset&&v.dataset.vid) logEv('video',v.dataset.vid,{titulo:v.dataset.t},10); },true);
+document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-vidl]'); if(a) logEv('video',a.dataset.vidl,{titulo:a.dataset.t},10); },true);
+function mockVid(b){ var me=ST.me, prof=isProf(); MEM.videos=MEM.videos||[];
+  if(b.acao==='listar') return {videos:MEM.videos.filter(function(v){ return (prof||!v.para||v.para===me.id)&&(!b.topic_id||v.topic_id===b.topic_id)&&(!b.assunto||v.assunto===b.assunto); }).map(function(v){ return Object.assign({},v,{url:MEM.blobs[v.path]||null}); })};
+  if(!prof) throw new Error('Só o professor pode fazer isso.');
+  if(b.acao==='preparar'){ if(b.tamanho>VID_MAX) throw new Error('Limite de 50 MB.'); var p='v'+(++MEM.seq)+'.mp4'; return {path:p,uploadUrl:p}; }
+  if(b.acao==='salvar'){ var row={titulo:b.titulo,descricao:b.descricao||null,disciplina:b.disciplina||'Matemática',ano:b.ano||null,topic_id:b.topic_id||null,assunto:b.assunto||null,para:b.para||null,updated_at:new Date().toISOString()};
+    if(b.link) Object.assign(row,{tipo:'link',link:b.link,path:null}); else if(b.path) Object.assign(row,{tipo:'arquivo',path:b.path,link:null,nome_arquivo:b.nome_arquivo,tamanho:b.tamanho});
+    if(b.id){ var cur=MEM.videos.filter(function(v){return v.id===b.id;})[0]; Object.assign(cur,row); return {ok:true,video:cur}; }
+    var n=Object.assign({id:++MEM.seq,created_at:row.updated_at},row); MEM.videos.push(n); return {ok:true,video:n}; }
+  if(b.acao==='apagar'){ MEM.videos=MEM.videos.filter(function(v){return v.id!==b.id;}); return {ok:true}; }
+  return {ok:true}; }
 /* ================= ATIVIDADE DO ALUNO (acompanhamento) ================= */
 var EVLOG={};
 function logEv(tipo,ref,det,janelaMin){ if(!ST.me||isProf()) return; var k=tipo+'|'+(ref||''), now=Date.now(), jan=(janelaMin==null?10:janelaMin)*60000;
@@ -3500,6 +3566,7 @@ async function ativHTML(al){
     else if(it.tipo==='assunto') txt='📖 Abriu o assunto <b>'+esc(nomeTopico(it.ref))+'</b>';
     else if(it.tipo==='lista') txt='📝 Abriu a lista <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='jogo') txt='🎮 Jogou <b>'+esc(it.det.jogo||'')+'</b> ('+esc(nomeTopico(it.ref))+'): '+(it.det.acertos||0)+' de '+(it.det.de||5)+' ⭐';
+    else if(it.tipo==='video') txt='🎬 Assistiu o vídeo <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='material') txt='📄 Abriu o PDF <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='pagamentos') txt='💰 Viu a tela de pagamentos';
     else if(it.tipo==='ia') txt='✨ Usou o Professor IA em <b>'+esc(nomeTopico(it.ref))+'</b>';
@@ -3689,7 +3756,7 @@ A.meta=async function(el){ var m=+el.dataset.v; try{ if(!MOCK){ var r=await ST.s
 
 /* ================= AVISOS ================= */
 A.irAvisos=function(){ location.hash='#/avisos'; };
-var AVICON={lista:'📝',correcao:'✅',duvida:'💬',sequencia:'🔥',prazo:'⏰',recado:'📣',aluno:'❓',material:'📄',pagamento:'💰',info:'🔔'};
+var AVICON={lista:'📝',correcao:'✅',duvida:'💬',sequencia:'🔥',prazo:'⏰',recado:'📣',aluno:'❓',material:'📄',video:'🎬',pagamento:'💰',info:'🔔'};
 async function vAvisos(){
   loading('Avisos',''); var L=await DB.q('avisos',{eq:{para:ST.me.id},order:['created_at',false],limit:60});
   var h=(isProf()?'<button class="btn gold block" data-a="novoAviso">'+ic('bell')+' Enviar aviso para alunos</button>':'')+pushCard(true);
@@ -4428,12 +4495,13 @@ function ptTopico(id){ return PORTUGUES_TOPICS.filter(function(t){return t.id===
 async function vPt(id,tab){ var t=ptTopico(id); if(!t){ location.hash='#/assuntos'; return; }
   tab=tab||ST.tab[id]||'jogos'; ST.tab[id]=tab; var prof=isProf();
   var h='<div class="row wrap"><span class="badge">'+t.ano+'</span><span class="badge gray">Português</span></div><h1 style="margin-top:8px">'+esc(t.nome)+'</h1>';
-  var tabs=[['jogos','🎮 Jogar'],['aprender','📖 Aprender'],['pdfs','📄 PDFs']];
+  var tabs=[['jogos','🎮 Jogar'],['aprender','📖 Aprender'],['videos','🎬 Vídeos'],['pdfs','📄 PDFs']];
   h+='<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-a="ptTab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="tabBody"></div>';
   page({title:'Português',sub:t.ano,back:true,nav:prof?'conteudo':'assuntos',body:h});
   if(!prof) logEv('assunto',id);
   var tb=document.getElementById('tabBody');
   if(tab==='jogos') tb.innerHTML=jgTela(id);
+  else if(tab==='videos') renderVideos(tb,{disciplina:'Português',assunto:t.nome,nome:t.nome,ano:t.ano});
   else if(tab==='aprender') tb.innerHTML='<div class="card teoria">'+fx(PT_TEORIA[id]||'')+'</div><button class="btn gold block" style="margin-top:12px" data-a="ptTab" data-id="'+id+'" data-v="jogos">🎮 Agora vamos jogar!</button>';
   else { tb.innerHTML='<div class="loading">Carregando…</div>'; var L=[]; try{ L=((await server('materiais',{acao:'listar',disciplina:'Português'})).materiais||[]).filter(function(m){return m.assunto===t.nome;}); }catch(e){}
     L.forEach(function(m){ (ST.mats=ST.mats||{})[m.id]=m; }); if(prof) await getAlunos();

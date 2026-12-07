@@ -21,3 +21,6 @@ Cada aluno tem a aba **Financeiro** (Alunos → aluno → Financeiro): mensalida
 
 ## Atividade do aluno
 Aba **Atividade** em cada aluno: online agora / visto por último, avisos vistos (e quando) e linha do tempo do que o aluno abriu (app, assuntos, questões e respostas, listas, PDFs, pagamentos, Professor IA). O aluno é informado em Perfil → Privacidade. Registros apagados após 90 dias pelo agendador diário. SQL: `sql/academy_v5_atividade.sql`.
+
+## Vídeos por assunto
+Todo assunto (Matemática de todos os anos e Português) tem a aba **🎬 Vídeos**. O professor adiciona, edita e apaga vídeos ali: arquivo do celular/computador (até 50 MB, vai direto para o bucket privado `videos` do Storage) ou link do YouTube/Google Drive (aparece embutido no app). Pode mandar para todos ou para um aluno e avisar pelo sino. O aluno assiste dentro do app e isso aparece na aba Atividade. SQL: `sql/academy_v7_videos.sql`. Rota: `api/videos.js` (o limite de envio pode ser mudado com a variável `VIDEO_MAX_MB` se o plano do Supabase permitir arquivos maiores).
