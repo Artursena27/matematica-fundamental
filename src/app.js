@@ -222,6 +222,7 @@ async function vInicio(){
   var cont=started.filter(function(p){return p.pct<100 && TBY[p.topic_id];})[0];
   var pend=asg.filter(function(a){return a.status==='enviada';});
   var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
+  if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+PT_DIAG.length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
   if(cont){ var t=TBY[cont.topic_id]; h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
   var atras=plan.filter(function(p){return p.data && new Date(p.data+'T12:00')<hoje();});
@@ -463,7 +464,7 @@ async function vPerfil(){
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><b>'+prog.length+'</b><span>assuntos iniciados</span></div><div class="stat"><b>'+conc+'</b><span>concluídos (≥ 90%)</span></div><div class="stat"><b>'+media+'%</b><span>média nos iniciados</span></div><div class="stat"><b>'+notes.length+'</b><span>anotações</span></div></div>';
   h+='<h2>Meu andamento</h2>'+(prog.length?'<div class="grid g3">'+prog.sort(function(a,b){return b.pct-a.pct;}).map(function(p){return topicCard(TBY[p.topic_id],p.pct);}).join('')+'</div>':'<p class="muted">Comece um assunto na aba Assuntos.</p>');
   h+='<h2>Minhas anotações</h2>'+(notes.length?'<div class="stack">'+notes.map(noteItem).join('')+'</div>':'<p class="muted">Nenhuma anotação.</p>');
-  h+='<h2>Configurações</h2><div class="stack"><a class="btn ghost block" href="#/financeiro">💰 Meus pagamentos</a><a class="btn ghost block" href="#/sequencia">'+flame(20,'on')+' Minha sequência e meta diária</a><a class="btn ghost block" href="#/diagnostico">Refazer teste de nivelamento</a>'+pushBtn()+'</div>'+installCard();
+  h+='<h2>Configurações</h2><div class="stack"><a class="btn ghost block" href="#/financeiro">💰 Meus pagamentos</a><a class="btn ghost block" href="#/sequencia">'+flame(20,'on')+' Minha sequência e meta diária</a><a class="btn ghost block" href="#/diagnostico">Refazer teste de nivelamento</a>'+(diagKid(ST.me.ano)?'<a class="btn ghost block" href="#/nivel-pt">📚 '+(ST.me.diagnostico&&ST.me.diagnostico.pt?'Refazer':'Fazer')+' teste de Português</a>':'')+pushBtn()+'</div>'+installCard();
   h+='<div class="card small" style="margin-top:16px"><b>🔒 Privacidade</b><p style="margin:6px 0 0">Para acompanhar seus estudos, o professor vê quando você usou o app pela última vez, quais assuntos, listas, questões e PDFs você abriu, suas respostas e se você viu os avisos. Nada disso é compartilhado com outras pessoas, e os registros são apagados depois de 90 dias. Dúvidas? Fale com o professor.</p></div>';
   h+='<button class="btn danger block" style="margin-top:24px" data-a="sair">Sair da conta</button>';
   page({title:'Meu perfil',back:true,nav:'',body:h});
@@ -990,7 +991,8 @@ function diagValido(al){ var g=al&&al.diagnostico; if(g==null) return false; var
 function diagTopics(ano){ ano=diagAno(ano); var i=ANOS.indexOf(ano); var anos=[ano]; if(i>0) anos.unshift(ANOS[i-1]); if(diagKid(ano)) anos=TOPICS.some(function(t){return t.ano===ano;})?[ano]:['4º ano']; var ts=TOPICS.filter(function(t){return anos.indexOf(t.ano)>=0;}); if(ts.length<=14) return ts; var out=[]; for(var k=0;k<14;k++) out.push(ts[Math.floor(k*ts.length/14)]); return out; }
 function vDiag(){
   var d=ST.diag;
-  if(!d||d.fim===undefined&&!d.qs){ ST.diag=d={inicio:true}; }
+  if(!d||d.fim===undefined&&!d.qs){ ST.diag=d={inicio:true,ptSolo:d&&d.ptSolo}; }
+  if(d.inicio&&d.ptSolo){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Agora vamos ver o que você já sabe de <b>Português</b> 📚</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+PT_DIAG.length+' perguntinhas</b> com textos curtinhos, palavras e frases, uma de cada vez.</li><li>Leia com calma. Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><a class="btn ghost block" style="margin-top:10px" href="#/inicio">Agora não</a>'}); return; }
   if(d.inicio){
     var esc4=diagEscada(ST.me.ano), n=esc4?NIV4.length:diagTopics(ST.me.ano).length;
     if(diagKid(ST.me.ano)){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Eu sou a Corujinha. Vamos ver o que você já sabe'+(diagComPt(ST.me.ano)?' de matemática e português':' de matemática')+(esc4?'':' do <b>'+esc((diagTopics(ST.me.ano)[0]||{}).ano||diagAno(ST.me.ano))+'</b>')+'? 🎯</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+(esc4?'Até ':'')+n+' perguntinhas de Matemática</b>'+(diagComPt(ST.me.ano)?' e depois <b>12 de Português</b>':'')+', uma de cada vez'+(esc4?', das mais fáceis para as mais difíceis':'')+'.</li><li>Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Agora não</button>'}); return; }
@@ -1015,12 +1017,12 @@ function vDiagKid(d,q,tot,resp){
 }
 function dKey(q){ return q.key||q.t.id; }
 function diagComPt(ano){ return diagKid(ano)&&!diagEscada(ano); }
-A.diagIni=function(){ if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
+A.diagIni=function(){ if(ST.diag&&ST.diag.ptSolo){ ST.diag={i:0,res:{},qs:ptDiagQs(hashStr((ST.me.id||'x')+'|pt|'+Date.now())%997+1),ptSolo:1,intervalo:true}; vDiag(); return; } if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
 A.diagResp=function(el){ var d=ST.diag, q=d.qs[d.i], k=+el.dataset.v; if(d.res[dKey(q)]!==undefined) return; d.pick=k; d.res[dKey(q)]=k>=0&&q.opts[k]===q.g.a; vDiag(); if(d.res[dKey(q)]&&diagKid(ST.me.ano)) confete(); };
 A.diagIntervalo=function(){ if(ST.diag){ ST.diag.intervalo=true; vDiag(); window.scrollTo(0,0); } };
 A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.escada&&d.i<d.qs.length-1&&niv4Parar(d.qs,d.res,d.i)){ d.parou=d.i+1; d.fim=true; diagSalvar(); return; } if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
-A.diagPular=async function(){ if(ST.diag&&ST.diag.qs&&!confirmar('Sair do teste? Você pode fazer depois pelo seu perfil.')) return; await salvarDiag({pulado:true,em:new Date().toISOString(),ano:diagAno(ST.me.ano)}); ST.diag=null; location.hash='#/inicio'; setTimeout(installNudge,800); };
-async function salvarDiag(obj){ ST.me.diagnostico=obj; if(MOCK) return; try{ var r=await ST.sb.rpc('salvar_diagnostico',{d:obj}); if(r.error) throw r.error; }catch(e){ toast('Não salvou o teste: '+erroMsg(e)); } }
+A.diagPular=async function(){ if(ST.diag&&ST.diag.ptSolo){ if(ST.diag.qs&&!confirmar('Sair do teste de Português? Você pode fazer depois.')) return; ST.diag=null; location.hash='#/inicio'; return; } if(ST.diag&&ST.diag.qs&&!confirmar('Sair do teste? Você pode fazer depois pelo seu perfil.')) return; await salvarDiag({pulado:true,em:new Date().toISOString(),ano:diagAno(ST.me.ano)}); ST.diag=null; location.hash='#/inicio'; setTimeout(installNudge,800); };
+async function salvarDiag(obj){ var old=ST.me.diagnostico; if(old&&old.pt&&!obj.pt&&old.pt_solo){ obj.pt=old.pt; obj.pt_solo=1; } ST.me.diagnostico=obj; if(MOCK) return; try{ var r=await ST.sb.rpc('salvar_diagnostico',{d:obj}); if(r.error) throw r.error; }catch(e){ toast('Não salvou o teste: '+erroMsg(e)); } }
 // escada do 4º ano: guarda cada pergunta respondida, o resumo por nível e o resultado por assunto do 4º ano
 async function diagSalvarEscada(){ var d=ST.diag, itens={}, res={};
   d.qs.forEach(function(q){ var v=d.res[q.key]; if(v===undefined) return; itens[q.key]=!!v; if(q.topic) res[q.topic]=(res[q.topic]!==false)&&!!v; });
@@ -1028,11 +1030,20 @@ async function diagSalvarEscada(){ var d=ST.diag, itens={}, res={};
   var temas=Object.keys(res); for(var i=0;i<temas.length;i++){ var id=temas[i]; if(res[id]){ var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
   var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),escada:1,nota:rs.nota,acertos:rs.acertos,total:rs.total,niveis:rs.niveis,firme:rs.firme,parou:d.parou||null,itens:itens,resultados:res};
   await salvarDiag(obj); await addXP(20); diagFim(); }
-async function diagSalvar(){ if(ST.diag&&ST.diag.escada) return diagSalvarEscada(); var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
+async function diagSalvar(){ if(ST.diag&&ST.diag.ptSolo) return diagSalvarPt(); if(ST.diag&&ST.diag.escada) return diagSalvarEscada(); var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
   for(var i=0;i<mat.length;i++){ var id=mat[i].t.id; res[id]=!!d.res[id]; if(d.res[id]){ ac++; var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
   d.nota=Math.round(ac/mat.length*100); var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),nota:d.nota,resultados:res};
   if(d.qs.some(function(q){return q.disc==='Português';})){ d.pt=ptDiagResumo(d.qs,d.res); obj.pt=d.pt; }
   await salvarDiag(obj); await addXP(20); diagFim(); }
+// nivelamento só de Português (4º ano): junta ao teste de Matemática que já existe, sem apagar nada dele
+async function diagSalvarPt(){ var d=ST.diag; d.pt=ptDiagResumo(d.qs,d.res); var itens={}; d.qs.forEach(function(q){ if(d.res[q.key]!==undefined) itens[q.key]={ok:!!d.res[q.key],hab:q.hab}; }); d.pt.em=new Date().toISOString(); d.pt.itens=itens;
+  var obj=Object.assign({},ST.me.diagnostico||{}); obj.pt=d.pt; obj.pt_solo=1; await salvarDiag(obj); await addXP(20); diagFim(); }
+function diagFimPt(){ var d=ST.diag, p=d.pt, ordem=['reforcar','parcial','sabe'], treinar=Object.keys(p.topicos).filter(function(id){return p.topicos[id]!=='sabe';});
+  var hk='<div class="jg-fim"><div class="jg-trofeu">'+(p.acertos>=p.total/2?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Em Português, você acertou <b>'+p.acertos+' de '+p.total+'</b>! '+emojiRep('⭐',Math.min(p.acertos,10))+'</p></div>';
+  hk+='<h2>📚 Português</h2><div class="stack">'+Object.keys(p.topicos).sort(function(a,b){return ordem.indexOf(p.topicos[a])-ordem.indexOf(p.topicos[b]);}).map(function(id){ var nv=PT_NIVEL[p.topicos[id]], t=ptTopico(id); return '<a class="item" style="text-decoration:none" href="#/pt/'+id+'"><span style="font-size:24px">'+nv[0]+'</span><b class="grow">'+esc(t?t.nome:id)+'</b><span class="badge '+nv[2]+'">'+nv[1]+'</span></a>'; }).join('')+'</div>';
+  if(treinar.length) hk+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>';
+  hk+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
+  page({title:'Meu resultado',nav:'',body:hk}); }
 // assuntos do 4º ano da escada: o que acertou e o que treinar (errou ou não chegou)
 function niv4Temas(d){ var ok={}, ruim={}; d.qs.forEach(function(q){ if(!q.topic||!TBY[q.topic]) return; if(d.res[q.key]===true&&!ruim[q.topic]) ok[q.topic]=1; else { ruim[q.topic]=1; delete ok[q.topic]; } });
   return {ok:Object.keys(ok).map(function(id){return TBY[id];}),ruim:Object.keys(ruim).map(function(id){return TBY[id];})}; }
@@ -1041,9 +1052,10 @@ function diagFimEscada(){ var d=ST.diag, tm=niv4Temas(d), resp=d.qs.filter(funct
   if(d.parou) hk+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Por hoje está ótimo! 😊 As próximas a gente aprende juntos, com calma, nas aulas.</div></div>';
   hk+='<h2>⭐ Você já sabe</h2>'+(tm.ok.length?'<div class="stack">'+tm.ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">'+(ac?'Você já sabe as contas mais básicas. Agora é subir os degraus! 💪':'Vamos descobrir juntos! 💪')+'</p>');
   hk+='<h2>🎮 Para treinar com joguinhos</h2>'+(tm.ruim.length?'<div class="stack">'+tm.ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
+  if(!(ST.me.diagnostico&&ST.me.diagnostico.pt)) hk+='<a class="btn gold block jg-conferir" style="margin-top:12px" href="#/nivel-pt">📚 Agora o teste de Português!</a>';
   hk+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
   page({title:'Meu resultado',nav:'',body:hk}); }
-function diagFim(){ if(ST.diag&&ST.diag.escada) return diagFimEscada(); var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
+function diagFim(){ if(ST.diag&&ST.diag.ptSolo) return diagFimPt(); if(ST.diag&&ST.diag.escada) return diagFimEscada(); var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
   if(diagKid(ST.me.ano)){ var hk='<div class="jg-fim"><div class="jg-trofeu">'+(ok.length>=ruim.length?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Em Matemática, você já sabe <b>'+ok.length+' de '+(ok.length+ruim.length)+'</b> assuntos! '+emojiRep('⭐',ok.length)+'</p></div>';
     hk+='<h2>⭐ Você já sabe</h2>'+(ok.length?'<div class="stack">'+ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">Vamos descobrir juntos! 💪</p>');
     hk+='<h2>🎮 Matemática para treinar com joguinhos</h2>'+(ruim.length?'<div class="stack">'+ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
@@ -1056,12 +1068,13 @@ function diagFim(){ if(ST.diag&&ST.diag.escada) return diagFimEscada(); var d=ST
   h+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
   page({title:'Resultado do nivelamento',nav:'',body:h}); }
 A.diagPlano=async function(el){ var d=ST.diag; var ruim=d.escada?niv4Temas(d).ruim.map(function(t){ return {topic_id:t.id,titulo:'Reforçar: '+t.nome}; }):d.qs.filter(function(q){return q.disc!=='Português'&&!d.res[q.t.id];}).map(function(q){ return {topic_id:q.t.id,titulo:'Reforçar: '+q.t.nome}; }); el.disabled=true;
-  if(d.pt) Object.keys(d.pt.topicos).forEach(function(id){ if(d.pt.topicos[id]==='reforcar'){ var t=ptTopico(id); ruim.push({topic_id:null,titulo:'Português: '+(t?t.nome:id)}); } });
+  if(d.pt) Object.keys(d.pt.topicos).forEach(function(id){ if(d.pt.topicos[id]==='reforcar'||d.ptSolo&&d.pt.topicos[id]==='parcial'){ var t=ptTopico(id); ruim.push({topic_id:null,titulo:'Português: '+(t?t.nome:id)}); } });
   var rows=ruim.map(function(q,k){ var x=hoje(); x.setDate(x.getDate()+k*2); return {student_id:ST.me.id,topic_id:q.topic_id,titulo:q.titulo,data:isoDate(x),feito:false,criado_por:ST.me.id}; });
   try{ await DB.ins('plan_items',rows); toast(rows.length+' tarefas no seu plano'); ST.diag=null; location.hash='#/plano'; }catch(e){ toast(erroMsg(e)); el.disabled=false; } };
 function diagResumo(a){ var g=a.diagnostico, novo='<button class="btn sm ghost" style="margin-top:8px" data-a="diagNovo" data-id="'+a.id+'">🔁 Pedir novo nivelamento</button>';
+  if(g&&g.pt_solo&&!g.ano&&!g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento de Matemática:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span>'+diagPtResumo(g)+'</div>';
   if(g&&!diagValido(a)) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">o teste anterior foi de outro ano'+(g.ano?' ('+esc(g.ano)+')':'')+'. '+esc(primeiroNome(a.nome))+' vai fazer o do '+esc(diagAno(a.ano))+' ao entrar no app.</span></div>';
-  if(!g) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span></div>'; if(g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">pulou o teste</span><br>'+novo+'</div>';
+  if(!g) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span></div>'; if(g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">pulou o teste</span><br>'+diagPtResumo(g)+novo+'</div>';
   if(g.escada) return diagResumoEscada(g,novo);
   var r=g.resultados||{}, ok=[], ruim=[]; Object.keys(r).forEach(function(id){ if(TBY[id]) (r[id]?ok:ruim).push(TBY[id].nome); });
   return '<div class="card" style="margin-bottom:10px"><b>Nivelamento'+(g.ano?' do '+esc(g.ano):'')+(g.pt?' · Matemática':'')+': '+(g.nota||0)+'% de acerto</b> <span class="small muted">('+fmtData(g.em)+')</span>'+(ruim.length?'<p class="small" style="margin:6px 0 0"><b>Reforçar:</b> '+ruim.join(', ')+'</p>':'')+(ok.length?'<p class="small muted" style="margin:4px 0 0"><b>Já sabe:</b> '+ok.join(', ')+'</p>':'')+diagPtResumo(g)+novo+'</div>'; }
@@ -1076,10 +1089,10 @@ function diagResumoEscada(g,novo){ var it=g.itens||{}, nv=g.niveis||{}, errou=[]
     +(errou.length?'<p class="small" style="margin:6px 0 0"><b>Errou:</b> '+errou.join('; ')+'</p>':'')
     +(acertou.length?'<p class="small muted" style="margin:4px 0 0"><b>Acertou:</b> '+acertou.join('; ')+'</p>':'')
     +(nao.length?'<p class="small muted" style="margin:4px 0 0"><b>Não chegou:</b> '+nao.join('; ')+'</p>':'')
-    +novo+'</div>'; }
+    +diagPtResumo(g)+novo+'</div>'; }
 function diagPtResumo(g){ var p=g&&g.pt; if(!p) return ''; var grupos={sabe:[],parcial:[],reforcar:[]};
   Object.keys(p.topicos||{}).forEach(function(id){ var t=ptTopico(id), nm=t?t.nome:id, f=(p.falhas||{})[id]; grupos[p.topicos[id]].push(esc(nm)+(f&&p.topicos[id]==='parcial'?' <span class="muted">(errou: '+esc(f.join(', '))+')</span>':'')); });
-  return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b>Português: '+p.acertos+' de '+p.total+' ('+p.nota+'%)</b>'+(grupos.reforcar.length?'<p class="small" style="margin:6px 0 0"><b>🌱 Reforçar:</b> '+grupos.reforcar.join(', ')+'</p>':'')+(grupos.parcial.length?'<p class="small" style="margin:4px 0 0"><b>🌤️ Mais ou menos:</b> '+grupos.parcial.join('; ')+'</p>':'')+(grupos.sabe.length?'<p class="small muted" style="margin:4px 0 0"><b>⭐ Já sabe:</b> '+grupos.sabe.join(', ')+'</p>':'')+'</div>'; }
+  return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b>Português: '+p.acertos+' de '+p.total+' ('+p.nota+'%)</b>'+(p.em?' <span class="small muted">('+fmtData(p.em)+')</span>':'')+(grupos.reforcar.length?'<p class="small" style="margin:6px 0 0"><b>🌱 Reforçar:</b> '+grupos.reforcar.join(', ')+'</p>':'')+(grupos.parcial.length?'<p class="small" style="margin:4px 0 0"><b>🌤️ Mais ou menos:</b> '+grupos.parcial.join('; ')+'</p>':'')+(grupos.sabe.length?'<p class="small muted" style="margin:4px 0 0"><b>⭐ Já sabe:</b> '+grupos.sabe.join(', ')+'</p>':'')+'</div>'; }
 A.diagNovo=async function(el){ if(!confirmar('Pedir um novo teste de nivelamento? O aluno faz de novo ao abrir o app (o progresso não é apagado).')) return; try{ await DB.upd('profiles',{id:el.dataset.id},{diagnostico:null}); await getAlunos(true); toast('Pronto! O aluno faz o novo teste ao entrar.'); vAluno(el.dataset.id,'prog'); }catch(e){ toast(erroMsg(e)); } };
 
 /* ================= RELATÓRIO PARA OS PAIS ================= */
@@ -1139,7 +1152,7 @@ FORMS.horario=async function(f){ try{ await DB.ins('horarios',{dia:+f.d.value,ho
 /* ================= ROTEADOR ================= */
 async function render(){
   if(!ST.me) return; if(!ST.keepSheet) closeSheet(); ST.keepSheet=false;
-  var p=location.hash.replace(/^#\/?/,'').split('/'); var r=p[0]||(isProf()?'painel':'inicio'); if(r!=='diagnostico') ST.diag=null;
+  var p=location.hash.replace(/^#\/?/,'').split('/'); var r=p[0]||(isProf()?'painel':'inicio'); if(r!=='diagnostico'&&r!=='nivel-pt') ST.diag=null;
   try{
     if(isProf()){
       if(r==='painel') return await vPainel(); if(r==='alunos') return await vAlunos(); if(r==='aluno') return await vAluno(p[1],p[2]);
@@ -1152,7 +1165,7 @@ async function render(){
     if(r==='inicio') return await vInicio(); if(r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]);
     if(r==='plano') return await vPlano(); if(r==='listas') return await vListas(); if(r==='lista') return await vLista(p[1]);
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
-    if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag();
+    if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
     location.hash='#/inicio';
   }catch(e){ console.error(e); page({title:'Ops',nav:'',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
 }
