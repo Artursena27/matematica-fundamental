@@ -498,7 +498,7 @@ var PT_DIAG=[['pt4-1',genLeitor,0,'achar a informação no texto'],['pt4-1',genD
   ['pt4-3',genMesmoContrario,0,'sinônimos'],['pt4-3',genMesmoContrario,1,'antônimos'],['pt4-4',genQualClasse,0,'substantivo, adjetivo e verbo'],['pt4-4',genQualClasse,1,'substantivo, adjetivo e verbo'],
   ['pt4-5',genPonto,0,'ponto final, interrogação e exclamação'],['pt4-5',genVirgula,1,'vírgula'],['pt4-6',genCompletar,0,'completar frases com sentido'],['pt4-6',genOrdemEsc,1,'organizar as palavras na frase']];
 // 5º ano: 2 perguntas sorteadas do banco de cada assunto do 5º ano (texto-base vai na área de cima, a pergunta no balão)
-var PT5_HAB={'pt5-1':'interpretar e deduzir','pt5-2':'reconhecer gêneros','pt5-3':'sílaba tônica, acento e ortografia','pt5-4':'artigo, numeral, pronome e advérbio','pt5-5':'tempos verbais e concordância','pt5-6':'pontuação e discurso'};
+var PT5_HAB={'pt4-2':'gêneros: bilhete, notícia, fábula e problema','pt5-1':'interpretar e deduzir','pt5-2':'reconhecer gêneros','pt5-3':'sílaba tônica, acento e ortografia','pt5-4':'artigo, numeral, pronome e advérbio','pt5-5':'tempos verbais e concordância','pt5-6':'pontuação e discurso'};
 function ptDiag5(seed){ var r=R(seed*977+13), out=[];
   PORTUGUES_TOPICS.filter(function(t){return t.ano==='5º ano';}).forEach(function(t){ r.sh((PT_EX[t.id]||[]).slice()).slice(0,2).forEach(function(e,i){
     var m=/^([\s\S]*?)(<div class="jg-texto[\s\S]*?<\/div>)([\s\S]*)$/.exec(e[0]), vis=m?m[2]:'', q=m?(m[3]||m[1]):e[0];
