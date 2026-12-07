@@ -222,11 +222,12 @@ async function vInicio(){
   var me=ST.me; var plan=await DB.q('plan_items',{eq:{student_id:me.id,feito:false},order:['data',true]});
   var asg=await DB.q('assignments',{eq:{student_id:me.id},order:['created_at',false]});
   var dv=await DB.q('doubts',{eq:{student_id:me.id,status:'respondida'},order:['respondida_em',false],limit:3});
-  var meus=TOPICS.filter(function(t){return t.ano===me.ano;}); var media=meus.length?Math.round(meus.reduce(function(s,t){return s+pctOf(t.id);},0)/meus.length):0;
+  // progresso geral = média dos assuntos já começados (Matemática e Português, de qualquer ano), igual ao que o professor vê
+  var meus=Object.values(ST.prog).filter(function(p){return topicoQ(p.topic_id);}); var media=meus.length?Math.round(meus.reduce(function(s,p){return s+p.pct;},0)/meus.length):0;
   var started=Object.values(ST.prog).sort(function(a,b){return a.updated_at<b.updated_at?1:-1;});
   var cont=started.filter(function(p){return p.pct<100 && topicoQ(p.topic_id);})[0];
   var pend=asg.filter(function(a){return a.status==='enviada';});
-  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
+  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso nos assuntos que você começou</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
   if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+ptDiagQs(1,me.ano).length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
   if(cont){ var t=topicoQ(cont.topic_id); h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct,hrefTopico(cont.topic_id)); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
@@ -498,8 +499,8 @@ async function vPainel(){
   page({title:'Painel do professor',nav:'painel',body:h});
 }
 async function vAlunos(){
-  loading('Alunos','alunos'); var al=await getAlunos(true); var pr=await DB.q('progress',{select:'student_id,pct'});
-  var med={}; pr.forEach(function(p){ (med[p.student_id]=med[p.student_id]||[]).push(p.pct); }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
+  loading('Alunos','alunos'); var al=await getAlunos(true); var pr=await DB.q('progress',{select:'student_id,topic_id,acertos,pct'});
+  var med={}; pr.forEach(function(p){ if(!topicoQ(p.topic_id)) return; (med[p.student_id]=med[p.student_id]||[]).push(/^pt\d/.test(p.topic_id)?calcPct(p):p.pct); }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
   var h='<div class="grid"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/financeiro">💰 Financeiro</a></div>'+(al.length?'<div class="stack" style="margin-top:12px">'+al.map(function(a){ var m=med[a.id]||[]; var v=m.length?Math.round(m.reduce(function(s,x){return s+x;},0)/m.length):0; return '<a class="item" style="text-decoration:none" href="#/aluno/'+a.id+'"><span class="avatar">'+esc(iniciais(a.nome))+'</span><div class="grow"><b>'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+' · '+m.length+' assunto(s) · 🔥 '+streakInfo(at[a.id]||{},a.meta_xp||20).seq+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(v)+'</div></div><b style="color:'+pctColor(v)+'">'+v+'%</b></a>'; }).join('')+'</div>':'<p class="empty">Nenhum aluno ainda. Cadastre o primeiro!</p>');
   page({title:'Alunos',sub:al.length+' cadastrados',nav:'alunos',body:h});
 }
