@@ -552,3 +552,45 @@ function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
   NIV4.forEach(function(it){ var c=niveis[it.nivel]; c[1]++; if(itens[it.key]){ c[0]++; ac++; } });
   NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
   return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
+
+/* ================= ABA JOGOS + TABUADA QUIZ ================= */
+var TAB_N=10; // perguntas por partida
+function tabRecorde(k){ try{ return JSON.parse(localStorage.getItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k)||'null'); }catch(e){ return null; } }
+function tabSalvaRec(k,v){ try{ localStorage.setItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k,JSON.stringify(v)); }catch(e){} }
+function tabNome(k){ return k==='mix'?'Tabuada misturada':'Tabuada do '+k; }
+async function vJogos(){
+  var me=ST.me, prof=isProf(), meuAno=me&&me.ano;
+  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:54px;line-height:1">🔢</div><h1 style="margin:6px 0 2px">Tabuada Quiz</h1><p class="muted" style="margin:0">'+TAB_N+' perguntas rapidinhas. Acerte o máximo que conseguir! ⏱️</p></div>';
+  h+='<h2>Escolha a tabuada</h2><div class="tab-grid">'+[2,3,4,5,6,7,8,9,10].map(function(n){ var r=tabRecorde(n); return '<button class="tab-btn" data-a="tabIni" data-v="'+n+'"><b>×'+n+'</b><span>'+(r?'⭐ '+r.a+'/'+TAB_N:'novo')+'</span></button>'; }).join('')+
+    '<button class="tab-btn mix" data-a="tabIni" data-v="mix"><b>🎲 Misturada</b><span>'+(function(r){return r?'⭐ '+r.a+'/'+TAB_N:'todas juntas';})(tabRecorde('mix'))+'</span></button></div>';
+  var tops=TOPICS.filter(function(t){return JOGOS[t.id];}).concat(PORTUGUES_TOPICS.filter(function(t){return JOGOS[t.id];}));
+  tops.sort(function(a,b){ return (a.ano===meuAno?0:1)-(b.ano===meuAno?0:1); });
+  h+='<h2>Joguinhos por assunto</h2><div class="stack">'+tops.map(function(t){ var jj=JOGOS[t.id], pt=/^pt\d/.test(t.id); return '<a class="item" style="text-decoration:none" href="#/'+(pt?'pt':'assunto')+'/'+t.id+'/jogos"><span style="font-size:30px">'+jj[0].emoji+'</span><div class="grow"><span class="badge'+(t.ano===meuAno?'':' gray')+'">'+esc(t.ano)+' · '+(pt?'Português':'Matemática')+'</span><b style="display:block;margin-top:5px">'+strip(t.nome)+'</b><span class="small muted">🎮 '+jj.length+' jogos</span></div><span class="jg-play">▶</span></a>'; }).join('')+'</div>';
+  page({title:'Jogos',sub:'Treine brincando',nav:'jogos',body:h});
+}
+A.tabIni=function(el){ var k=el.dataset.v, r=R(Date.now()%100000), qs=[], vistos={};
+  for(var t=0;qs.length<TAB_N&&t<200;t++){ var a=k==='mix'?r.i(2,10):+k, b=r.i(1,10), key=a+'x'+b; if(vistos[key]&&t<100) continue; vistos[key]=1;
+    var c=a*b, err={}; [c+a,c-a,c+b,c-b,c+1,c-1,c+10,(a+1)*b,a*(b+1)].forEach(function(x){ if(x>0&&x!==c) err[x]=1; });
+    var er=r.sh(Object.keys(err).map(Number)).slice(0,3); qs.push({a:a,b:b,c:c,opts:r.sh([c].concat(er))}); }
+  ST.tab_={k:k,qs:qs,i:0,res:[],ini:Date.now()}; vTab(); window.scrollTo(0,0); };
+function vTab(){ var g=ST.tab_; if(!g){ location.hash='#/jogos'; return; }
+  if(g.fim) return vTabFim();
+  var q=g.qs[g.i], resp=g.res[g.i];
+  var est=g.qs.map(function(_,k){ var v=g.res[k]; return '<span>'+(v==null?(k===g.i?'🔵':'⚪'):(v.ok?'⭐':'🌱'))+'</span>'; }).join('');
+  var h='<div class="jg-topo"><b class="grow">🔢 '+esc(tabNome(g.k))+' · '+(g.i+1)+' de '+TAB_N+'</b><button class="btn sm ghost" data-a="tabSair">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
+  h+='<div class="tab-conta">'+q.a+' × '+q.b+' = <span class="'+(resp?(resp.ok?'ok':'bad'):'')+'">'+(resp?q.c:'?')+'</span></div>';
+  h+='<div class="jg-opts c2">'+q.opts.map(function(o,k){ var cls=''; if(resp){ if(o===q.c) cls=' certo'; else if(resp.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" style="font-size:28px;min-height:74px" data-a="tabResp" data-v="'+k+'"'+(resp?' disabled':'')+'>'+o+'</button>'; }).join('')+'</div>';
+  if(resp) h+='<div class="jg-fb '+(resp.ok?'ok':'bad')+'" style="margin-top:12px"><div class="jg-fb-tit">'+(resp.ok?JG_OK[g.i%JG_OK.length]:'Quase! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp.ok?q.a+' × '+q.b+' = '+q.c:'O certo é '+q.a+' × '+q.b+' = <b>'+q.c+'</b>. Dica: '+tabDica(q))+'</p><button class="btn primary block" data-a="tabProx">'+(g.i===TAB_N-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }
+function tabDica(q){ var a=q.a,b=q.b; if(a===2||b===2) return 'vezes 2 é o dobro: '+(a===2?b:a)+' + '+(a===2?b:a)+'.'; if(a===10||b===10) return 'vezes 10 é só colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+': some '+a+' + '+a+'… '+b+' vezes.'; }
+A.tabResp=function(el){ var g=ST.tab_, q=g.qs[g.i], k=+el.dataset.v; if(g.res[g.i]) return; var ok=q.opts[k]===q.c; g.res[g.i]={ok:ok,pick:k}; vTab(); if(ok) confete(); };
+A.tabProx=function(){ var g=ST.tab_; if(g.i<TAB_N-1){ g.i++; vTab(); } else { g.fim=true; g.seg=Math.round((Date.now()-g.ini)/1000); tabFinal(); } };
+A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair da tabuada? Essa partida não vai contar.')) return; ST.tab_=null; location.hash='#/jogos'; vJogos(); };
+async function tabFinal(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, rec=tabRecorde(g.k);
+  g.novoRec=!rec||a>rec.a||(a===rec.a&&g.seg<rec.s); if(g.novoRec) tabSalvaRec(g.k,{a:a,s:g.seg});
+  vTab(); if(!isProf()){ logEv('jogo','tabuada',{jogo:tabNome(g.k),acertos:a,de:TAB_N,seg:g.seg},0); await addXP(a); } }
+function vTabFim(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, erradas=g.qs.filter(function(_,k){return !g.res[k].ok;});
+  var h='<div class="jg-fim"><div class="jg-trofeu">'+(a>=8?'🏆':a>=5?'🌟':'💪')+'</div><h2>'+(a===TAB_N?'Perfeito!':a>=8?'Mandou muito bem!':a>=5?'Muito bom!':'Continue treinando!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',a)+'</div><p style="font-size:18px">Você acertou <b>'+a+' de '+TAB_N+'</b> em <b>'+g.seg+'s</b>'+(g.novoRec?'<br>🎉 <b>Novo recorde!</b>':'')+'</p>'+(isProf()?'':'<p class="small muted">+'+a+' XP</p>')+'</div>';
+  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:4px 0">'+q.a+' × '+q.b+' = '+q.c+'</div>';}).join('')+'</div>';
+  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outra tabuada</a>';
+  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }

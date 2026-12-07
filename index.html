@@ -274,6 +274,7 @@ main.has-fab{padding-bottom:calc(160px + var(--safeb))}
 .jg-area{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px}
 .jg-vis{margin-bottom:12px}.jg-center{text-align:center}.jg-svg{max-width:100%;height:auto}
 .jg-big{font-size:30px;font-weight:900;letter-spacing:.5px}
+.tab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tab-btn{font:inherit;border:3px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}.tab-btn b{font-size:24px}.tab-btn span{font-size:12px;color:var(--muted);font-weight:700}.tab-btn.mix{grid-column:1/-1;background:#FFF6D6;border-color:#F5D36B}.tab-btn:active{transform:scale(.97)}.tab-conta{font-size:44px;font-weight:900;text-align:center;margin:18px 0 20px;letter-spacing:.02em}.tab-conta .ok{color:var(--ok)}.tab-conta .bad{color:var(--bad)}
 .jg-opts{display:grid;gap:10px}.jg-opts.c2{grid-template-columns:1fr 1fr}
 .jg-opt{font:inherit;font-size:19px;font-weight:800;min-height:62px;padding:10px 12px;border-radius:18px;border:3px solid var(--line);background:#F7F9FE;color:var(--ink);cursor:pointer;transition:transform .1s}
 .jg-opt:active{transform:scale(.96)}.jg-opt.certo{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.jg-opt.errado{background:var(--badbg);border-color:var(--bad);color:var(--bad);animation:jgTreme .4s}
@@ -3118,6 +3119,7 @@ var ICON = {
  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ game:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v4M5 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/>',
  check:'<path d="m5 12 5 5 9-10"/>',
  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
@@ -3205,6 +3207,9 @@ function erroMsg(e){ var m=(e&&(e.message||e.erro))||String(e); if(/JWT|session|
 /* ---------- progresso ---------- */
 function calcPct(p){ if(!p) return 0; var ac=0; for(var k in (p.acertos||{})) if(p.acertos[k]===true) ac++; if(/^pt\d/.test(p.topic_id||'')) return Math.min(100,Math.round(100*Math.min(ac,20)/20)); /* Português: só exercícios, 20 acertos = 100% */ return Math.min(100,(p.teoria?20:0)+Math.round(80*Math.min(ac,20)/20)); }
 async function loadProg(uid){ var rows=await DB.q('progress',{eq:{student_id:uid}}); var m={}; rows.forEach(function(r){ if(/^pt\d/.test(r.topic_id)) r.pct=calcPct(r); m[r.topic_id]=r;}); return m; }
+// progresso do ano = média de TODOS os assuntos do ano do aluno (Matemática e Português), começados ou não
+function progAno(ano,prog){ var ts=TOPICS.filter(function(t){return t.ano===ano;}).concat(PORTUGUES_TOPICS.filter(function(t){return t.ano===ano;})); if(!ts.length) return 0;
+  return Math.round(ts.reduce(function(s,t){ var p=prog[t.id]; return s+(p?(/^pt\d/.test(t.id)?calcPct(p):p.pct):0); },0)/ts.length); }
 // assunto de Matemática (TBY) ou de Português (pt4-*, pt5-*)
 function topicoQ(id){ return TBY[id]||ptTopico(id); }
 function hrefTopico(id){ return TBY[id]?'#/assunto/'+id:'#/pt/'+id; }
@@ -3219,7 +3224,7 @@ function pctOf(tid,prog){ var p=(prog||ST.prog)[tid]; return p?p.pct:0; }
 function navHTML(cur){
   var items = isProf()
     ? [['painel','Painel','home'],['alunos','Alunos','users'],['p-listas','Listas','list'],['p-duvidas','Dúvidas','chat'],['conteudo','Conteúdo','book']]
-    : [['inicio','Início','home'],['assuntos','Assuntos','book'],['plano','Plano','cal'],['listas','Listas','list'],['duvidas','Dúvidas','chat']];
+    : [['inicio','Início','home'],['assuntos','Assuntos','book'],['plano','Plano','cal'],['jogos','Jogos','game'],['listas','Listas','list'],['duvidas','Dúvidas','chat']];
   return '<nav class="nav" aria-label="Menu principal">'+items.map(function(it){ var b=(ST.badges||{})[it[0]]; return '<a href="#/'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"'+(cur===it[0]?' aria-current="page"':'')+'>'+ic(it[2])+it[1]+(b?'<span class="dot">'+b+'</span>':'')+'</a>'; }).join('')+'</nav>';
 }
 function page(o){
@@ -3305,12 +3310,11 @@ async function vInicio(){
   var me=ST.me; var plan=await DB.q('plan_items',{eq:{student_id:me.id,feito:false},order:['data',true]});
   var asg=await DB.q('assignments',{eq:{student_id:me.id},order:['created_at',false]});
   var dv=await DB.q('doubts',{eq:{student_id:me.id,status:'respondida'},order:['respondida_em',false],limit:3});
-  // progresso geral = média dos assuntos já começados (Matemática e Português, de qualquer ano), igual ao que o professor vê
-  var meus=Object.values(ST.prog).filter(function(p){return topicoQ(p.topic_id);}); var media=meus.length?Math.round(meus.reduce(function(s,p){return s+p.pct;},0)/meus.length):0;
+  var media=progAno(me.ano,ST.prog);
   var started=Object.values(ST.prog).sort(function(a,b){return a.updated_at<b.updated_at?1:-1;});
   var cont=started.filter(function(p){return p.pct<100 && topicoQ(p.topic_id);})[0];
   var pend=asg.filter(function(a){return a.status==='enviada';});
-  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso nos assuntos que você começou</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
+  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
   if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+ptDiagQs(1,me.ano).length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
   if(cont){ var t=topicoQ(cont.topic_id); h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct,hrefTopico(cont.topic_id)); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
@@ -3583,8 +3587,8 @@ async function vPainel(){
 }
 async function vAlunos(){
   loading('Alunos','alunos'); var al=await getAlunos(true); var pr=await DB.q('progress',{select:'student_id,topic_id,acertos,pct'});
-  var med={}; pr.forEach(function(p){ if(!topicoQ(p.topic_id)) return; (med[p.student_id]=med[p.student_id]||[]).push(/^pt\d/.test(p.topic_id)?calcPct(p):p.pct); }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
-  var h='<div class="grid"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/financeiro">💰 Financeiro</a></div>'+(al.length?'<div class="stack" style="margin-top:12px">'+al.map(function(a){ var m=med[a.id]||[]; var v=m.length?Math.round(m.reduce(function(s,x){return s+x;},0)/m.length):0; return '<a class="item" style="text-decoration:none" href="#/aluno/'+a.id+'"><span class="avatar">'+esc(iniciais(a.nome))+'</span><div class="grow"><b>'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+' · '+m.length+' assunto(s) · 🔥 '+streakInfo(at[a.id]||{},a.meta_xp||20).seq+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(v)+'</div></div><b style="color:'+pctColor(v)+'">'+v+'%</b></a>'; }).join('')+'</div>':'<p class="empty">Nenhum aluno ainda. Cadastre o primeiro!</p>');
+  var med={}; pr.forEach(function(p){ (med[p.student_id]=med[p.student_id]||{})[p.topic_id]=p; }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
+  var h='<div class="grid"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/financeiro">💰 Financeiro</a></div>'+(al.length?'<div class="stack" style="margin-top:12px">'+al.map(function(a){ var v=progAno(a.ano,med[a.id]||{}); return '<a class="item" style="text-decoration:none" href="#/aluno/'+a.id+'"><span class="avatar">'+esc(iniciais(a.nome))+'</span><div class="grow"><b>'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+' · '+m.length+' assunto(s) · 🔥 '+streakInfo(at[a.id]||{},a.meta_xp||20).seq+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(v)+'</div></div><b style="color:'+pctColor(v)+'">'+v+'%</b></a>'; }).join('')+'</div>':'<p class="empty">Nenhum aluno ainda. Cadastre o primeiro!</p>');
   page({title:'Alunos',sub:al.length+' cadastrados',nav:'alunos',body:h});
 }
 A.novoAluno=function(){ sheet('Cadastrar aluno','<form id="fa" data-form="aluno"><label for="an" style="margin-top:0">Nome completo</label><input id="an" name="n" required><label for="aa">Ano</label><select id="aa" name="a">'+ANOS.map(function(a){return '<option>'+a+'</option>';}).join('')+'</select><label for="au">Usuário (para o login)</label><input id="au" name="u" required autocapitalize="none" autocorrect="off" placeholder="ex.: mariaclara" pattern="[a-z0-9._\\-]{3,30}"><p class="small muted" style="margin:4px 0 0">Só letras minúsculas sem acento, números, ponto ou hífen.</p><label for="argn">Responsável (nome, opcional)</label><input id="argn" name="rn" placeholder="Ex.: Igor"><label for="arw">WhatsApp do responsável (opcional)</label><input id="arw" name="rw" inputmode="tel" placeholder="(81) 9 9999-9999"><label for="as">Senha inicial (mínimo 6)</label><input id="as" name="s" required minlength="6" value="'+Math.random().toString(36).slice(2,8)+'"><div id="amsg"></div></form>','<button class="btn primary block" form="fa">Cadastrar</button>');
@@ -3601,7 +3605,7 @@ async function vAluno(id,tab){
   await getAlunos(); var a=(ALUNOS||[]).filter(function(x){return x.id===id;})[0]; if(!a){ location.hash='#/alunos'; return; }
   tab=tab||ST.tab['al'+id]||'prog'; ST.tab['al'+id]=tab; loading(esc(a.nome),'alunos');
   var prog=await loadProg(id); var ps=Object.values(prog).filter(function(p){return topicoQ(p.topic_id);});
-  var media=ps.length?Math.round(ps.reduce(function(s,p){return s+p.pct;},0)/ps.length):0;
+  var media=progAno(a.ano,prog);
   var h='<div class="card row"><span class="avatar" style="width:52px;height:52px">'+esc(iniciais(a.nome))+'</span><div class="grow"><b style="font-size:18px">'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(media)+'</div></div><b style="color:'+pctColor(media)+'">'+media+'%</b></div>';
   var tabs=[['prog','Progresso'],['ativ','Atividade'],['fin','Financeiro'],['notas','Anotações'],['plano','Plano'],['listas','Listas'],['conta','Conta']];
   h+='<div class="grid" style="margin-top:10px"><a class="btn gold" href="#/relatorio/'+id+'">'+ic('report')+' Relatório para os pais</a><button class="btn ghost" data-a="novoAviso" data-id="'+id+'">'+ic('bell')+' Mandar aviso</button></div>';
@@ -3878,6 +3882,7 @@ async function ativHTML(al){
     else if(it.tipo==='app') txt='📱 Abriu o app';
     else if(it.tipo==='assunto') txt='📖 Abriu o assunto <b>'+esc(nomeTopico(it.ref))+'</b>';
     else if(it.tipo==='lista') txt='📝 Abriu a lista <b>"'+esc(it.det.titulo||'')+'"</b>';
+    else if(it.tipo==='jogo'&&it.ref==='tabuada') txt='🔢 Jogou <b>'+esc(it.det.jogo||'Tabuada')+'</b>: '+(it.det.acertos||0)+' de '+(it.det.de||10)+' ⭐'+(it.det.seg?' em '+it.det.seg+'s':'');
     else if(it.tipo==='jogo') txt='🎮 Jogou <b>'+esc(it.det.jogo||'')+'</b> ('+esc(nomeTopico(it.ref))+'): '+(it.det.acertos||0)+' de '+(it.det.de||5)+' ⭐';
     else if(it.tipo==='video') txt='🎬 Assistiu o vídeo <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='material') txt='📄 Abriu o PDF <b>"'+esc(it.det.titulo||'')+'"</b>';
@@ -4321,7 +4326,7 @@ async function render(){
     if(r==='inicio') return await vInicio(); if(r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]);
     if(r==='plano') return await vPlano(); if(r==='listas') return await vListas(); if(r==='lista') return await vLista(p[1]);
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
-    if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
+    if(r==='jogos') return vJogos(); if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
     location.hash='#/inicio';
   }catch(e){ console.error(e); page({title:'Ops',nav:'',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
 }
@@ -4900,6 +4905,48 @@ function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
   NIV4.forEach(function(it){ var c=niveis[it.nivel]; c[1]++; if(itens[it.key]){ c[0]++; ac++; } });
   NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
   return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
+
+/* ================= ABA JOGOS + TABUADA QUIZ ================= */
+var TAB_N=10; // perguntas por partida
+function tabRecorde(k){ try{ return JSON.parse(localStorage.getItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k)||'null'); }catch(e){ return null; } }
+function tabSalvaRec(k,v){ try{ localStorage.setItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k,JSON.stringify(v)); }catch(e){} }
+function tabNome(k){ return k==='mix'?'Tabuada misturada':'Tabuada do '+k; }
+async function vJogos(){
+  var me=ST.me, prof=isProf(), meuAno=me&&me.ano;
+  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:54px;line-height:1">🔢</div><h1 style="margin:6px 0 2px">Tabuada Quiz</h1><p class="muted" style="margin:0">'+TAB_N+' perguntas rapidinhas. Acerte o máximo que conseguir! ⏱️</p></div>';
+  h+='<h2>Escolha a tabuada</h2><div class="tab-grid">'+[2,3,4,5,6,7,8,9,10].map(function(n){ var r=tabRecorde(n); return '<button class="tab-btn" data-a="tabIni" data-v="'+n+'"><b>×'+n+'</b><span>'+(r?'⭐ '+r.a+'/'+TAB_N:'novo')+'</span></button>'; }).join('')+
+    '<button class="tab-btn mix" data-a="tabIni" data-v="mix"><b>🎲 Misturada</b><span>'+(function(r){return r?'⭐ '+r.a+'/'+TAB_N:'todas juntas';})(tabRecorde('mix'))+'</span></button></div>';
+  var tops=TOPICS.filter(function(t){return JOGOS[t.id];}).concat(PORTUGUES_TOPICS.filter(function(t){return JOGOS[t.id];}));
+  tops.sort(function(a,b){ return (a.ano===meuAno?0:1)-(b.ano===meuAno?0:1); });
+  h+='<h2>Joguinhos por assunto</h2><div class="stack">'+tops.map(function(t){ var jj=JOGOS[t.id], pt=/^pt\d/.test(t.id); return '<a class="item" style="text-decoration:none" href="#/'+(pt?'pt':'assunto')+'/'+t.id+'/jogos"><span style="font-size:30px">'+jj[0].emoji+'</span><div class="grow"><span class="badge'+(t.ano===meuAno?'':' gray')+'">'+esc(t.ano)+' · '+(pt?'Português':'Matemática')+'</span><b style="display:block;margin-top:5px">'+strip(t.nome)+'</b><span class="small muted">🎮 '+jj.length+' jogos</span></div><span class="jg-play">▶</span></a>'; }).join('')+'</div>';
+  page({title:'Jogos',sub:'Treine brincando',nav:'jogos',body:h});
+}
+A.tabIni=function(el){ var k=el.dataset.v, r=R(Date.now()%100000), qs=[], vistos={};
+  for(var t=0;qs.length<TAB_N&&t<200;t++){ var a=k==='mix'?r.i(2,10):+k, b=r.i(1,10), key=a+'x'+b; if(vistos[key]&&t<100) continue; vistos[key]=1;
+    var c=a*b, err={}; [c+a,c-a,c+b,c-b,c+1,c-1,c+10,(a+1)*b,a*(b+1)].forEach(function(x){ if(x>0&&x!==c) err[x]=1; });
+    var er=r.sh(Object.keys(err).map(Number)).slice(0,3); qs.push({a:a,b:b,c:c,opts:r.sh([c].concat(er))}); }
+  ST.tab_={k:k,qs:qs,i:0,res:[],ini:Date.now()}; vTab(); window.scrollTo(0,0); };
+function vTab(){ var g=ST.tab_; if(!g){ location.hash='#/jogos'; return; }
+  if(g.fim) return vTabFim();
+  var q=g.qs[g.i], resp=g.res[g.i];
+  var est=g.qs.map(function(_,k){ var v=g.res[k]; return '<span>'+(v==null?(k===g.i?'🔵':'⚪'):(v.ok?'⭐':'🌱'))+'</span>'; }).join('');
+  var h='<div class="jg-topo"><b class="grow">🔢 '+esc(tabNome(g.k))+' · '+(g.i+1)+' de '+TAB_N+'</b><button class="btn sm ghost" data-a="tabSair">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
+  h+='<div class="tab-conta">'+q.a+' × '+q.b+' = <span class="'+(resp?(resp.ok?'ok':'bad'):'')+'">'+(resp?q.c:'?')+'</span></div>';
+  h+='<div class="jg-opts c2">'+q.opts.map(function(o,k){ var cls=''; if(resp){ if(o===q.c) cls=' certo'; else if(resp.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" style="font-size:28px;min-height:74px" data-a="tabResp" data-v="'+k+'"'+(resp?' disabled':'')+'>'+o+'</button>'; }).join('')+'</div>';
+  if(resp) h+='<div class="jg-fb '+(resp.ok?'ok':'bad')+'" style="margin-top:12px"><div class="jg-fb-tit">'+(resp.ok?JG_OK[g.i%JG_OK.length]:'Quase! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp.ok?q.a+' × '+q.b+' = '+q.c:'O certo é '+q.a+' × '+q.b+' = <b>'+q.c+'</b>. Dica: '+tabDica(q))+'</p><button class="btn primary block" data-a="tabProx">'+(g.i===TAB_N-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }
+function tabDica(q){ var a=q.a,b=q.b; if(a===2||b===2) return 'vezes 2 é o dobro: '+(a===2?b:a)+' + '+(a===2?b:a)+'.'; if(a===10||b===10) return 'vezes 10 é só colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+': some '+a+' + '+a+'… '+b+' vezes.'; }
+A.tabResp=function(el){ var g=ST.tab_, q=g.qs[g.i], k=+el.dataset.v; if(g.res[g.i]) return; var ok=q.opts[k]===q.c; g.res[g.i]={ok:ok,pick:k}; vTab(); if(ok) confete(); };
+A.tabProx=function(){ var g=ST.tab_; if(g.i<TAB_N-1){ g.i++; vTab(); } else { g.fim=true; g.seg=Math.round((Date.now()-g.ini)/1000); tabFinal(); } };
+A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair da tabuada? Essa partida não vai contar.')) return; ST.tab_=null; location.hash='#/jogos'; vJogos(); };
+async function tabFinal(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, rec=tabRecorde(g.k);
+  g.novoRec=!rec||a>rec.a||(a===rec.a&&g.seg<rec.s); if(g.novoRec) tabSalvaRec(g.k,{a:a,s:g.seg});
+  vTab(); if(!isProf()){ logEv('jogo','tabuada',{jogo:tabNome(g.k),acertos:a,de:TAB_N,seg:g.seg},0); await addXP(a); } }
+function vTabFim(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, erradas=g.qs.filter(function(_,k){return !g.res[k].ok;});
+  var h='<div class="jg-fim"><div class="jg-trofeu">'+(a>=8?'🏆':a>=5?'🌟':'💪')+'</div><h2>'+(a===TAB_N?'Perfeito!':a>=8?'Mandou muito bem!':a>=5?'Muito bom!':'Continue treinando!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',a)+'</div><p style="font-size:18px">Você acertou <b>'+a+' de '+TAB_N+'</b> em <b>'+g.seg+'s</b>'+(g.novoRec?'<br>🎉 <b>Novo recorde!</b>':'')+'</p>'+(isProf()?'':'<p class="small muted">+'+a+' XP</p>')+'</div>';
+  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:4px 0">'+q.a+' × '+q.b+' = '+q.c+'</div>';}).join('')+'</div>';
+  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outra tabuada</a>';
+  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }
 
 boot();
 })();

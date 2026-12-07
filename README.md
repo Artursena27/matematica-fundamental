@@ -27,3 +27,9 @@ Todo assunto (Matemática de todos os anos e Português) tem a aba **🎬 Vídeo
 
 ## Exercícios de Português (4º e 5º ano)
 Cada assunto de Português tem a aba **✏️ Exercícios**, no mesmo quiz de Matemática (alternativas, tentar de novo ao errar, resolução passo a passo, “Com gabarito” e “Nova lista”). O banco escrito fica em `src/pt_ex.js` (`PT_EX`: enunciado, resposta, erradas e passo a passo). No 4º ano, cada lista mistura o banco com 8 questões geradas pelos joguinhos. O 5º ano ganhou 6 assuntos de Português (`PT5`), com explicação na aba Aprender (`PT5_TEORIA`). Os acertos de primeira aparecem para o professor em Alunos → aluno → Progresso → “Exercícios de Português”.
+
+## Aba Jogos e Tabuada Quiz
+O aluno tem a aba **Jogos** no menu de baixo: **Tabuada Quiz** (escolhe a tabuada do 2 ao 10 ou misturada; 10 perguntas de múltipla escolha, dica quando erra, tempo, recorde salvo no aparelho, +1 XP por acerto e registro na aba Atividade) e a lista de todos os joguinhos por assunto, com os do ano do aluno primeiro.
+
+## Progresso do ano
+A porcentagem geral do aluno (início do aluno, ficha e lista de alunos do professor) é a média de **todos** os assuntos do ano dele, de Matemática e Português, começados ou não (`progAno`).

@@ -35,6 +35,7 @@ var ICON = {
  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ game:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v4M5 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/>',
  check:'<path d="m5 12 5 5 9-10"/>',
  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
@@ -122,6 +123,9 @@ function erroMsg(e){ var m=(e&&(e.message||e.erro))||String(e); if(/JWT|session|
 /* ---------- progresso ---------- */
 function calcPct(p){ if(!p) return 0; var ac=0; for(var k in (p.acertos||{})) if(p.acertos[k]===true) ac++; if(/^pt\d/.test(p.topic_id||'')) return Math.min(100,Math.round(100*Math.min(ac,20)/20)); /* Português: só exercícios, 20 acertos = 100% */ return Math.min(100,(p.teoria?20:0)+Math.round(80*Math.min(ac,20)/20)); }
 async function loadProg(uid){ var rows=await DB.q('progress',{eq:{student_id:uid}}); var m={}; rows.forEach(function(r){ if(/^pt\d/.test(r.topic_id)) r.pct=calcPct(r); m[r.topic_id]=r;}); return m; }
+// progresso do ano = média de TODOS os assuntos do ano do aluno (Matemática e Português), começados ou não
+function progAno(ano,prog){ var ts=TOPICS.filter(function(t){return t.ano===ano;}).concat(PORTUGUES_TOPICS.filter(function(t){return t.ano===ano;})); if(!ts.length) return 0;
+  return Math.round(ts.reduce(function(s,t){ var p=prog[t.id]; return s+(p?(/^pt\d/.test(t.id)?calcPct(p):p.pct):0); },0)/ts.length); }
 // assunto de Matemática (TBY) ou de Português (pt4-*, pt5-*)
 function topicoQ(id){ return TBY[id]||ptTopico(id); }
 function hrefTopico(id){ return TBY[id]?'#/assunto/'+id:'#/pt/'+id; }
@@ -136,7 +140,7 @@ function pctOf(tid,prog){ var p=(prog||ST.prog)[tid]; return p?p.pct:0; }
 function navHTML(cur){
   var items = isProf()
     ? [['painel','Painel','home'],['alunos','Alunos','users'],['p-listas','Listas','list'],['p-duvidas','Dúvidas','chat'],['conteudo','Conteúdo','book']]
-    : [['inicio','Início','home'],['assuntos','Assuntos','book'],['plano','Plano','cal'],['listas','Listas','list'],['duvidas','Dúvidas','chat']];
+    : [['inicio','Início','home'],['assuntos','Assuntos','book'],['plano','Plano','cal'],['jogos','Jogos','game'],['listas','Listas','list'],['duvidas','Dúvidas','chat']];
   return '<nav class="nav" aria-label="Menu principal">'+items.map(function(it){ var b=(ST.badges||{})[it[0]]; return '<a href="#/'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"'+(cur===it[0]?' aria-current="page"':'')+'>'+ic(it[2])+it[1]+(b?'<span class="dot">'+b+'</span>':'')+'</a>'; }).join('')+'</nav>';
 }
 function page(o){
@@ -222,12 +226,11 @@ async function vInicio(){
   var me=ST.me; var plan=await DB.q('plan_items',{eq:{student_id:me.id,feito:false},order:['data',true]});
   var asg=await DB.q('assignments',{eq:{student_id:me.id},order:['created_at',false]});
   var dv=await DB.q('doubts',{eq:{student_id:me.id,status:'respondida'},order:['respondida_em',false],limit:3});
-  // progresso geral = média dos assuntos já começados (Matemática e Português, de qualquer ano), igual ao que o professor vê
-  var meus=Object.values(ST.prog).filter(function(p){return topicoQ(p.topic_id);}); var media=meus.length?Math.round(meus.reduce(function(s,p){return s+p.pct;},0)/meus.length):0;
+  var media=progAno(me.ano,ST.prog);
   var started=Object.values(ST.prog).sort(function(a,b){return a.updated_at<b.updated_at?1:-1;});
   var cont=started.filter(function(p){return p.pct<100 && topicoQ(p.topic_id);})[0];
   var pend=asg.filter(function(a){return a.status==='enviada';});
-  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso nos assuntos que você começou</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
+  var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
   if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+ptDiagQs(1,me.ano).length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
   if(cont){ var t=topicoQ(cont.topic_id); h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct,hrefTopico(cont.topic_id)); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
@@ -500,8 +503,8 @@ async function vPainel(){
 }
 async function vAlunos(){
   loading('Alunos','alunos'); var al=await getAlunos(true); var pr=await DB.q('progress',{select:'student_id,topic_id,acertos,pct'});
-  var med={}; pr.forEach(function(p){ if(!topicoQ(p.topic_id)) return; (med[p.student_id]=med[p.student_id]||[]).push(/^pt\d/.test(p.topic_id)?calcPct(p):p.pct); }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
-  var h='<div class="grid"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/financeiro">💰 Financeiro</a></div>'+(al.length?'<div class="stack" style="margin-top:12px">'+al.map(function(a){ var m=med[a.id]||[]; var v=m.length?Math.round(m.reduce(function(s,x){return s+x;},0)/m.length):0; return '<a class="item" style="text-decoration:none" href="#/aluno/'+a.id+'"><span class="avatar">'+esc(iniciais(a.nome))+'</span><div class="grow"><b>'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+' · '+m.length+' assunto(s) · 🔥 '+streakInfo(at[a.id]||{},a.meta_xp||20).seq+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(v)+'</div></div><b style="color:'+pctColor(v)+'">'+v+'%</b></a>'; }).join('')+'</div>':'<p class="empty">Nenhum aluno ainda. Cadastre o primeiro!</p>');
+  var med={}; pr.forEach(function(p){ (med[p.student_id]=med[p.student_id]||{})[p.topic_id]=p; }); var at={}; try{ (await DB.q('atividade',{select:'student_id,dia,xp'})).forEach(function(r){ (at[r.student_id]=at[r.student_id]||{})[r.dia]=r.xp; }); }catch(e){}
+  var h='<div class="grid"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/financeiro">💰 Financeiro</a></div>'+(al.length?'<div class="stack" style="margin-top:12px">'+al.map(function(a){ var v=progAno(a.ano,med[a.id]||{}); return '<a class="item" style="text-decoration:none" href="#/aluno/'+a.id+'"><span class="avatar">'+esc(iniciais(a.nome))+'</span><div class="grow"><b>'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+' · '+m.length+' assunto(s) · 🔥 '+streakInfo(at[a.id]||{},a.meta_xp||20).seq+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(v)+'</div></div><b style="color:'+pctColor(v)+'">'+v+'%</b></a>'; }).join('')+'</div>':'<p class="empty">Nenhum aluno ainda. Cadastre o primeiro!</p>');
   page({title:'Alunos',sub:al.length+' cadastrados',nav:'alunos',body:h});
 }
 A.novoAluno=function(){ sheet('Cadastrar aluno','<form id="fa" data-form="aluno"><label for="an" style="margin-top:0">Nome completo</label><input id="an" name="n" required><label for="aa">Ano</label><select id="aa" name="a">'+ANOS.map(function(a){return '<option>'+a+'</option>';}).join('')+'</select><label for="au">Usuário (para o login)</label><input id="au" name="u" required autocapitalize="none" autocorrect="off" placeholder="ex.: mariaclara" pattern="[a-z0-9._\\-]{3,30}"><p class="small muted" style="margin:4px 0 0">Só letras minúsculas sem acento, números, ponto ou hífen.</p><label for="argn">Responsável (nome, opcional)</label><input id="argn" name="rn" placeholder="Ex.: Igor"><label for="arw">WhatsApp do responsável (opcional)</label><input id="arw" name="rw" inputmode="tel" placeholder="(81) 9 9999-9999"><label for="as">Senha inicial (mínimo 6)</label><input id="as" name="s" required minlength="6" value="'+Math.random().toString(36).slice(2,8)+'"><div id="amsg"></div></form>','<button class="btn primary block" form="fa">Cadastrar</button>');
@@ -518,7 +521,7 @@ async function vAluno(id,tab){
   await getAlunos(); var a=(ALUNOS||[]).filter(function(x){return x.id===id;})[0]; if(!a){ location.hash='#/alunos'; return; }
   tab=tab||ST.tab['al'+id]||'prog'; ST.tab['al'+id]=tab; loading(esc(a.nome),'alunos');
   var prog=await loadProg(id); var ps=Object.values(prog).filter(function(p){return topicoQ(p.topic_id);});
-  var media=ps.length?Math.round(ps.reduce(function(s,p){return s+p.pct;},0)/ps.length):0;
+  var media=progAno(a.ano,prog);
   var h='<div class="card row"><span class="avatar" style="width:52px;height:52px">'+esc(iniciais(a.nome))+'</span><div class="grow"><b style="font-size:18px">'+esc(a.nome)+'</b><span class="small muted">@'+esc(a.username)+' · '+esc(a.ano||'')+'</span><div>'+vistoBadge(a)+'</div><div style="margin-top:6px">'+ruler(media)+'</div></div><b style="color:'+pctColor(media)+'">'+media+'%</b></div>';
   var tabs=[['prog','Progresso'],['ativ','Atividade'],['fin','Financeiro'],['notas','Anotações'],['plano','Plano'],['listas','Listas'],['conta','Conta']];
   h+='<div class="grid" style="margin-top:10px"><a class="btn gold" href="#/relatorio/'+id+'">'+ic('report')+' Relatório para os pais</a><button class="btn ghost" data-a="novoAviso" data-id="'+id+'">'+ic('bell')+' Mandar aviso</button></div>';
@@ -795,6 +798,7 @@ async function ativHTML(al){
     else if(it.tipo==='app') txt='📱 Abriu o app';
     else if(it.tipo==='assunto') txt='📖 Abriu o assunto <b>'+esc(nomeTopico(it.ref))+'</b>';
     else if(it.tipo==='lista') txt='📝 Abriu a lista <b>"'+esc(it.det.titulo||'')+'"</b>';
+    else if(it.tipo==='jogo'&&it.ref==='tabuada') txt='🔢 Jogou <b>'+esc(it.det.jogo||'Tabuada')+'</b>: '+(it.det.acertos||0)+' de '+(it.det.de||10)+' ⭐'+(it.det.seg?' em '+it.det.seg+'s':'');
     else if(it.tipo==='jogo') txt='🎮 Jogou <b>'+esc(it.det.jogo||'')+'</b> ('+esc(nomeTopico(it.ref))+'): '+(it.det.acertos||0)+' de '+(it.det.de||5)+' ⭐';
     else if(it.tipo==='video') txt='🎬 Assistiu o vídeo <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='material') txt='📄 Abriu o PDF <b>"'+esc(it.det.titulo||'')+'"</b>';
@@ -1238,7 +1242,7 @@ async function render(){
     if(r==='inicio') return await vInicio(); if(r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]);
     if(r==='plano') return await vPlano(); if(r==='listas') return await vListas(); if(r==='lista') return await vLista(p[1]);
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
-    if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
+    if(r==='jogos') return vJogos(); if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
     location.hash='#/inicio';
   }catch(e){ console.error(e); page({title:'Ops',nav:'',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
 }
