@@ -274,7 +274,7 @@ main.has-fab{padding-bottom:calc(160px + var(--safeb))}
 .jg-area{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px}
 .jg-vis{margin-bottom:12px}.jg-center{text-align:center}.jg-svg{max-width:100%;height:auto}
 .jg-big{font-size:30px;font-weight:900;letter-spacing:.5px}
-.tab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tab-btn{font:inherit;border:3px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}.tab-btn b{font-size:24px}.tab-btn span{font-size:12px;color:var(--muted);font-weight:700}.tab-btn.mix{grid-column:1/-1;background:#FFF6D6;border-color:#F5D36B}.tab-btn:active{transform:scale(.97)}.tab-conta{font-size:44px;font-weight:900;text-align:center;margin:18px 0 20px;letter-spacing:.02em}.tab-conta .ok{color:var(--ok)}.tab-conta .bad{color:var(--bad)}
+.tab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tab-btn{font:inherit;border:3px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}.tab-btn b{font-size:24px}.tab-btn span{font-size:12px;color:var(--muted);font-weight:700}.tab-btn.mix{grid-column:1/-1;background:#FFF6D6;border-color:#F5D36B}.tab-btn.lvl{width:100%;flex-direction:row;justify-content:space-between;padding:14px 16px}.tab-btn.lvl b{font-size:20px}.tab-btn.lvl span{font-size:13px}.op-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}.op-tabs button{font:inherit;font-size:13px;font-weight:800;border:3px solid var(--line);background:#fff;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);cursor:pointer}.op-tabs button span{font-size:26px;line-height:1;color:var(--ink)}.op-tabs button.on{border-color:#F5B800;background:#FFF6D6;color:var(--ink)}.tab-btn:active{transform:scale(.97)}.tab-conta{font-size:44px;font-weight:900;text-align:center;margin:18px 0 20px;letter-spacing:.02em}.tab-conta .ok{color:var(--ok)}.tab-conta .bad{color:var(--bad)}
 .jg-opts{display:grid;gap:10px}.jg-opts.c2{grid-template-columns:1fr 1fr}
 .jg-opt{font:inherit;font-size:19px;font-weight:800;min-height:62px;padding:10px 12px;border-radius:18px;border:3px solid var(--line);background:#F7F9FE;color:var(--ink);cursor:pointer;transition:transform .1s}
 .jg-opt:active{transform:scale(.96)}.jg-opt.certo{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.jg-opt.errado{background:var(--badbg);border-color:var(--bad);color:var(--bad);animation:jgTreme .4s}
@@ -4906,47 +4906,68 @@ function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
   NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
   return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
 
-/* ================= ABA JOGOS + TABUADA QUIZ ================= */
+/* ================= ABA JOGOS + QUIZ DAS CONTAS (× ÷ + −) ================= */
 var TAB_N=10; // perguntas por partida
+var OPS={x:{s:'×',nome:'Tabuada',emoji:'✖️'},d:{s:'÷',nome:'Divisão',emoji:'➗'},s:{s:'+',nome:'Soma',emoji:'➕'},m:{s:'−',nome:'Subtração',emoji:'➖'}};
+var NIVEIS={1:['Fácil','até 20'],2:['Médio','até 100'],3:['Difícil','até 1.000']};
 function tabRecorde(k){ try{ return JSON.parse(localStorage.getItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k)||'null'); }catch(e){ return null; } }
 function tabSalvaRec(k,v){ try{ localStorage.setItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k,JSON.stringify(v)); }catch(e){} }
-function tabNome(k){ return k==='mix'?'Tabuada misturada':'Tabuada do '+k; }
+// k = operação + opção: x7, xmix, d4, dmix, s1..s3, m1..m3
+function tabNome(k){ var o=k[0], v=k.slice(1); if(o==='x') return v==='mix'?'Tabuada misturada':'Tabuada do '+v; if(o==='d') return v==='mix'?'Divisão misturada':'Divisão por '+v; return OPS[o].nome+' '+NIVEIS[v][0].toLowerCase()+' ('+NIVEIS[v][1]+')'; }
+function recTxt(k,alt){ var r=tabRecorde(k); return r?'⭐ '+r.a+'/'+TAB_N:alt; }
 async function vJogos(){
-  var me=ST.me, prof=isProf(), meuAno=me&&me.ano;
-  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:54px;line-height:1">🔢</div><h1 style="margin:6px 0 2px">Tabuada Quiz</h1><p class="muted" style="margin:0">'+TAB_N+' perguntas rapidinhas. Acerte o máximo que conseguir! ⏱️</p></div>';
-  h+='<h2>Escolha a tabuada</h2><div class="tab-grid">'+[2,3,4,5,6,7,8,9,10].map(function(n){ var r=tabRecorde(n); return '<button class="tab-btn" data-a="tabIni" data-v="'+n+'"><b>×'+n+'</b><span>'+(r?'⭐ '+r.a+'/'+TAB_N:'novo')+'</span></button>'; }).join('')+
-    '<button class="tab-btn mix" data-a="tabIni" data-v="mix"><b>🎲 Misturada</b><span>'+(function(r){return r?'⭐ '+r.a+'/'+TAB_N:'todas juntas';})(tabRecorde('mix'))+'</span></button></div>';
+  var me=ST.me, meuAno=me&&me.ano, op=ST.jogoOp||'x';
+  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:50px;line-height:1">🧮</div><h1 style="margin:6px 0 2px">Quiz das contas</h1><p class="muted" style="margin:0">'+TAB_N+' contas rapidinhas. Acerte o máximo que conseguir! ⏱️</p></div>';
+  h+='<div class="op-tabs" role="tablist">'+Object.keys(OPS).map(function(o){ return '<button role="tab" aria-selected="'+(o===op)+'" class="'+(o===op?'on':'')+'" data-a="jogoOp" data-v="'+o+'"><span>'+OPS[o].s+'</span>'+OPS[o].nome+'</button>'; }).join('')+'</div>';
+  if(op==='x'||op==='d'){
+    h+='<h2>'+(op==='x'?'Escolha a tabuada':'Dividir por quanto?')+'</h2><div class="tab-grid">'+[2,3,4,5,6,7,8,9,10].map(function(n){ return '<button class="tab-btn" data-a="tabIni" data-v="'+op+n+'"><b>'+OPS[op].s+n+'</b><span>'+recTxt(op+n,'novo')+'</span></button>'; }).join('')+
+      '<button class="tab-btn mix" data-a="tabIni" data-v="'+op+'mix"><b>🎲 Misturada</b><span>'+recTxt(op+'mix','todas juntas')+'</span></button></div>';
+  } else {
+    h+='<h2>Escolha o nível</h2><div class="stack">'+[1,2,3].map(function(n){ return '<button class="tab-btn lvl" data-a="tabIni" data-v="'+op+n+'"><b>'+['🟢','🟡','🔴'][n-1]+' '+NIVEIS[n][0]+'</b><span>Números '+NIVEIS[n][1]+' · '+recTxt(op+n,'novo')+'</span></button>'; }).join('')+'</div>';
+  }
   var tops=TOPICS.filter(function(t){return JOGOS[t.id];}).concat(PORTUGUES_TOPICS.filter(function(t){return JOGOS[t.id];}));
   tops.sort(function(a,b){ return (a.ano===meuAno?0:1)-(b.ano===meuAno?0:1); });
   h+='<h2>Joguinhos por assunto</h2><div class="stack">'+tops.map(function(t){ var jj=JOGOS[t.id], pt=/^pt\d/.test(t.id); return '<a class="item" style="text-decoration:none" href="#/'+(pt?'pt':'assunto')+'/'+t.id+'/jogos"><span style="font-size:30px">'+jj[0].emoji+'</span><div class="grow"><span class="badge'+(t.ano===meuAno?'':' gray')+'">'+esc(t.ano)+' · '+(pt?'Português':'Matemática')+'</span><b style="display:block;margin-top:5px">'+strip(t.nome)+'</b><span class="small muted">🎮 '+jj.length+' jogos</span></div><span class="jg-play">▶</span></a>'; }).join('')+'</div>';
   page({title:'Jogos',sub:'Treine brincando',nav:'jogos',body:h});
 }
+A.jogoOp=function(el){ ST.jogoOp=el.dataset.v; vJogos(); };
+// uma conta: {a, b, c (resposta), s (sinal)}
+function tabConta(k,r){ var o=k[0], v=k.slice(1), a, b;
+  if(o==='x'||o==='d'){ var n=v==='mix'?r.i(2,10):+v, m=r.i(1,10); return o==='x'?{a:n,b:m,c:n*m,s:'×',t:n}:{a:n*m,b:n,c:m,s:'÷',t:n}; }
+  var max=[0,20,100,1000][+v], min=[0,1,10,100][+v];
+  if(o==='s'){ a=r.i(min,Math.floor(max/2)); b=r.i(min>1?min:1,max-a); return {a:a,b:b,c:a+b,s:'+'}; }
+  a=r.i(Math.max(min*2,5),max); b=r.i(1,a-1); return {a:a,b:b,c:a-b,s:'−'}; }
+function tabErradas(q,r){ var c=q.c, e={}, cand=q.s==='×'?[c+q.a,c-q.a,c+q.b,c-q.b,c+1,c-1,c+10]:q.s==='÷'?[c+1,c-1,c+2,q.a-q.b,c*2,c+q.b%3+3]:[c+1,c-1,c+10,c-10,c+2,c-2,+String(c).split('').reverse().join(''),c+100,c-100];
+  cand.forEach(function(x){ if(x>=0&&x!==c&&isFinite(x)) e[x]=1; }); return r.sh(Object.keys(e).map(Number)).slice(0,3); }
 A.tabIni=function(el){ var k=el.dataset.v, r=R(Date.now()%100000), qs=[], vistos={};
-  for(var t=0;qs.length<TAB_N&&t<200;t++){ var a=k==='mix'?r.i(2,10):+k, b=r.i(1,10), key=a+'x'+b; if(vistos[key]&&t<100) continue; vistos[key]=1;
-    var c=a*b, err={}; [c+a,c-a,c+b,c-b,c+1,c-1,c+10,(a+1)*b,a*(b+1)].forEach(function(x){ if(x>0&&x!==c) err[x]=1; });
-    var er=r.sh(Object.keys(err).map(Number)).slice(0,3); qs.push({a:a,b:b,c:c,opts:r.sh([c].concat(er))}); }
+  for(var t=0;qs.length<TAB_N&&t<300;t++){ var q=tabConta(k,r), key=q.a+q.s+q.b; if(vistos[key]&&t<150) continue; vistos[key]=1; q.opts=r.sh([q.c].concat(tabErradas(q,r))); qs.push(q); }
   ST.tab_={k:k,qs:qs,i:0,res:[],ini:Date.now()}; vTab(); window.scrollTo(0,0); };
+function fmtN(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 function vTab(){ var g=ST.tab_; if(!g){ location.hash='#/jogos'; return; }
   if(g.fim) return vTabFim();
-  var q=g.qs[g.i], resp=g.res[g.i];
+  var q=g.qs[g.i], resp=g.res[g.i], grande=String(q.a).length+String(q.b).length>5;
   var est=g.qs.map(function(_,k){ var v=g.res[k]; return '<span>'+(v==null?(k===g.i?'🔵':'⚪'):(v.ok?'⭐':'🌱'))+'</span>'; }).join('');
-  var h='<div class="jg-topo"><b class="grow">🔢 '+esc(tabNome(g.k))+' · '+(g.i+1)+' de '+TAB_N+'</b><button class="btn sm ghost" data-a="tabSair">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
-  h+='<div class="tab-conta">'+q.a+' × '+q.b+' = <span class="'+(resp?(resp.ok?'ok':'bad'):'')+'">'+(resp?q.c:'?')+'</span></div>';
-  h+='<div class="jg-opts c2">'+q.opts.map(function(o,k){ var cls=''; if(resp){ if(o===q.c) cls=' certo'; else if(resp.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" style="font-size:28px;min-height:74px" data-a="tabResp" data-v="'+k+'"'+(resp?' disabled':'')+'>'+o+'</button>'; }).join('')+'</div>';
-  if(resp) h+='<div class="jg-fb '+(resp.ok?'ok':'bad')+'" style="margin-top:12px"><div class="jg-fb-tit">'+(resp.ok?JG_OK[g.i%JG_OK.length]:'Quase! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp.ok?q.a+' × '+q.b+' = '+q.c:'O certo é '+q.a+' × '+q.b+' = <b>'+q.c+'</b>. Dica: '+tabDica(q))+'</p><button class="btn primary block" data-a="tabProx">'+(g.i===TAB_N-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
-  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }
-function tabDica(q){ var a=q.a,b=q.b; if(a===2||b===2) return 'vezes 2 é o dobro: '+(a===2?b:a)+' + '+(a===2?b:a)+'.'; if(a===10||b===10) return 'vezes 10 é só colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+': some '+a+' + '+a+'… '+b+' vezes.'; }
+  var h='<div class="jg-topo"><b class="grow">'+OPS[g.k[0]].emoji+' '+esc(tabNome(g.k))+' · '+(g.i+1)+' de '+TAB_N+'</b><button class="btn sm ghost" data-a="tabSair">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
+  h+='<div class="tab-conta"'+(grande?' style="font-size:34px"':'')+'>'+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = <span class="'+(resp?(resp.ok?'ok':'bad'):'')+'">'+(resp?fmtN(q.c):'?')+'</span></div>';
+  h+='<div class="jg-opts c2">'+q.opts.map(function(o,k){ var cls=''; if(resp){ if(o===q.c) cls=' certo'; else if(resp.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" style="font-size:28px;min-height:74px" data-a="tabResp" data-v="'+k+'"'+(resp?' disabled':'')+'>'+fmtN(o)+'</button>'; }).join('')+'</div>';
+  if(resp) h+='<div class="jg-fb '+(resp.ok?'ok':'bad')+'" style="margin-top:12px"><div class="jg-fb-tit">'+(resp.ok?JG_OK[g.i%JG_OK.length]:'Quase! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp.ok?fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = '+fmtN(q.c):'O certo é '+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = <b>'+fmtN(q.c)+'</b>. Dica: '+tabDica(q))+'</p><button class="btn primary block" data-a="tabProx">'+(g.i===TAB_N-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  page({title:'Quiz das contas',nav:'jogos',body:h}); }
+function tabDica(q){ var a=q.a,b=q.b;
+  if(q.s==='÷') return 'pense na tabuada do '+b+': '+b+' × ? = '+fmtN(a)+'. A resposta é '+q.c+', porque '+b+' × '+q.c+' = '+fmtN(a)+'.';
+  if(q.s==='+') return a>=10||b>=10?'some primeiro as dezenas (e centenas), depois as unidades. Se as unidades passarem de 9, vai um.':'comece pelo número maior e conte para a frente.';
+  if(q.s==='−') return a>=20?'confira somando: '+fmtN(q.c)+' + '+fmtN(b)+' = '+fmtN(a)+'. Se as unidades de cima forem menores, pegue emprestado da dezena.':'conte para a frente de '+b+' até '+a+'.';
+  if(a===2||b===2) return 'vezes 2 é o dobro: '+(a===2?b:a)+' + '+(a===2?b:a)+'.'; if(a===10||b===10) return 'vezes 10 é só colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+': some '+a+' + '+a+'… '+b+' vezes.'; }
 A.tabResp=function(el){ var g=ST.tab_, q=g.qs[g.i], k=+el.dataset.v; if(g.res[g.i]) return; var ok=q.opts[k]===q.c; g.res[g.i]={ok:ok,pick:k}; vTab(); if(ok) confete(); };
 A.tabProx=function(){ var g=ST.tab_; if(g.i<TAB_N-1){ g.i++; vTab(); } else { g.fim=true; g.seg=Math.round((Date.now()-g.ini)/1000); tabFinal(); } };
-A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair da tabuada? Essa partida não vai contar.')) return; ST.tab_=null; location.hash='#/jogos'; vJogos(); };
+A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair do quiz? Essa partida não vai contar.')) return; ST.tab_=null; location.hash='#/jogos'; vJogos(); };
 async function tabFinal(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, rec=tabRecorde(g.k);
   g.novoRec=!rec||a>rec.a||(a===rec.a&&g.seg<rec.s); if(g.novoRec) tabSalvaRec(g.k,{a:a,s:g.seg});
   vTab(); if(!isProf()){ logEv('jogo','tabuada',{jogo:tabNome(g.k),acertos:a,de:TAB_N,seg:g.seg},0); await addXP(a); } }
 function vTabFim(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, erradas=g.qs.filter(function(_,k){return !g.res[k].ok;});
   var h='<div class="jg-fim"><div class="jg-trofeu">'+(a>=8?'🏆':a>=5?'🌟':'💪')+'</div><h2>'+(a===TAB_N?'Perfeito!':a>=8?'Mandou muito bem!':a>=5?'Muito bom!':'Continue treinando!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',a)+'</div><p style="font-size:18px">Você acertou <b>'+a+' de '+TAB_N+'</b> em <b>'+g.seg+'s</b>'+(g.novoRec?'<br>🎉 <b>Novo recorde!</b>':'')+'</p>'+(isProf()?'':'<p class="small muted">+'+a+' XP</p>')+'</div>';
-  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:4px 0">'+q.a+' × '+q.b+' = '+q.c+'</div>';}).join('')+'</div>';
-  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outra tabuada</a>';
-  page({title:'Tabuada Quiz',nav:'jogos',body:h}); }
+  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:4px 0">'+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = '+fmtN(q.c)+'</div>';}).join('')+'</div>';
+  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outra conta</a>';
+  page({title:'Quiz das contas',nav:'jogos',body:h}); }
 
 boot();
 })();
