@@ -50,10 +50,10 @@ TOPICS.forEach(function(t){ if(TEORIA[t.id]) t.teoria = fx(TEORIA[t.id]); });
 var TBY = {}; TOPICS.forEach(function(t){ TBY[t.id]=t; });
 var AREAS = ['Números','Álgebra','Geometria','Grandezas e medidas','Estatística e probabilidade'];
 var PORTUGUES_4 = ['Interpretação de texto: localizar informação, inferir e ideia principal','Gêneros curtos: bilhete, notícia, fábula e problema matemático','Sinônimos e antônimos','Substantivo, adjetivo e verbo','Pontuação','Produção de frases e pequenos textos'];
-var PORTUGUES_TOPICS = PORTUGUES_4.map(function(nome,i){return {id:'pt4-'+(i+1),nome:nome,ano:'4º ano',disciplina:'Português',area:'Língua Portuguesa'};});
+var PORTUGUES_TOPICS = PORTUGUES_4.map(function(nome,i){return {id:'pt4-'+(i+1),nome:nome,ano:'4º ano',disciplina:'Português',area:'Língua Portuguesa'};}).concat(PT5.map(function(nome,i){return {id:'pt5-'+(i+1),nome:nome,ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'};}));
 var ANOS = ['4º ano','5º ano','6º ano','7º ano','8º ano','9º ano'];
 var listCache = {};
-function getList(id,seed){ var k=id+'|'+seed; if(!listCache[k]) listCache[k]=lista(TBY[id],seed); return listCache[k]; }
+function getList(id,seed){ var k=id+'|'+seed; if(!listCache[k]) listCache[k]=PT_EX[id]?ptLista(id,seed):lista(TBY[id],seed); return listCache[k]; }
 function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 
 /* ---------- acesso a dados (Supabase ou modo demonstração) ---------- */
@@ -264,8 +264,8 @@ function vAssuntos(){
   } else {
     var P=PORTUGUES_TOPICS.filter(function(t){return (anoSel==='Todos'||t.ano===anoSel)&&words.every(function(w){return norm(t.nome).indexOf(w)>=0;});});
     h+='<div class="search">'+ic('search','#55627F',20)+'<input id="busca" type="search" placeholder="Pesquisar assunto de Português…" value="'+esc(q)+'" aria-label="Pesquisar assunto" autocomplete="off"></div>';
-    h+='<p class="small muted">Joguinhos, explicação e PDFs de apoio. Português não entra nas listas, na correção nem no progresso.</p>';
-    h+='<div class="stack">'+P.map(function(t){ var jj=JOGOS[t.id]||[]; return '<a class="item" style="text-decoration:none" href="#/pt/'+t.id+'"><span style="font-size:30px">'+(jj[0]?jj[0].emoji:'📘')+'</span><div class="grow"><span class="badge">4º ano</span><b style="display:block;margin-top:5px">'+esc(t.nome)+'</b><span class="small muted">🎮 '+jj.length+' jogos · 📖 explicação · 📄 PDFs</span></div><span class="jg-play">▶</span></a>';}).join('')+'</div>';
+    h+='<p class="small muted">Exercícios, joguinhos, explicação, vídeos e PDFs de apoio.</p>';
+    h+='<div class="stack">'+P.map(function(t){ var jj=JOGOS[t.id]||[]; return '<a class="item" style="text-decoration:none" href="#/pt/'+t.id+'"><span style="font-size:30px">'+(jj[0]?jj[0].emoji:'📘')+'</span><div class="grow"><span class="badge">'+esc(t.ano)+'</span><b style="display:block;margin-top:5px">'+esc(t.nome)+'</b><span class="small muted">✏️ '+((PT_EX[t.id]||[]).length+(jj.length?8:0))+' exercícios'+(jj.length?' · 🎮 '+jj.length+' jogos':'')+' · 📖 explicação</span></div><span class="jg-play">▶</span></a>';}).join('')+'</div>';
     if(!P.length)h+='<p class="empty">Nenhum assunto encontrado para esse filtro.</p>';
     page({title:prof?'Conteúdo':'Assuntos',sub:P.length+' assuntos de Português',nav:prof?'conteudo':'assuntos',body:(prof?'<a class="btn gold block" style="margin-bottom:12px" href="#/materiais">'+ic('file')+' Materiais em PDF</a>':'')+h});
     var pin=document.getElementById('busca');pin.addEventListener('input',function(){ST.busca=pin.value;var pos=pin.selectionStart;vAssuntos();var n=document.getElementById('busca');n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}});
@@ -321,7 +321,8 @@ function renderQuiz(id){
     else h+='<button class="btn sm ghost" style="margin-top:10px" data-a="revela" data-id="'+id+'">Não sei — ver a resolução</button>';
     h+='<div class="qnav"><button class="btn ghost" data-a="qnav" data-id="'+id+'" data-v="-1" '+(s.idx===0?'disabled':'')+'>← Anterior</button><button class="btn '+(shown?'primary':'ghost')+'" data-a="qnav" data-id="'+id+'" data-v="1" '+(s.idx===L.length-1?'disabled':'')+'>Próxima →</button></div>';
     h+='<div class="dots" aria-label="Ir para a questão">'+L.map(function(_,k){ var v=ac[s.seed+':'+k]; return '<button data-a="qjump" data-id="'+id+'" data-v="'+k+'" class="'+(k===s.idx?'cur ':'')+(v===true?'ok':v===false?'bad':'')+'" aria-label="Questão '+(k+1)+'">'+(k+1)+'</button>'; }).join('')+'</div>';
-    if(!prof) h+='<p class="small muted" style="margin-top:10px">Escolha uma alternativa. Cada acerto vale 4% do assunto (até 20 acertos); a teoria vale 20%. Errou? Pode tentar de novo, mas para o progresso vale a primeira tentativa.</p>';
+    if(!prof&&PT_EX[id]) h+='<p class="small muted" style="margin-top:10px">Escolha uma alternativa. Cada acerto vale XP. Errou? Pense de novo e tente outra!</p>';
+    else if(!prof) h+='<p class="small muted" style="margin-top:10px">Escolha uma alternativa. Cada acerto vale 4% do assunto (até 20 acertos); a teoria vale 20%. Errou? Pode tentar de novo, mas para o progresso vale a primeira tentativa.</p>';
     h+='</div>';
   } else {
     h+='<div class="stack" style="margin-top:12px">'+L.map(function(g,k){ return '<div class="card"><div class="row" style="justify-content:space-between"><span class="qnum">QUESTÃO '+(k+1)+'</span>'+(g.prof?'<span class="badge">do professor</span>':'')+'</div><div class="qtext" style="font-size:17px;margin-top:6px">'+g.q+'</div>'+ansHTML(g)+'</div>'; }).join('')+'</div><button class="btn block noprint" style="margin-top:12px" data-a="imprimir">Imprimir lista</button>';
@@ -330,6 +331,7 @@ function renderQuiz(id){
 }
 function quizOpts(id,seed,idx,g){
   var key=id+'|'+seed+'|'+idx; ST.opts=ST.opts||{}; if(ST.opts[key]) return ST.opts[key];
+  if(g.o) return ST.opts[key]=R(hashStr(key)).sh([g.a].concat(g.o));
   var corr=g.a, sc=strip(corr);
   if(/^(Sim|Não)$/.test(sc)) return ST.opts[key]=['Sim','Não'];
   var pool=[]; [0,1,2,3].forEach(function(d){ getList(id,seed+d*37).forEach(function(x){ pool.push(x.a); }); });
@@ -518,7 +520,7 @@ async function vAluno(id,tab){
   h+='<div class="chips" style="margin-top:12px">'+tabs.map(function(x){return '<button class="chip'+(tab===x[0]?' on':'')+'" data-a="alTab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="alBody" style="margin-top:6px"></div>';
   page({title:esc(a.nome),sub:esc(a.ano||''),back:true,nav:'alunos',body:h});
   var b=document.getElementById('alBody'), x='';
-  if(tab==='prog'){ x=diagResumo(a)+'<p class="small muted">'+ps.length+' assunto(s) iniciados.</p>'+(ps.length?'<div class="grid g3">'+ps.sort(function(p,q){return q.pct-p.pct;}).map(function(p){return topicCard(TBY[p.topic_id],p.pct,'#/assunto/'+p.topic_id);}).join('')+'</div>':'<p class="empty">Ainda não começou nenhum assunto.</p>')+'<h2>Assuntos do '+esc(a.ano||'ano')+' ainda não iniciados</h2><div class="stack">'+TOPICS.filter(function(t){return t.ano===a.ano&&!prog[t.id];}).map(function(t){return '<div class="item"><div class="grow"><b>'+t.nome+'</b></div><span class="badge bad">0%</span></div>';}).join('')+'</div>'; }
+  if(tab==='prog'){ x=diagResumo(a)+'<p class="small muted">'+ps.length+' assunto(s) iniciados.</p>'+(ps.length?'<div class="grid g3">'+ps.sort(function(p,q){return q.pct-p.pct;}).map(function(p){return topicCard(TBY[p.topic_id],p.pct,'#/assunto/'+p.topic_id);}).join('')+'</div>':'<p class="empty">Ainda não começou nenhum assunto.</p>')+ptProgHTML(a,prog)+'<h2>Assuntos do '+esc(a.ano||'ano')+' ainda não iniciados</h2><div class="stack">'+TOPICS.filter(function(t){return t.ano===a.ano&&!prog[t.id];}).map(function(t){return '<div class="item"><div class="grow"><b>'+t.nome+'</b></div><span class="badge bad">0%</span></div>';}).join('')+'</div>'; }
   else if(tab==='fin'){ x=await finProfHTML(a); }
   else if(tab==='ativ'){ x=await ativHTML(a); }
   else if(tab==='notas'){ var nn=await DB.q('notes',{eq:{student_id:id},order:['created_at',false]}); x=nn.length?'<div class="stack">'+nn.map(noteItem).join('')+'</div>':'<p class="empty">Nenhuma anotação.</p>'; }
@@ -654,8 +656,8 @@ function matForm(m,topico,discArg,anoArg,assuntoArg){
     '<label class="row" style="gap:8px;font-weight:600;margin-top:14px"><input type="checkbox" name="v"'+(novo?' checked':'')+' style="width:auto;min-height:0"> Avisar os alunos (sino 🔔 e notificação)</label><div id="matMsg"></div></form>',
     '<button class="btn primary block" form="fmat" id="matBtn">'+(novo?'Enviar PDF':'Salvar alterações')+'</button>'+(novo?'':'<button class="btn danger block" style="margin-top:8px" data-a="delMat" data-id="'+m.id+'">Apagar material</button>'));
 }
-CHANGE.matDisc=function(sel){var d=sel.value,y=document.getElementById('myear'),a=document.getElementById('ma');if(d==='Português'&&y)y.value='4º ano';if(a)a.innerHTML=matAssuntoOptions(d,y?y.value:'4º ano','');};
-CHANGE.matAno=function(sel){var d=document.getElementById('mdisc'),a=document.getElementById('ma'),ano=sel.value;if(d&&d.value==='Português'&&ano!=='4º ano'){ano='4º ano';sel.value=ano;}if(a)a.innerHTML=matAssuntoOptions(d?d.value:'Matemática',ano,'');};
+CHANGE.matDisc=function(sel){var d=sel.value,y=document.getElementById('myear'),a=document.getElementById('ma');if(d==='Português'&&y&&y.value!=='5º ano')y.value='4º ano';if(a)a.innerHTML=matAssuntoOptions(d,y?y.value:'4º ano','');};
+CHANGE.matAno=function(sel){var d=document.getElementById('mdisc'),a=document.getElementById('ma'),ano=sel.value;if(d&&d.value==='Português'&&ano!=='4º ano'&&ano!=='5º ano'){ano='4º ano';sel.value=ano;}if(a)a.innerHTML=matAssuntoOptions(d?d.value:'Matemática',ano,'');};
 CHANGE.matArq=function(inp){ var f=inp.files[0], t=document.getElementById('mt'), msg=document.getElementById('matMsg'); msg.innerHTML=''; if(!f) return;
   if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ msg.innerHTML='<div class="err">Escolha um arquivo PDF.</div>'; inp.value=''; return; }
   if(f.size>MAT_MAX){ msg.innerHTML='<div class="err">Esse PDF tem '+fmtTam(f.size)+'. O limite é 25 MB; comprima e tente de novo.</div>'; inp.value=''; return; }

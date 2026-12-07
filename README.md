@@ -8,7 +8,7 @@ Plataforma de apoio às aulas de Matemática Academy, com painel do professor e 
 - Para conferir os geradores de questões e os jogos: `node test.js`
 
 ## Jogos do 4º ano
-Cada assunto do 4º ano (12 de Matemática e 6 de Português) tem 2 joguinhos interativos em `src/jogos.js` (montar números com blocos, foguete das contas, repartir docinhos, pizzaria de frações, mercadinho, relógio de ponteiros, montar frases, ligar sinônimos…), com mascote, estrelas e confete. Em Matemática, os acertos contam no progresso do assunto; em Português dão só XP. As partidas aparecem na aba Atividade do aluno. Português tem página própria por assunto (Jogar · Aprender · PDFs).
+Cada assunto do 4º ano (12 de Matemática e 6 de Português) tem 2 joguinhos interativos em `src/jogos.js` (montar números com blocos, foguete das contas, repartir docinhos, pizzaria de frações, mercadinho, relógio de ponteiros, montar frases, ligar sinônimos…), com mascote, estrelas e confete. Em Matemática, os acertos contam no progresso do assunto; em Português dão só XP. As partidas aparecem na aba Atividade do aluno. Português tem página própria por assunto (Jogar · Aprender · Exercícios · Vídeos · PDFs).
 
 ## Materiais em PDF
 O professor envia, edita (disciplina, ano, assunto, título, descrição e destinatário), troca o arquivo e apaga PDFs em **Painel → Materiais (PDF)**. Materiais antigos permanecem classificados como Matemática. Português funciona como catálogo de assuntos e apoio em PDF, sem progresso ou listas. Os alunos veem os materiais no Início, na tela **Materiais** e dentro de cada assunto.
@@ -24,3 +24,6 @@ Aba **Atividade** em cada aluno: online agora / visto por último, avisos vistos
 
 ## Vídeos por assunto
 Todo assunto (Matemática de todos os anos e Português) tem a aba **🎬 Vídeos**. O professor adiciona, edita e apaga vídeos ali: arquivo do celular/computador (até 50 MB, vai direto para o bucket privado `videos` do Storage) ou link do YouTube/Google Drive (aparece embutido no app). Pode mandar para todos ou para um aluno e avisar pelo sino. O aluno assiste dentro do app e isso aparece na aba Atividade. SQL: `sql/academy_v7_videos.sql`. Rota: `api/videos.js` (o limite de envio pode ser mudado com a variável `VIDEO_MAX_MB` se o plano do Supabase permitir arquivos maiores).
+
+## Exercícios de Português (4º e 5º ano)
+Cada assunto de Português tem a aba **✏️ Exercícios**, no mesmo quiz de Matemática (alternativas, tentar de novo ao errar, resolução passo a passo, “Com gabarito” e “Nova lista”). O banco escrito fica em `src/pt_ex.js` (`PT_EX`: enunciado, resposta, erradas e passo a passo). No 4º ano, cada lista mistura o banco com 8 questões geradas pelos joguinhos. O 5º ano ganhou 6 assuntos de Português (`PT5`), com explicação na aba Aprender (`PT5_TEORIA`). Os acertos de primeira aparecem para o professor em Alunos → aluno → Progresso → “Exercícios de Português”.

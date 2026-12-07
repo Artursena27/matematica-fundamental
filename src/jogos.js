@@ -458,20 +458,34 @@ var PT_TEORIA={
 };
 function ptTopico(id){ return PORTUGUES_TOPICS.filter(function(t){return t.id===id;})[0]; }
 async function vPt(id,tab){ var t=ptTopico(id); if(!t){ location.hash='#/assuntos'; return; }
-  tab=tab||ST.tab[id]||'jogos'; ST.tab[id]=tab; var prof=isProf();
+  tab=tab||ST.tab[id]||(JOGOS[id]?'jogos':'aprender'); ST.tab[id]=tab; var prof=isProf();
   var h='<div class="row wrap"><span class="badge">'+t.ano+'</span><span class="badge gray">Português</span></div><h1 style="margin-top:8px">'+esc(t.nome)+'</h1>';
-  var tabs=[['jogos','🎮 Jogar'],['aprender','📖 Aprender'],['videos','🎬 Vídeos'],['pdfs','📄 PDFs']];
+  var tabs=(JOGOS[id]?[['jogos','🎮 Jogar']]:[]).concat([['aprender','📖 Aprender'],['ex','✏️ Exercícios'],['videos','🎬 Vídeos'],['pdfs','📄 PDFs']]); if(!tabs.some(function(x){return x[0]===tab;})) tab=tabs[0][0];
   h+='<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-a="ptTab" data-id="'+id+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="tabBody"></div>';
   page({title:'Português',sub:t.ano,back:true,nav:prof?'conteudo':'assuntos',body:h});
   if(!prof) logEv('assunto',id);
   var tb=document.getElementById('tabBody');
   if(tab==='jogos') tb.innerHTML=jgTela(id);
+  else if(tab==='ex') renderQuiz(id);
   else if(tab==='videos') renderVideos(tb,{disciplina:'Português',assunto:t.nome,nome:t.nome,ano:t.ano});
-  else if(tab==='aprender') tb.innerHTML='<div class="card teoria">'+fx(PT_TEORIA[id]||'')+'</div><button class="btn gold block" style="margin-top:12px" data-a="ptTab" data-id="'+id+'" data-v="jogos">🎮 Agora vamos jogar!</button>';
+  else if(tab==='aprender') tb.innerHTML='<div class="card teoria">'+fx(PT_TEORIA[id]||PT5_TEORIA[id]||'')+'</div><button class="btn gold block" style="margin-top:12px" data-a="ptTab" data-id="'+id+'" data-v="ex">✏️ Agora vamos treinar!</button>'+(JOGOS[id]?'<button class="btn ghost block" style="margin-top:8px" data-a="ptTab" data-id="'+id+'" data-v="jogos">🎮 Ou jogar os joguinhos</button>':'');
   else { tb.innerHTML='<div class="loading">Carregando…</div>'; var L=[]; try{ L=((await server('materiais',{acao:'listar',disciplina:'Português'})).materiais||[]).filter(function(m){return m.assunto===t.nome;}); }catch(e){}
     L.forEach(function(m){ (ST.mats=ST.mats||{})[m.id]=m; }); if(prof) await getAlunos();
     tb.innerHTML=(L.length?'<div class="stack">'+L.map(matItem).join('')+'</div>':'<p class="empty">'+(prof?'Nenhum PDF neste assunto ainda.':'O professor ainda não mandou PDFs deste assunto.')+'</p>')+(prof?'<button class="btn gold block" style="margin-top:10px" data-a="novoMat" data-disc="Português" data-ano="'+t.ano+'" data-assunto="'+esc(t.nome)+'">+ Enviar PDF para este assunto</button>':''); }
 }
+/* Exercícios de Português: banco escrito (PT_EX) + questões dos joguinhos (4º ano), embaralhados por lista */
+var PT_GEN={'pt4-1':[[genLeitor,0],[genDetetive,1]],'pt4-2':[[genGenero,0],[genPista,1]],'pt4-3':[[genMesmoContrario,0],[genMesmoContrario,1]],'pt4-4':[[genQualClasse,0],[genQualClasse,1]],'pt4-5':[[genPonto,0],[genVirgula,1]],'pt4-6':[[genCompletar,0],[genOrdemEsc,1]]};
+function ptLista(id,seed){ var r=R(hashStr(id)+(seed||0)*7919), out=[], vistos={};
+  function add(g){ var k=stripTxt(g.q+'|'+g.a); if(vistos[k]) return; vistos[k]=1; out.push(g); }
+  (PT_EX[id]||[]).forEach(function(e){ add({q:e[0],a:e[1],o:e[2],s:e[3]}); });
+  var gs=PT_GEN[id]||[], extra=0;
+  for(var t=0;t<60&&extra<8&&gs.length;t++){ var gg=gs[t%gs.length], ro=gg[0](R(hashStr(id)+seed*131+t*7919),gg[1]+t); if(!ro||!ro.opts) continue; var n=out.length;
+    add({q:(ro.visual||'')+ro.perg,a:ro.certaTxt,o:ro.opts.filter(function(x){return x!==ro.certaTxt;}),s:ro.exp}); if(out.length>n) extra++; }
+  return r.sh(out).slice(0,20); }
+// visão do professor: como o aluno está indo nos exercícios de Português
+function ptProgHTML(a,prog){ var L=PORTUGUES_TOPICS.filter(function(t){return prog[t.id]||t.ano===a.ano;}); if(!L.length) return '';
+  return '<h2>📚 Exercícios de Português</h2><div class="stack">'+L.map(function(t){ var ac=(prog[t.id]&&prog[t.id].acertos)||{}, ks=Object.keys(ac), ok=ks.filter(function(k){return ac[k]===true;}).length;
+    return '<div class="item"><div class="grow"><b>'+esc(t.nome)+'</b><span class="small muted">'+esc(t.ano)+'</span></div>'+(ks.length?'<span class="badge '+(ok/ks.length>=0.7?'ok':ok/ks.length>=0.4?'gray':'bad')+'">'+ok+' de '+ks.length+' de primeira</span>':'<span class="badge gray">não começou</span>')+'</div>'; }).join('')+'</div>'; }
 A.ptTab=function(el){ ST.tab[el.dataset.id]=el.dataset.v; vPt(el.dataset.id,el.dataset.v); window.scrollTo(0,0); };
 
 /* ================= NIVELAMENTO DE PORTUGUÊS (4º ano) =================
