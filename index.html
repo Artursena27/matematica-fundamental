@@ -4266,6 +4266,10 @@ async function vRelatorio(id){
   var corr=asg.filter(function(l){return l.status==='corrigida'&&(l.corrigida_em||'').slice(0,10)>=desde;}); var media=corr.filter(function(l){return l.nota!=null;}); var med=media.length?Math.round(media.reduce(function(t,l){return t+ +l.nota;},0)/media.length*10)/10:null;
   var pend=asg.filter(function(l){return l.status==='enviada';});
   var nts=notes.filter(function(n){return (n.created_at||'').slice(0,10)>=desde;});
+  // treinos do Quiz das contas (aba Jogos), agrupados por dia
+  var qz=[]; try{ qz=await DB.q('eventos',{eq:{student_id:id,tipo:'jogo',ref:'tabuada'},order:['created_at',false],limit:1000}); }catch(e){}
+  var qdias={}; qz.forEach(function(e){ var d=isoDate(new Date(e.created_at)); if(d<desde) return; var x=qdias[d]=qdias[d]||{seg:0,a:0,de:0,n:0,modos:{}}; var t=e.detalhe||{}; x.seg+=+t.seg||0; x.a+=+t.acertos||0; x.de+=+t.de||0; x.n++; if(t.jogo) x.modos[t.jogo.split(' ')[0]]=1; });
+  var qlist=Object.keys(qdias).sort().reverse().map(function(d){ var x=qdias[d]; x.dia=d; x.min=Math.round(x.seg/60); return x; });
   var com=''; try{ com=localStorage.getItem('rel-com-'+id)||''; }catch(e){}
   var hoje_=fmtData(diaBR(0)), de=fmtData(desde);
   var h='<div class="noprint row wrap" style="justify-content:space-between"><div class="seg">'+[[7,'7 dias'],[30,'30 dias'],[90,'3 meses']].map(function(p){return '<button class="'+(per===p[0]?'on':'')+'" data-a="relPer" data-v="'+p[0]+'" data-id="'+id+'">'+p[1]+'</button>';}).join('')+'</div></div>';
@@ -4273,13 +4277,14 @@ async function vRelatorio(id){
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><b>'+diasEst+'</b><span>dias estudando</span></div><div class="stat"><b>🔥 '+s.seq+'</b><span>sequência atual (recorde '+s.recorde+')</span></div><div class="stat"><b>'+xpPer+'</b><span>XP no período</span></div><div class="stat"><b>'+(med==null?'—':String(med).replace('.',','))+'</b><span>média nas listas ('+corr.length+')</span></div></div>';
   if(a.diagnostico&&a.diagnostico.nota!=null) h+='<p class="small" style="margin:10px 0 0"><b>Nivelamento inicial:</b> '+a.diagnostico.nota+'% de acerto ('+fmtData(a.diagnostico.em)+').</p>';
   h+='<h3>Andamento por assunto</h3>'+(ps.length?'<div class="stack">'+ps.map(function(p){var t=topicoQ(p.topic_id);return '<div class="reprow"><div class="grow"><b>'+t.nome+'</b><div style="margin-top:4px">'+ruler(p.pct)+'</div></div><b style="color:'+pctColor(p.pct)+';min-width:44px;text-align:right">'+p.pct+'%</b></div>';}).join('')+'</div>':'<p class="muted">Ainda não começou nenhum assunto.</p>');
+  h+='<h3>Treino no Quiz das contas</h3>'+(qlist.length?'<div class="stack">'+qlist.map(function(x){ return '<div class="reprow"><div class="grow"><b>'+fmtData(x.dia)+'</b><div class="small muted">'+esc(Object.keys(x.modos).join(', '))+' · '+x.n+' partida(s) · '+(x.min<1?'menos de 1 min':x.min+' min')+'</div></div><b style="color:'+pctColor(x.de?x.a/x.de*100:0)+'">'+x.a+' de '+x.de+'</b></div>'; }).join('')+'</div>':'<p class="muted small">Nenhum treino no Quiz das contas no período.</p>');
   h+='<h3>Listas</h3>'+(corr.length?'<div class="stack">'+corr.map(function(l){return '<div class="reprow"><div class="grow">'+esc(l.titulo)+'</div><b>'+(l.nota==null?'—':String(l.nota).replace('.',','))+'</b></div>';}).join('')+'</div>':'<p class="muted small">Nenhuma lista corrigida no período.</p>')+(pend.length?'<p class="small" style="color:var(--bad);font-weight:700">'+pend.length+' lista(s) ainda não entregue(s).</p>':'');
   h+='<h3>Dificuldades que o aluno anotou</h3>'+(nts.length?'<ul>'+nts.map(function(n){return '<li>'+(n.topic_id&&TBY[n.topic_id]?'<b>'+TBY[n.topic_id].nome+':</b> ':'')+esc(n.texto)+'</li>';}).join('')+'</ul>':'<p class="muted small">Nenhuma anotada no período.</p>');
   h+='<h3>Comentário do professor</h3><textarea id="relcom" class="noprint" placeholder="Ex.: Maria evoluiu muito em frações; vamos focar em equações nas próximas aulas.">'+esc(com)+'</textarea><div class="printonly" id="relcomp">'+nl2br(com)+'</div><p class="small muted" style="margin-top:14px">Professor '+esc(ST.me.nome)+' · Aulas particulares de Matemática</p></div>';
   h+='<div class="noprint stack" style="margin-top:14px"><label for="relw" style="margin:0">WhatsApp do responsável</label><input id="relw" inputmode="tel" placeholder="(81) 9 9999-9999" value="'+esc(a.responsavel_whatsapp||'')+'"><button class="btn wa block" data-a="relWa" data-id="'+id+'">'+ic('wa','#fff',20)+' Enviar resumo no WhatsApp</button><button class="btn primary block" data-a="imprimir">Imprimir / salvar em PDF</button></div>';
   page({title:'Relatório · '+esc(primeiroNome(a.nome)),back:true,nav:'alunos',body:h});
   var ta=document.getElementById('relcom'); ta.addEventListener('input',function(){ try{ localStorage.setItem('rel-com-'+id,ta.value); }catch(e){} document.getElementById('relcomp').innerHTML=nl2br(ta.value); });
-  ST.rel={a:a,s:s,diasEst:diasEst,ps:ps,corr:corr,med:med,pend:pend,nts:nts,de:de,ate:hoje_};
+  ST.rel={a:a,s:s,diasEst:diasEst,ps:ps,corr:corr,med:med,pend:pend,nts:nts,de:de,ate:hoje_,qlist:qlist};
 }
 A.relPer=function(el){ ST.relPer=+el.dataset.v; vRelatorio(el.dataset.id); };
 function waNum(v){ var d=String(v||'').replace(/\D/g,''); if(!d) return ''; if(d.length<=11) d='55'+d; return d; }
@@ -4288,6 +4293,7 @@ A.relWa=async function(el){ var r=ST.rel, a=r.a, w=document.getElementById('relw
   var t='📊 *Relatório de Matemática*\n'+a.nome+' — '+(a.ano||'')+'\nPeríodo: '+r.de+' a '+r.ate+'\n\n✅ Dias estudando: '+r.diasEst+'\n🔥 Sequência atual: '+r.s.seq+' dia(s) (recorde '+r.s.recorde+')\n';
   if(r.corr.length) t+='📝 Listas corrigidas: '+r.corr.length+(r.med!=null?' · média '+String(r.med).replace('.',','):'')+'\n';
   if(r.pend.length) t+='⏳ Listas pendentes: '+r.pend.length+'\n';
+  if(r.qlist&&r.qlist.length) t+='\n🧮 *Treino no Quiz das contas*\n'+r.qlist.slice(0,10).map(function(x){ return '• '+fmtData(x.dia)+': '+(x.min<1?'menos de 1 min':x.min+' min')+' de '+Object.keys(x.modos).join(', ').toLowerCase()+' — acertou '+x.a+' de '+x.de; }).join('\n')+'\n';
   if(r.ps.length) t+='\n📚 *Assuntos*\n'+r.ps.slice(0,8).map(function(p){return '• '+topicoQ(p.topic_id).nome+': '+p.pct+'%';}).join('\n')+'\n';
   if(r.nts.length) t+='\n⚠️ *Dificuldades anotadas*\n'+r.nts.slice(0,4).map(function(n){return '• '+(n.topic_id&&TBY[n.topic_id]?TBY[n.topic_id].nome+': ':'')+n.texto;}).join('\n')+'\n';
   if(com) t+='\n💬 *Comentário do professor*\n'+com+'\n';
