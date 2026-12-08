@@ -553,18 +553,22 @@ function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
   NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
   return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
 
-/* ================= ABA JOGOS + QUIZ DAS CONTAS (× ÷ + −) ================= */
-var TAB_N=10; // perguntas por partida
+/* ================= ABA JOGOS + QUIZ DAS CONTAS (× ÷ + −) =================
+   Contra o relógio: passa sozinho para a próxima conta, cada erro soma TAB_PEN segundos.
+   Recorde = menor tempo final de cada modo. Cada modo tem 100 combinações fixas de contas; cada partida sorteia uma. */
+var TAB_N=10, TAB_PEN=3, TAB_COMB=100;
 var OPS={x:{s:'×',nome:'Tabuada',emoji:'✖️'},d:{s:'÷',nome:'Divisão',emoji:'➗'},s:{s:'+',nome:'Soma',emoji:'➕'},m:{s:'−',nome:'Subtração',emoji:'➖'}};
 var NIVEIS={1:['Fácil','até 20'],2:['Médio','até 100'],3:['Difícil','até 1.000']};
-function tabRecorde(k){ try{ return JSON.parse(localStorage.getItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k)||'null'); }catch(e){ return null; } }
-function tabSalvaRec(k,v){ try{ localStorage.setItem('tab-rec-'+(ST.me&&ST.me.id)+'-'+k,JSON.stringify(v)); }catch(e){} }
-// k = operação + opção: x7, xmix, d4, dmix, s1..s3, m1..m3
+function tabRecorde(k){ try{ var r=JSON.parse(localStorage.getItem('tab-rec2-'+(ST.me&&ST.me.id)+'-'+k)||'null'); return r; }catch(e){ return null; } }
+function tabSalvaRec(k,v){ try{ localStorage.setItem('tab-rec2-'+(ST.me&&ST.me.id)+'-'+k,JSON.stringify(v)); }catch(e){} }
+function fmtT(s){ s=Math.max(0,s); var m=Math.floor(s/60), r=s-m*60; return (m?m+':'+(r<10?'0':''):'')+r.toFixed(1).replace('.',',')+(m?'':'s'); }
+function medalha(t){ return t<=25?'🥇':t<=45?'🥈':'🥉'; }
+// k = operação + opção: x7, xmix, d4, dmix, s1..s3, m1..m3, c1..c100
 function tabNome(k){ var o=k[0], v=k.slice(1); if(o==='x') return v==='mix'?'Tabuada misturada':'Tabuada do '+v; if(o==='d') return v==='mix'?'Divisão misturada':'Divisão por '+v; return OPS[o].nome+' '+NIVEIS[v][0].toLowerCase()+' ('+NIVEIS[v][1]+')'; }
-function recTxt(k,alt){ var r=tabRecorde(k); return r?'⭐ '+r.a+'/'+TAB_N:alt; }
+function recTxt(k,alt){ var r=tabRecorde(k); return r?medalha(r.t)+' '+fmtT(r.t):alt; }
 async function vJogos(){
-  var me=ST.me, meuAno=me&&me.ano, op=ST.jogoOp||'x';
-  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:50px;line-height:1">🧮</div><h1 style="margin:6px 0 2px">Quiz das contas</h1><p class="muted" style="margin:0">'+TAB_N+' contas rapidinhas. Acerte o máximo que conseguir! ⏱️</p></div>';
+  tabPararRelogio(); var me=ST.me, meuAno=me&&me.ano, op=ST.jogoOp||'x';
+  var h='<div class="card kidcard" style="text-align:center"><div style="font-size:50px;line-height:1">⏱️</div><h1 style="margin:6px 0 2px">Quiz das contas</h1><p class="muted" style="margin:0">'+TAB_N+' contas contra o relógio. Responda o mais rápido que conseguir! Cada erro soma +'+TAB_PEN+'s. São '+TAB_COMB+' combinações de contas em cada modo, sorteadas a cada partida. Jogue quantas vezes quiser e bata seu recorde! 🏆</p></div>';
   h+='<div class="op-tabs" role="tablist">'+Object.keys(OPS).map(function(o){ return '<button role="tab" aria-selected="'+(o===op)+'" class="'+(o===op?'on':'')+'" data-a="jogoOp" data-v="'+o+'"><span>'+OPS[o].s+'</span>'+OPS[o].nome+'</button>'; }).join('')+'</div>';
   if(op==='x'||op==='d'){
     h+='<h2>'+(op==='x'?'Escolha a tabuada':'Dividir por quanto?')+'</h2><div class="tab-grid">'+[2,3,4,5,6,7,8,9,10].map(function(n){ return '<button class="tab-btn" data-a="tabIni" data-v="'+op+n+'"><b>'+OPS[op].s+n+'</b><span>'+recTxt(op+n,'novo')+'</span></button>'; }).join('')+
@@ -586,32 +590,44 @@ function tabConta(k,r){ var o=k[0], v=k.slice(1), a, b;
   a=r.i(Math.max(min*2,5),max); b=r.i(1,a-1); return {a:a,b:b,c:a-b,s:'−'}; }
 function tabErradas(q,r){ var c=q.c, e={}, cand=q.s==='×'?[c+q.a,c-q.a,c+q.b,c-q.b,c+1,c-1,c+10]:q.s==='÷'?[c+1,c-1,c+2,q.a-q.b,c*2,c+q.b%3+3]:[c+1,c-1,c+10,c-10,c+2,c-2,+String(c).split('').reverse().join(''),c+100,c-100];
   cand.forEach(function(x){ if(x>=0&&x!==c&&isFinite(x)) e[x]=1; }); return r.sh(Object.keys(e).map(Number)).slice(0,3); }
-A.tabIni=function(el){ var k=el.dataset.v, r=R(Date.now()%100000), qs=[], vistos={};
+// sorteia uma das TAB_COMB combinações fixas do modo (a mesma combinação traz sempre as mesmas contas)
+A.tabIni=function(el){ var k=el.dataset.v, ant=ST.tab_&&ST.tab_.k===k?ST.tab_.num:0, num;
+  do{ num=1+Math.floor(Math.random()*TAB_COMB); }while(num===ant&&TAB_COMB>1);
+  var r=R(hashStr('quiz|'+k)+num*7919), qs=[], vistos={};
   for(var t=0;qs.length<TAB_N&&t<300;t++){ var q=tabConta(k,r), key=q.a+q.s+q.b; if(vistos[key]&&t<150) continue; vistos[key]=1; q.opts=r.sh([q.c].concat(tabErradas(q,r))); qs.push(q); }
-  ST.tab_={k:k,qs:qs,i:0,res:[],ini:Date.now()}; vTab(); window.scrollTo(0,0); };
+  ST.tab_={k:k,num:num,qs:qs,i:0,res:[],ini:Date.now()}; vTab(); window.scrollTo(0,0); tabRelogio(); };
 function fmtN(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+function tabTempo(g){ var err=g.res.filter(function(x){return x&&!x.ok;}).length; return ((g.fimEm||Date.now())-g.ini)/1000+err*TAB_PEN; }
+function tabRelogio(){ tabPararRelogio(); ST.tabClock=setInterval(function(){ var g=ST.tab_, el=document.getElementById('tabClock'); if(!g||g.fim||!el){ tabPararRelogio(); return; } el.textContent=fmtT(tabTempo(g)); },100); }
+function tabPararRelogio(){ if(ST.tabClock){ clearInterval(ST.tabClock); ST.tabClock=null; } }
 function vTab(){ var g=ST.tab_; if(!g){ location.hash='#/jogos'; return; }
   if(g.fim) return vTabFim();
-  var q=g.qs[g.i], resp=g.res[g.i], grande=String(q.a).length+String(q.b).length>5;
+  var q=g.qs[g.i], resp=g.res[g.i], grande=String(q.a).length+String(q.b).length>5, rec=tabRecorde(g.k);
   var est=g.qs.map(function(_,k){ var v=g.res[k]; return '<span>'+(v==null?(k===g.i?'🔵':'⚪'):(v.ok?'⭐':'🌱'))+'</span>'; }).join('');
-  var h='<div class="jg-topo"><b class="grow">'+OPS[g.k[0]].emoji+' '+esc(tabNome(g.k))+' · '+(g.i+1)+' de '+TAB_N+'</b><button class="btn sm ghost" data-a="tabSair">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
+  var h='<div class="jg-topo"><b class="grow">'+OPS[g.k[0]].emoji+' '+esc(tabNome(g.k))+' · '+(g.i+1)+'/'+TAB_N+'</b><span class="badge gray" title="Combinação sorteada">#'+g.num+'</span><button class="btn sm ghost" data-a="tabSair">Sair</button></div>';
+  h+='<div class="tab-clock"><span>⏱️ <b id="tabClock">'+fmtT(tabTempo(g))+'</b></span>'+(rec?'<span class="small muted">Recorde: '+medalha(rec.t)+' '+fmtT(rec.t)+'</span>':'<span class="small muted">Primeira vez!</span>')+'</div>';
+  h+='<div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
   h+='<div class="tab-conta"'+(grande?' style="font-size:34px"':'')+'>'+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = <span class="'+(resp?(resp.ok?'ok':'bad'):'')+'">'+(resp?fmtN(q.c):'?')+'</span></div>';
   h+='<div class="jg-opts c2">'+q.opts.map(function(o,k){ var cls=''; if(resp){ if(o===q.c) cls=' certo'; else if(resp.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" style="font-size:28px;min-height:74px" data-a="tabResp" data-v="'+k+'"'+(resp?' disabled':'')+'>'+fmtN(o)+'</button>'; }).join('')+'</div>';
-  if(resp) h+='<div class="jg-fb '+(resp.ok?'ok':'bad')+'" style="margin-top:12px"><div class="jg-fb-tit">'+(resp.ok?JG_OK[g.i%JG_OK.length]:'Quase! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp.ok?fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = '+fmtN(q.c):'O certo é '+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = <b>'+fmtN(q.c)+'</b>. Dica: '+tabDica(q))+'</p><button class="btn primary block" data-a="tabProx">'+(g.i===TAB_N-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  if(resp&&!resp.ok) h+='<div class="err" style="margin-top:12px;text-align:center;font-weight:800">+'+TAB_PEN+'s · o certo é '+fmtN(q.c)+'</div>';
   page({title:'Quiz das contas',nav:'jogos',body:h}); }
 function tabDica(q){ var a=q.a,b=q.b;
-  if(q.s==='÷') return 'pense na tabuada do '+b+': '+b+' × ? = '+fmtN(a)+'. A resposta é '+q.c+', porque '+b+' × '+q.c+' = '+fmtN(a)+'.';
-  if(q.s==='+') return a>=10||b>=10?'some primeiro as dezenas (e centenas), depois as unidades. Se as unidades passarem de 9, vai um.':'comece pelo número maior e conte para a frente.';
-  if(q.s==='−') return a>=20?'confira somando: '+fmtN(q.c)+' + '+fmtN(b)+' = '+fmtN(a)+'. Se as unidades de cima forem menores, pegue emprestado da dezena.':'conte para a frente de '+b+' até '+a+'.';
-  if(a===2||b===2) return 'vezes 2 é o dobro: '+(a===2?b:a)+' + '+(a===2?b:a)+'.'; if(a===10||b===10) return 'vezes 10 é só colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+': some '+a+' + '+a+'… '+b+' vezes.'; }
-A.tabResp=function(el){ var g=ST.tab_, q=g.qs[g.i], k=+el.dataset.v; if(g.res[g.i]) return; var ok=q.opts[k]===q.c; g.res[g.i]={ok:ok,pick:k}; vTab(); if(ok) confete(); };
-A.tabProx=function(){ var g=ST.tab_; if(g.i<TAB_N-1){ g.i++; vTab(); } else { g.fim=true; g.seg=Math.round((Date.now()-g.ini)/1000); tabFinal(); } };
-A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair do quiz? Essa partida não vai contar.')) return; ST.tab_=null; location.hash='#/jogos'; vJogos(); };
-async function tabFinal(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, rec=tabRecorde(g.k);
-  g.novoRec=!rec||a>rec.a||(a===rec.a&&g.seg<rec.s); if(g.novoRec) tabSalvaRec(g.k,{a:a,s:g.seg});
-  vTab(); if(!isProf()){ logEv('jogo','tabuada',{jogo:tabNome(g.k),acertos:a,de:TAB_N,seg:g.seg},0); await addXP(a); } }
+  if(q.s==='÷') return 'pense na tabuada do '+b+': '+b+' × '+q.c+' = '+fmtN(a)+'.';
+  if(q.s==='+') return a>=10||b>=10?'some as dezenas (e centenas), depois as unidades; se passar de 9, vai um.':'comece pelo maior e conte para a frente.';
+  if(q.s==='−') return a>=20?'confira somando: '+fmtN(q.c)+' + '+fmtN(b)+' = '+fmtN(a)+'.':'conte para a frente de '+b+' até '+a+'.';
+  if(a===2||b===2) return 'vezes 2 é o dobro.'; if(a===10||b===10) return 'vezes 10 é colocar um zero no final.'; if(a===5||b===5) return 'vezes 5 é a metade de vezes 10.'; if(a===9||b===9){ var o=a===9?b:a; return '9 × '+o+' = 10 × '+o+' − '+o+'.'; } return b+' grupos de '+a+'.'; }
+A.tabResp=function(el){ var g=ST.tab_, q=g.qs[g.i], k=+el.dataset.v; if(!g||g.res[g.i]||g.fim) return; var ok=q.opts[k]===q.c; g.res[g.i]={ok:ok,pick:k}; vTab();
+  var i=g.i; setTimeout(function(){ if(ST.tab_!==g||g.i!==i) return; if(g.i<TAB_N-1){ g.i++; vTab(); } else { g.fimEm=Date.now(); g.fim=true; tabFinal(); } }, ok?300:1200); };
+A.tabSair=function(){ if(ST.tab_&&!ST.tab_.fim&&ST.tab_.res.length&&!confirmar('Sair do quiz? Essa partida não vai contar.')) return; tabPararRelogio(); ST.tab_=null; location.hash='#/jogos'; vJogos(); };
+async function tabFinal(){ tabPararRelogio(); var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, rec=tabRecorde(g.k);
+  g.t=Math.round(tabTempo(g)*10)/10; g.seg=Math.round((g.fimEm-g.ini)/1000); g.ant=rec;
+  g.novoRec=!rec||g.t<rec.t; if(g.novoRec) tabSalvaRec(g.k,{t:g.t,a:a});
+  vTab(); if(g.novoRec||a===TAB_N) confete(); if(!isProf()){ logEv('jogo','tabuada',{jogo:tabNome(g.k),comb:g.num,acertos:a,de:TAB_N,seg:g.seg,tempo:g.t},0); await addXP(a); } }
 function vTabFim(){ var g=ST.tab_, a=g.res.filter(function(x){return x.ok;}).length, erradas=g.qs.filter(function(_,k){return !g.res[k].ok;});
-  var h='<div class="jg-fim"><div class="jg-trofeu">'+(a>=8?'🏆':a>=5?'🌟':'💪')+'</div><h2>'+(a===TAB_N?'Perfeito!':a>=8?'Mandou muito bem!':a>=5?'Muito bom!':'Continue treinando!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',a)+'</div><p style="font-size:18px">Você acertou <b>'+a+' de '+TAB_N+'</b> em <b>'+g.seg+'s</b>'+(g.novoRec?'<br>🎉 <b>Novo recorde!</b>':'')+'</p>'+(isProf()?'':'<p class="small muted">+'+a+' XP</p>')+'</div>';
-  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:4px 0">'+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = '+fmtN(q.c)+'</div>';}).join('')+'</div>';
-  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outra conta</a>';
+  var h='<div class="jg-fim"><div class="jg-trofeu">'+medalha(g.t)+'</div><h2>'+(g.novoRec?(g.ant?'Novo recorde! 🎉':'Primeiro tempo registrado!'):a===TAB_N?'Todas certas!':'Boa! Tente de novo para baixar o tempo.')+'</h2>';
+  h+='<div class="small muted">Combinação #'+g.num+' de '+TAB_COMB+'</div><div class="tab-tempo">'+fmtT(g.t)+'</div><p style="font-size:16px;margin:4px 0">Acertou <b>'+a+' de '+TAB_N+'</b>'+(erradas.length?' · '+erradas.length+' erro(s) = +'+(erradas.length*TAB_PEN)+'s':' · sem erros!')+'</p>';
+  if(g.ant) h+='<p class="small muted" style="margin:2px 0">'+(g.novoRec?'Recorde anterior: '+fmtT(g.ant.t)+' (melhorou '+fmtT(Math.round((g.ant.t-g.t)*10)/10)+')':'Seu recorde: '+medalha(g.ant.t)+' '+fmtT(g.ant.t)+' · faltaram '+fmtT(Math.round((g.t-g.ant.t)*10)/10))+'</p>';
+  h+=(isProf()?'':'<p class="small muted">+'+a+' XP</p>')+'</div>';
+  if(erradas.length) h+='<h2>Para lembrar 🧠</h2><div class="card">'+erradas.map(function(q){return '<div style="font-size:20px;font-weight:800;margin:6px 0 0">'+fmtN(q.a)+' '+q.s+' '+fmtN(q.b)+' = '+fmtN(q.c)+'</div><div class="small muted">'+tabDica(q)+'</div>';}).join('')+'</div>';
+  h+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="tabIni" data-v="'+g.k+'">🔁 Jogar de novo (nova combinação)</button><a class="btn ghost block" style="margin-top:10px" href="#/jogos">Escolher outro</a>';
   page({title:'Quiz das contas',nav:'jogos',body:h}); }
