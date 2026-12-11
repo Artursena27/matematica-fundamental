@@ -15,21 +15,7 @@ var T_CELULAR = TX('Celular na mesa?','Uma pesquisa feita com 500 famílias most
 var T_ANUNCIO = TX('','<b>VOCÊ TEM UM BRINQUEDO PARADO?</b><br>Ele pode fazer outra criança feliz! 🧸<br>Traga sua doação para a Escola Municipal Aurora até o dia 20 de dezembro.<br><i>Campanha "Natal de Sorrisos"</i>');
 
 var PT_EX = {
-/* ---------- 4º ANO ---------- */
-'pt4-1':[
- ['Leia o texto:'+T_PIPA+'De que cor era a pipa do Téo?','Amarela',['Azul','Vermelha','Verde'],['A resposta está escrita no texto.','“Téo passou a tarde fazendo uma pipa <b>amarela</b>”.']],
- ['Leia o texto:'+T_PIPA+'Com quem Téo foi ao campo?','Com o pai',['Com a mãe','Com os amigos','Sozinho'],['Procure no texto: “foi <b>com o pai</b> para o campo”.']],
- ['Leia o texto:'+T_PIPA+'Por que a pipa sumiu?','Porque a linha arrebentou',['Porque choveu','Porque o pai guardou','Porque o vento parou'],['O texto diz: “a linha arrebentou e a pipa sumiu”.','Quando a linha arrebenta, a pipa fica solta e vai embora.']],
- ['Leia o texto:'+T_PIPA+'Como o pai tentou animar o Téo?','Prometendo fazer outra pipa',['Comprando um sorvete','Dando bronca nele','Indo buscar a pipa'],['O pai diz: “Semana que vem a gente faz outra”.','Isso é uma promessa para animar o filho.']],
- ['Leia o texto:'+T_PIPA+'Qual é a ideia principal do texto?','Téo perdeu a pipa, mas o pai prometeu fazer outra',['Téo aprendeu a andar de bicicleta','O pai do Téo não gosta de pipa','O campo fica longe da casa do Téo'],['A ideia principal é o resumo do que mais importa no texto.','O texto conta a pipa sendo feita, sumindo e a promessa do pai.']],
- ['Leia o texto:'+T_FEIRA+'Em que dia dona Lúcia vai para a feira?','Na quarta-feira',['No sábado','No domingo','Todos os dias'],['Está escrito logo no começo: “Toda <b>quarta-feira</b>”.']],
- ['Leia o texto:'+T_FEIRA+'Por que os fregueses chegam cedo?','Porque às dez horas quase não sobra nada',['Porque a feira é longe','Porque está muito calor','Porque dona Lúcia pediu'],['O texto explica: “porque às dez horas já não sobra quase nada”.']],
- ['Leia o texto:'+T_FEIRA+'O que podemos entender sobre as coisas que dona Lúcia vende?','Os fregueses gostam muito delas',['Elas são muito caras','Ninguém compra','Elas estão estragadas'],['Essa resposta não está escrita: é preciso <b>deduzir</b>.','Se quase nada sobra às dez horas, é porque muita gente compra e gosta.']],
- ['Leia o texto:'+T_FEIRA+'Por que dona Lúcia acorda às quatro da manhã?','Para arrumar a banca antes dos fregueses chegarem',['Porque não consegue dormir','Para ir à escola','Para assistir televisão'],['O texto diz que ela acorda cedo “para arrumar tudo”.','Os fregueses chegam cedo, então ela precisa estar pronta antes.']],
- ['Leia o texto:'+T_GATO+'Que nome os alunos deram ao gato?','Fumaça',['Cinzento','Guarda','Recreio'],['Procure no texto: “os alunos deram um nome: <b>Fumaça</b>”.']],
- ['Leia o texto:'+T_GATO+'Por que o gato recebeu o nome Fumaça?','Porque ele é cinzento, da cor da fumaça',['Porque ele é muito rápido','Porque ele mora na cozinha','Porque ele é bravo'],['O texto diz que o gato é <b>cinzento</b>.','Fumaça também é cinza. É uma pista para deduzir o nome.']],
- ['Leia o texto:'+T_GATO+'O texto diz que Fumaça parece “o guarda da escola”. Por quê?','Porque fica perto do portão todo dia',['Porque usa uniforme','Porque morde os alunos','Porque abre o portão'],['Fumaça dorme no banco <b>perto do portão</b>.','Quem fica no portão de uma escola é o guarda. Por isso a comparação.']]
-],
+/* ---------- 5º ANO: Gêneros curtos ---------- */
 'pt4-2':[
  ['Leia:'+TX('','Mãe, a professora pediu uma caixa de sapato para amanhã. Pode separar uma? Beijo, Júlia.')+'Que tipo de texto é este?','Bilhete',['Fábula','Notícia','Problema matemático'],['É um <b>recado curto</b> para uma pessoa (mãe).','Tem a <b>assinatura</b> de quem escreveu (Júlia). Isso é um bilhete.']],
  ['Num bilhete, onde costuma aparecer o nome de quem escreveu?','No final, na assinatura',['No título','No meio do recado','Bilhete não tem nome de ninguém'],['O bilhete começa com o nome de quem vai ler.','E termina com a <b>assinatura</b> de quem escreveu.']],
@@ -44,63 +30,6 @@ var PT_EX = {
  ['Num problema matemático, o que nos diz qual conta fazer?','A pergunta e as informações do texto',['A assinatura','A moral','A data e o lugar'],['Leia os números e a pergunta com atenção.','Palavras como “ao todo”, “sobrou” ou “cada” ajudam a escolher a conta.']],
  ['Ligue a pista ao texto: “Tem lugar e data logo no começo.” Que texto é?','Notícia',['Fábula','Bilhete','Problema matemático'],['Lugar e data mostram quando e onde o fato aconteceu.','Isso é típico da notícia.']]
 ],
-'pt4-3':[
- ['Na frase “O menino ficou <b>contente</b> com o presente”, qual palavra tem o mesmo sentido de contente?','Alegre',['Triste','Bravo','Cansado'],['Sinônimo é palavra com sentido parecido.','Contente = <b>alegre</b>.']],
- ['Qual é o <b>antônimo</b> (contrário) de <b>pesado</b>?','Leve',['Grande','Forte','Cheio'],['Antônimo é o contrário.','O contrário de pesado é <b>leve</b>.']],
- ['Qual é o sinônimo de <b>começar</b>?','Iniciar',['Terminar','Parar','Esquecer'],['Começar e <b>iniciar</b> querem dizer a mesma coisa.']],
- ['Qual é o antônimo de <b>antes</b>?','Depois',['Agora','Cedo','Sempre'],['Antes e <b>depois</b> são contrários.']],
- ['Troque a palavra destacada por um sinônimo:'+FR('A casa ficou <b class="hl">silenciosa</b> à noite.'),'Quieta',['Barulhenta','Iluminada','Bagunçada'],['Silenciosa = sem barulho.','Sinônimo: <b>quieta</b>.']],
- ['Qual par é de <b>antônimos</b>?','subir e descer',['pular e saltar','lindo e bonito','falar e dizer'],['Antônimos têm sentidos contrários.','Subir é o contrário de descer.']],
- ['Qual par é de <b>sinônimos</b>?','rápido e veloz',['claro e escuro','alto e baixo','abrir e fechar'],['Sinônimos têm sentido parecido.','Rápido e veloz querem dizer a mesma coisa.']],
- ['Qual é o antônimo de <b>corajoso</b>?','Medroso',['Valente','Forte','Feliz'],['Corajoso não tem medo.','O contrário é <b>medroso</b>.']],
- ['Complete com o antônimo da palavra destacada:'+FR('A sopa estava <b class="hl">quente</b>, mas o suco estava ____.'),'gelado',['morno','fervendo','gostoso'],['O “mas” mostra uma ideia contrária.','O contrário de quente é <b>gelado</b> (frio).']],
- ['Qual é o sinônimo de <b>enorme</b>?','Gigante',['Pequeno','Baixo','Fino'],['Enorme = muito grande.','Sinônimo: <b>gigante</b>.']],
- ['Na frase “Ana <b>achou</b> a chave perdida”, qual palavra pode substituir achou sem mudar o sentido?','Encontrou',['Perdeu','Escondeu','Quebrou'],['Achar a chave = <b>encontrar</b> a chave.']],
- ['Qual é o antônimo de <b>vazio</b>?','Cheio',['Limpo','Oco','Leve'],['Vazio não tem nada dentro.','O contrário é <b>cheio</b>.']]
-],
-'pt4-4':[
- ['Na frase'+FR('O <b class="hl">cachorro</b> latiu alto.')+'a palavra destacada é…','Substantivo (nome)',['Adjetivo (característica)','Verbo (ação)','Não é nenhum desses'],['Cachorro é o <b>nome</b> de um animal.','Palavras que dão nome são <b>substantivos</b>.']],
- ['Na frase'+FR('A menina <b class="hl">correu</b> até o portão.')+'a palavra destacada é…','Verbo (ação)',['Substantivo (nome)','Adjetivo (característica)','Não é nenhum desses'],['Correr é uma <b>ação</b>.','Palavras de ação são <b>verbos</b>.']],
- ['Na frase'+FR('Ganhei uma bola <b class="hl">colorida</b>.')+'a palavra destacada é…','Adjetivo (característica)',['Substantivo (nome)','Verbo (ação)','Não é nenhum desses'],['Colorida diz <b>como é</b> a bola.','Palavras que dão característica são <b>adjetivos</b>.']],
- ['Qual destas palavras é um <b>substantivo</b>?','escola',['bonita','pular','rápido'],['Substantivo dá nome a pessoa, bicho, coisa ou lugar.','<b>Escola</b> é o nome de um lugar.']],
- ['Qual destas palavras é um <b>verbo</b>?','estudar',['caderno','feliz','janela'],['Verbo indica ação.','<b>Estudar</b> é uma ação.']],
- ['Qual destas palavras é um <b>adjetivo</b>?','cheiroso',['flor','plantar','jardim'],['Adjetivo dá característica.','<b>Cheiroso</b> diz como algo é.']],
- ['Quantos <b>verbos</b> há na frase?'+FR('Pedro acordou, tomou café e saiu.'),'Três',['Um','Dois','Quatro'],['Procure as ações: <b>acordou</b>, <b>tomou</b>, <b>saiu</b>.','São 3 verbos.']],
- ['Qual é o <b>adjetivo</b> da frase?'+FR('O sol quente secou a roupa.'),'quente',['sol','secou','roupa'],['Quente diz como está o sol.','É uma característica: adjetivo.']],
- ['Qual é o <b>substantivo</b> da frase?'+FR('A tartaruga anda devagar.'),'tartaruga',['anda','devagar','a'],['Tartaruga é o nome de um animal.','Nome = substantivo.']],
- ['Complete com um <b>adjetivo</b>:'+FR('Meu avô tem um bigode ____.'),'branco',['correu','avô','cortar'],['Precisamos de uma característica do bigode.','<b>Branco</b> é adjetivo.']],
- ['Complete com um <b>verbo</b>:'+FR('As crianças ____ no parque.'),'brincaram',['alegres','parque','bola'],['Precisamos de uma ação.','<b>Brincaram</b> é verbo.']],
- ['Na frase “O livro novo caiu da mesa”, quais são o substantivo, o adjetivo e o verbo, nessa ordem?','livro, novo, caiu',['novo, livro, caiu','caiu, novo, livro','mesa, caiu, novo'],['Substantivo (nome): livro.','Adjetivo (característica): novo.','Verbo (ação): caiu.']]
-],
-'pt4-5':[
- ['Que sinal termina a frase?'+FR('Você quer brincar comigo __'),'? (interrogação)',['. (ponto final)','! (exclamação)',', (vírgula)'],['A frase é uma <b>pergunta</b>.','Pergunta termina com ponto de interrogação (?).']],
- ['Que sinal termina a frase?'+FR('Hoje é segunda-feira __'),'. (ponto final)',['? (interrogação)','! (exclamação)',', (vírgula)'],['A frase só <b>informa</b> algo.','Por isso termina com ponto final.']],
- ['Que sinal termina a frase?'+FR('Que susto __'),'! (exclamação)',['. (ponto final)','? (interrogação)',', (vírgula)'],['A frase mostra <b>emoção</b> (susto).','Emoção pede ponto de exclamação (!).']],
- ['Qual frase está pontuada corretamente?','Onde você mora?',['Onde você mora.','Onde você mora!','Onde, você mora'],['“Onde” indica uma pergunta.','Toda pergunta termina com “?”.']],
- ['Qual frase está com a vírgula certa?','Comprei pão, leite, ovos e manteiga.',['Comprei, pão leite ovos e manteiga.','Comprei pão leite, ovos, e manteiga.','Comprei pão leite ovos e, manteiga.'],['Numa lista, a vírgula separa as coisas.','Antes do “e” final não vai vírgula.']],
- ['Qual frase está com a vírgula certa?','João, feche a porta, por favor.',['João feche, a porta por favor.','João feche a porta por, favor.','João feche a, porta por favor.'],['Quando chamamos alguém pelo nome, pomos vírgula depois do nome.']],
- ['Para que serve o ponto de exclamação?','Para mostrar emoção, como alegria, susto ou surpresa',['Para fazer uma pergunta','Para separar coisas numa lista','Para terminar uma frase que só informa'],['Exclamação (!) mostra emoção ou um pedido forte.']],
- ['Para que serve a vírgula numa lista?','Para separar as coisas da lista',['Para terminar a frase','Para fazer pergunta','Para mostrar emoção'],['Exemplo: “Levei lápis, borracha e régua.”']],
- ['Qual frase deveria terminar com <b>exclamação</b>?','Viva, ganhamos o jogo',['Que horas são','O ônibus passa às sete','Qual é o seu nome'],['“Viva, ganhamos o jogo” mostra alegria.','Emoção pede “!”.']],
- ['Qual frase deveria terminar com <b>interrogação</b>?','Quem pegou meu lápis',['Eu peguei seu lápis','Meu lápis é azul','Que lápis lindo'],['“Quem pegou meu lápis” é uma pergunta.']],
- ['Quantas vírgulas faltam na frase?'+FR('Na mochila tinha caderno livro estojo e lanche.'),'Duas',['Uma','Três','Nenhuma'],['A lista é: caderno, livro, estojo e lanche.','Vírgula depois de caderno e depois de livro: 2 vírgulas.']],
- ['Que sinal falta?'+FR('Mamãe perguntou: — Você já fez o dever __'),'? (interrogação)',['. (ponto final)','! (exclamação)',', (vírgula)'],['A mamãe está fazendo uma <b>pergunta</b>.','Por isso termina com “?”.']]
-],
-'pt4-6':[
- ['Qual frase está escrita corretamente?','O gato dormiu no sofá.',['o gato dormiu no sofá.','O gato dormiu no sofá','gato o dormiu sofá no.'],['A frase começa com <b>letra maiúscula</b>.','Termina com <b>ponto</b> e as palavras estão na ordem certa.']],
- ['Organize as palavras: <b>escola · fui · à · Eu · ontem</b>. Qual é a frase certa?','Eu fui à escola ontem.',['Escola eu à fui ontem.','Ontem à fui escola eu.','Fui eu escola à ontem.'],['Primeiro quem faz a ação (Eu), depois a ação (fui), depois onde e quando.']],
- ['Qual frase faz sentido?','O peixe nada no aquário.',['O peixe voa no aquário.','O aquário nada no peixe.','O peixe late no aquário.'],['Pense no que acontece de verdade: peixe <b>nada</b> na água.']],
- ['Complete com a palavra que faz sentido:'+FR('Lavei as mãos com água e ____.'),'sabão',['areia','tinta','farinha'],['Para lavar as mãos usamos água e <b>sabão</b>.']],
- ['Qual palavra deve começar com letra maiúscula?','recife',['cidade','rua','casa'],['Nomes próprios de lugares e pessoas começam com maiúscula.','O certo é <b>Recife</b>.']],
- ['Qual frase está escrita corretamente?','Os meninos jogaram bola.',['Os meninos jogou bola.','O meninos jogaram bola.','Os menino jogaram bola.'],['“Os meninos” é mais de um, então o verbo também fica no plural: <b>jogaram</b>.']],
- ['Qual é a melhor frase para começar um texto sobre um passeio?','No domingo, fui com minha família à praia.',['E aí depois a gente voltou.','Fim.','Aí eu fui.'],['Um bom começo diz <b>quando</b>, <b>quem</b> e <b>onde</b>.']],
- ['Qual frase junta melhor as duas ideias?'+FR('Choveu muito. O jogo foi cancelado.'),'Choveu muito, por isso o jogo foi cancelado.',['Choveu muito, mas o jogo foi cancelado.','Choveu muito e o jogo foi cancelado e e.','Choveu muito, porque o jogo foi cancelado.'],['O jogo foi cancelado <b>por causa</b> da chuva.','“Por isso” mostra a consequência.']],
- ['Qual frase tem uma palavra repetida que deixa o texto feio?','A Bia comprou uma bola e a Bia levou a bola para a Bia jogar.',['A Bia comprou uma bola e levou para jogar.','A Bia comprou uma bola nova.','A Bia levou a bola ao parque.'],['Repetir “a Bia” e “a bola” várias vezes cansa o leitor.','Podemos trocar por “ela” ou simplesmente tirar.']],
- ['Qual frase usa “ele” para não repetir o nome?','Lucas chegou cedo. Ele trouxe um bolo.',['Lucas chegou cedo. Lucas trouxe um bolo.','Ele chegou cedo. Ele ele trouxe.','Lucas chegou cedo. Bolo trouxe Lucas.'],['“Ele” substitui “Lucas”, e o texto fica mais leve.']],
- ['Complete com a palavra que faz sentido:'+FR('Estava muito frio, então vesti um ____.'),'casaco',['short','chinelo','biquíni'],['No frio usamos roupas quentes, como o <b>casaco</b>.']],
- ['Qual frase termina corretamente a história?'+TX('','Nina plantou uma semente de feijão num copinho. Regou todos os dias e deixou na janela.'),'Depois de uma semana, nasceu uma plantinha verde.',['Então a semente virou um gato.','No outro dia, Nina foi ao cinema e acabou.','A janela regou a Nina.'],['O final precisa combinar com a história.','Semente regada e no sol vira uma <b>plantinha</b>.']]
-],
-/* ---------- 5º ANO ---------- */
 'pt5-1':[
  ['Leia:'+T_CHUVA+'Onde a história acontece?','No sertão',['Na praia','Numa cidade grande','Na floresta amazônica'],['O texto diz: “o céu do <b>sertão</b>”.']],
  ['Leia:'+T_CHUVA+'Por que seu Antônio riu “como uma criança”?','Porque ficou muito feliz com a chuva depois da seca',['Porque alguém contou uma piada','Porque estava com frio','Porque perdeu o chapéu'],['Havia <b>meses de seca</b>.','A chuva era muito esperada, por isso a alegria.']],

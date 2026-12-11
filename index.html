@@ -1119,150 +1119,6 @@ function(){var k=r.i(2,4),b=r.i(3,9),h=r.i(2,8);return {q:'Num triângulo, uma r
   ]);};
 })();
 
-/* ===== MATEMÁTICA — 4º ANO ===== */
-function gen4(kind,r,i){
-  var a,b,c,nm;
-  if(kind==='num'){
-    a=r.i(10000,99999); b=r.i(10000,99999); if(a===b) b=a+r.i(1,900);
-    var CASAS=['dezenas de milhar','unidades de milhar','centenas','dezenas','unidades'], VAL=[10000,1000,100,10,1];
-    var str=String(a), pos; do{ pos=r.i(0,4); }while(str[pos]==='0'); var dg=+str[pos];
-    var marc=n(a).replace(/\d/g,function(ch,k){ var idx=k>2?k-1:k; return idx===pos?'<b class="hl">'+ch+'</b>':ch; });
-    return mix(i,[
-      function(){return {q:'No número '+marc+', quanto vale o algarismo destacado?',a:n(dg*VAL[pos]),s:['O '+dg+' está na casa das '+CASAS[pos]+'.','Cada unidade dessa casa vale '+n(VAL[pos])+'.','Então ele vale '+dg+' × '+n(VAL[pos])+' = '+n(dg*VAL[pos])+'.']};},
-      function(){return {q:'Qual número vem logo depois de '+n(a)+'?',a:n(a+1),s:['O número que vem depois é o sucessor.','Basta somar 1: '+n(a)+' + 1 = '+n(a+1)+'.']};},
-      function(){return {q:'Qual número vem logo antes de '+n(a)+'?',a:n(a-1),s:['O número que vem antes é o antecessor.','Basta tirar 1: '+n(a)+' − 1 = '+n(a-1)+'.']};},
-      function(){var M=Math.max(a,b),m=Math.min(a,b),sa=String(M),sb=String(m),k=0;while(sa[k]===sb[k])k++;return {q:'Qual é o maior número: '+n(a)+' ou '+n(b)+'?',a:n(M),s:['Os dois têm 5 algarismos, então comparamos da esquerda para a direita.',(k?'As primeiras casas são iguais. ':'')+'Na casa das '+CASAS[k]+', '+sa[k]+' é maior que '+sb[k]+'.','Logo, '+n(M)+' é o maior.']};},
-      function(){return {q:'Quantas dezenas de milhar há no número '+n(a)+'?',a:String(Math.floor(a/10000)),s:['A dezena de milhar é o primeiro algarismo de um número de 5 algarismos.','Em '+n(a)+', é o '+Math.floor(a/10000)+'.']};}
-    ]);
-  }
-  if(kind==='decomp'){
-    a=r.i(1,9); b=r.i(0,9); c=r.i(0,9); var d=r.i(0,9), e=r.i(0,9), val=a*10000+b*1000+c*100+d*10+e;
-    var NOMES=[['dezena de milhar','dezenas de milhar'],['unidade de milhar','unidades de milhar'],['centena','centenas'],['dezena','dezenas'],['unidade','unidades']];
-    var dig=[a,b,c,d,e], VAL=[10000,1000,100,10,1];
-    var parc=dig.map(function(x,k){return x*VAL[k];}).filter(function(x){return x>0;});
-    var fala=dig.map(function(x,k){return x?x+' '+NOMES[k][x>1?1:0]:'';}).filter(Boolean);
-    var falaTxt=fala.length>1?fala.slice(0,-1).join(', ')+' e '+fala[fala.length-1]:fala[0];
-    return mix(i,[
-      function(){return {q:'Decomponha o número '+n(val)+' como uma soma (ex.: 3.000 + 200 + 5).',a:parc.map(function(x){return n(x);}).join(' + '),s:['Separe cada algarismo pela sua casa: '+falaTxt+'.','Escreva quanto cada um vale e some. As casas com zero não entram.','Fica '+parc.map(function(x){return n(x);}).join(' + ')+'.']};},
-      function(){return {q:'Que número tem '+falaTxt+'?',a:n(val),s:['Escreva o valor de cada parte: '+parc.map(function(x){return n(x);}).join(' + ')+'.','Some tudo (casa vazia vira zero): '+n(val)+'.']};},
-      function(){return {q:'Qual número é '+parc.map(function(x){return n(x);}).join(' + ')+'?',a:n(val),s:['Coloque cada parte na sua casa no quadro de ordens.','Onde não tem nada, escreva 0.','O número é '+n(val)+'.']};}
-    ]);
-  }
-  if(kind==='add'){
-    a=r.i(125,4989); b=r.i(125,4989);
-    return mix(i,[
-      function(){return {q:'Calcule '+n(a)+' + '+n(b)+'.',a:n(a+b),s:'Some primeiro as unidades, depois dezenas, centenas e milhares. Quando uma casa completa 10, reagrupamos 1 para a próxima.'};},
-      function(){return {q:'Uma biblioteca tinha '+n(a)+' livros e recebeu mais '+n(b)+'. Quantos livros tem agora?',a:n(a+b),s:'É uma situação de juntar: '+n(a)+' + '+n(b)+' = '+n(a+b)+'.'};},
-      function(){return {q:'Calcule '+n(a+b)+' − '+n(b)+'.',a:n(a),s:'Subtraímos '+n(b)+' de '+n(a+b)+'. A operação inversa da adição confirma: '+n(a)+' + '+n(b)+' = '+n(a+b)+'.'};}
-    ]);
-  }
-  if(kind==='mult'){
-    a=r.i(2,9); b=r.i(12,99);
-    return mix(i,[
-      function(){return {q:'Calcule '+a+' × '+b+'.',a:n(a*b),s:'Separe '+b+' em dezenas e unidades: '+a+' × '+b+' = '+a+' × '+Math.floor(b/10)*10+' + '+a+' × '+(b%10)+' = '+n(a*b)+'.'};},
-      function(){return {q:'Qual é o triplo de '+b+'?',a:n(3*b),s:'Triplo significa 3 vezes: 3 × '+b+' = '+n(3*b)+'.'};},
-      function(){return {q:'Qual é o dobro de '+b+'?',a:n(2*b),s:'Dobro significa 2 vezes: 2 × '+b+' = '+n(2*b)+'.'};},
-      function(){return {q:'Uma caixa tem '+a+' pacotes com '+b+' figurinhas cada. Quantas figurinhas há?',a:n(a*b),s:'São '+a+' grupos iguais de '+b+'. Multiplicamos: '+a+' × '+b+' = '+n(a*b)+'.'};}
-    ]);
-  }
-  if(kind==='div'){
-    a=r.i(2,9); b=r.i(2,12); var total=a*b+r.i(0,a-1);
-    return mix(i,[
-      function(){return {q:'Reparta '+n(a*b)+' objetos igualmente entre '+a+' crianças. Quantos cada uma recebe?',a:n(b),s:'Dividir é repartir em grupos iguais: '+n(a*b)+' ÷ '+a+' = '+b+'.'};},
-      function(){return {q:'Calcule '+n(total)+' ÷ '+a+'. Dê quociente e resto.',a:Math.floor(total/a)+' resto '+(total%a),s:total+' = '+a+' × '+Math.floor(total/a)+' + '+(total%a)+'. O resto é menor que o divisor.'};},
-      function(){return {q:'Uma professora distribui '+n(a*b)+' lápis em '+b+' grupos iguais. Quantos lápis em cada grupo?',a:n(a),s:n(a*b)+' ÷ '+b+' = '+a+'. Confira: '+a+' × '+b+' = '+n(a*b)+'.'};}
-    ]);
-  }
-  if(kind==='frac'){
-    var den=r.p([2,3,4,5,10,100]);
-    return mix(i,[
-      function(){return {q:'Uma barra foi dividida em '+den+' partes iguais. Uma parte corresponde a qual fração?',a:'1/'+den,s:'O número de baixo mostra o total de partes iguais. Uma parte é 1/'+den+'.'};},
-      function(){return {q:'Qual é maior: 1/'+den+' ou 1/'+(den===2?3:2)+'?',a:'1/'+(den===2?2:2),s:'Quando o numerador é 1, quanto maior o denominador, menor é cada pedaço. Por isso 1/2 é maior.'};},
-      function(){return {q:'Uma folha foi cortada em '+den+' pedaços iguais. Qual fração representa um pedaço?',a:'1/'+den,s:'Um pedaço de um total de '+den+' partes iguais é 1/'+den+'.'};},
-      function(){return {q:'Complete: a fração que representa uma parte de '+den+' partes iguais é ___.',a:'1/'+den,s:'O numerador é 1 porque estamos escolhendo uma parte; o denominador é '+den+' porque existem '+den+' partes iguais.'};},
-      function(){return {q:'Uma fita foi separada em '+den+' partes iguais. Que fração representa uma dessas partes?',a:'1/'+den,s:'Uma parte de '+den+' partes iguais corresponde a 1/'+den+'.'};}
-    ]);
-  }
-  if(kind==='money'){
-    a=r.i(1,50); b=r.i(1,99); c=r.i(1,50);
-    return mix(i,[
-      function(){var v=a+b/100;return {q:'Escreva '+a+' reais e '+b+' centavos usando vírgula.',a:'R$ '+v.toFixed(2).replace('.',','),s:'Os centavos ocupam duas casas depois da vírgula: R$ '+a+','+String(b).padStart(2,'0')+'.'};},
-      function(){var v=a+b/100+c;return {q:'Você tem R$ '+a+','+String(b).padStart(2,'0')+' e recebe mais R$ '+c+',00. Quanto tem ao todo?',a:'R$ '+v.toFixed(2).replace('.',','),s:'Some reais com reais e centavos com centavos, mantendo a vírgula alinhada.'};}
-    ]);
-  }
-  if(kind==='pattern'){
-    a=r.i(2,12); b=r.i(2,8); c=a+4*b;
-    return mix(i,[
-      function(){return {q:'Complete a sequência: '+a+', '+(a+b)+', '+(a+2*b)+', '+(a+3*b)+', ___.',a:n(c),s:'A sequência aumenta sempre '+b+'. Então '+(a+3*b)+' + '+b+' = '+c+'.'};},
-      function(){return {q:'Descubra o número que deixa a igualdade verdadeira: '+a+' × □ = '+n(a*b)+'.',a:n(b),s:'Pense na operação inversa: '+n(a*b)+' ÷ '+a+' = '+b+'.'};},
-      function(){return {q:'Complete: '+(a+b)+' + □ = '+n(a+2*b)+'.',a:n(b),s:'A igualdade fica verdadeira quando adicionamos '+b+': '+(a+b)+' + '+b+' = '+(a+2*b)+'.'};}
-    ]);
-  }
-  if(kind==='geo'){
-    var formas=[['triângulo',3],['quadrado',4],['pentágono',5],['hexágono',6]], forma=r.p(formas);
-    var base=r.i(3,6), ctx=r.p(['uma janela','um livro','uma folha de papel','um azulejo']);
-    var paralela=r.p(['trilhos retos vistos de cima','linhas de um caderno','lados opostos de um retângulo']);
-    return mix(i,[
-      function(){return {q:'Quantos lados tem um '+forma[0]+'?',a:forma[1]+' lados',s:'Conte os lados da figura: um '+forma[0]+' tem '+forma[1]+' lados.'};},
-      function(){return {q:'Um prisma com base de '+base+' lados tem quantas faces?',a:(base+2)+' faces',s:'Um prisma tem duas bases e uma face lateral para cada lado da base: '+base+' + 2 = '+(base+2)+' faces.'};},
-      function(){return {q:'O canto de '+ctx+' forma um ângulo de quantos graus?',a:'90°',s:'Esse canto é um ângulo reto. Todo ângulo reto mede 90°.'};},
-      function(){return {q:'Duas retas como '+paralela+' não se encontram. Como são chamadas?',a:'Retas paralelas',s:'Retas paralelas seguem lado a lado e não se cruzam.'};},
-      function(){var p=r.p(['duas ruas que se cruzam formando um canto reto','o encontro entre a parede e o chão','os lados vizinhos de um quadrado']);return {q:'A situação '+p+' representa retas de que tipo?',a:'Retas perpendiculares',s:'Elas se encontram formando um ângulo reto de 90°.'};},
-      function(){var obj=r.p(['borboleta','coração desenhado','folha com duas metades iguais']);return {q:'Quando dobramos uma figura como uma '+obj+' e as duas metades combinam, ela apresenta qual característica?',a:'Simetria',s:'A dobra indica o eixo de simetria: as duas metades se correspondem.'};},
-      function(){return {q:'Uma pirâmide com base de '+base+' lados tem quantas faces?',a:(base+1)+' faces',s:'A pirâmide tem uma base e uma face triangular para cada lado da base: '+base+' + 1 = '+(base+1)+' faces.'};}
-    ]);
-  }
-  if(kind==='measure'){
-    a=r.i(2,9); b=r.i(2,9);
-    return mix(i,[
-      function(){return {q:'Quantos centímetros há em '+a+' metros?',a:n(a*100)+' cm',s:'1 metro tem 100 centímetros. Então '+a+' × 100 = '+(a*100)+' cm.'};},
-      function(){return {q:'Quantos gramas há em '+a+' quilogramas?',a:n(a*1000)+' g',s:'1 quilograma tem 1.000 gramas. Então '+a+' × 1.000 = '+(a*1000)+' g.'};},
-      function(){return {q:'Quantos mililitros há em '+a+' litros?',a:n(a*1000)+' mL',s:'1 litro tem 1.000 mililitros. Então '+a+' × 1.000 = '+(a*1000)+' mL.'};},
-      function(){return {q:'Uma malha tem '+a+' colunas e '+b+' linhas. Quantos quadradinhos formam a área?',a:n(a*b)+' quadradinhos',s:'Conte linhas e colunas multiplicando: '+a+' × '+b+' = '+(a*b)+' quadradinhos.'};}
-    ]);
-  }
-  if(kind==='time'){
-    a=r.i(1,10); b=r.i(1,50); var hi=r.i(7,17), mi=r.p([0,10,15,20,30,40,45]), du=r.p([25,30,40,45,50,70,80,90,100].filter(function(x){return mi+x<120;}));
-    var fim=hi*60+mi+du, hh=function(t){var m=t%60;return Math.floor(t/60)+'h'+(m?String(m).padStart(2,'0'):'');};
-    return mix(i,[
-      function(){return {q:'Quantos minutos há em '+a+(a>1?' horas':' hora')+'?',a:n(a*60)+' minutos',s:['Cada hora tem 60 minutos.',a+' × 60 = '+(a*60)+' minutos.']};},
-      function(){return {q:'Uma atividade começou às '+hh(hi*60+mi)+' e durou '+du+' minutos. A que horas terminou?',a:hh(fim),s:['Começou às '+hh(hi*60+mi)+'.',(mi+du>=60?'Faltam '+(60-mi)+' minutos para chegar às '+(hi+1)+'h. Sobram '+(du-(60-mi))+' minutos.':'Somando '+du+' minutos aos '+mi+' minutos: '+(mi+du)+' minutos.'),'Terminou às '+hh(fim)+'.']};},
-      function(){return {q:'Quantos minutos se passaram das '+hi+'h até as '+(hi+1)+'h'+String(b).padStart(2,'0')+'?',a:n(60+b)+' minutos',s:['Das '+hi+'h às '+(hi+1)+'h é 1 hora = 60 minutos.','Depois andou mais '+b+' minutos.','60 + '+b+' = '+(60+b)+' minutos.']};},
-      function(){var t=60+b;return {q:'Quantas horas e minutos são '+t+' minutos?',a:'1 hora e '+b+' minutos',s:['60 minutos formam 1 hora.',t+' − 60 = '+b+'.','Então '+t+' minutos = 1 hora e '+b+' minutos.']};}
-    ]);
-  }
-  if(kind==='stats'){
-    var ESP=r.sh(['futebol','vôlei','natação','basquete','queimado']).slice(0,3), Q=[r.i(3,15),r.i(3,15),r.i(3,15)];
-    while(Q[0]===Q[1]||Q[1]===Q[2]||Q[0]===Q[2]) Q[r.i(0,2)]=r.i(3,15);
-    var mx=Q.indexOf(Math.max.apply(null,Q)), mn=Q.indexOf(Math.min.apply(null,Q)), tab=ESP.map(function(e,k){return e+': '+Q[k];}).join(' · ');
-    var cap=function(x){return x[0].toUpperCase()+x.slice(1);}, az=r.i(1,9), vm=r.i(1,9); if(az===vm) vm=az+1;
-    var cor=az>vm?'Azul':'Vermelha';
-    return mix(i,[
-      function(){return {q:'Numa pesquisa sobre esporte preferido, a tabela ficou assim: '+tab+'. Qual esporte foi o mais escolhido?',a:cap(ESP[mx]),s:['Compare os números da tabela.','O maior é '+Q[mx]+'.','Então o mais escolhido foi '+ESP[mx]+'. No gráfico de barras, ele teria a barra mais alta.']};},
-      function(){return {q:'Na pesquisa '+tab+', quantas crianças responderam ao todo?',a:String(Q[0]+Q[1]+Q[2]),s:['Some todas as respostas.',Q.join(' + ')+' = '+(Q[0]+Q[1]+Q[2])+'.']};},
-      function(){return {q:'Na pesquisa '+tab+', qual esporte teria a barra mais baixa no gráfico?',a:cap(ESP[mn]),s:['A barra mais baixa é a do menor número.','O menor é '+Q[mn]+', de '+ESP[mn]+'.']};},
-      function(){return {q:'Uma caixa tem '+az+' bolas azuis e '+vm+' bolas vermelhas. Sem olhar, qual cor é mais provável tirar?',a:cor,s:['Há '+az+' azuis e '+vm+' vermelhas.','A cor que tem mais bolas tem mais chance.','Mais provável: '+cor.toLowerCase()+'.']};},
-      function(){var ev=r.p([['tirar o número 7','Impossível','o dado só tem números de 1 a 6'],['tirar um número menor que 7','Certo','todos os números do dado (1 a 6) são menores que 7'],['tirar o número 6','Possível, mas pouco provável','só 1 das 6 faces tem o 6']]);return {q:'Ao jogar um dado comum (faces de 1 a 6), '+ev[0]+' é um evento…',a:ev[1],s:['Pense em todos os resultados possíveis: 1, 2, 3, 4, 5 e 6.','Aqui, '+ev[2]+'.','Então o evento é: '+ev[1].toLowerCase()+'.']};}
-    ]);
-  }
-  return {q:'Resolva a atividade.',a:'Vamos resolver juntos.',s:'Leia com atenção e procure as informações importantes.'};
-}
-function topic4(id,nome,area,tags,teoria,kind){
-  topic({id:id,nome:nome,ano:'4º ano',area:area,tags:tags,teoria:teoria,gen:function(r,i){return gen4(kind,r,i);}});
-}
-topic4('4-sistema-decimal','Sistema de numeração decimal até a dezena de milhar','Números','4º ano números naturais unidade dezena centena milhar dezena de milhar','<p>Nosso sistema usa dez algarismos: 0 a 9. Cada posição vale dez vezes a posição que fica à sua direita.</p><p>Da direita para a esquerda: unidades, dezenas, centenas, unidades de milhar e dezenas de milhar.</p><p><b>Exemplo resolvido: qual é o valor do algarismo 3 em 23.418?</b></p><ol><li>Observe a posição do 3: ele está na casa dos milhares.</li><li>Na casa dos milhares, cada unidade vale 1.000.</li><li>Faça 3 × 1.000 = 3.000.</li></ol><p>Portanto, o algarismo 3 vale <b>3.000</b>.','num');
-topic4('4-composicao-decomposicao','Composição e decomposição de números','Números','compor decompor valor posicional milhares centenas dezenas unidades','<p>Compor é juntar partes para formar um número. Decompor é separar o número de acordo com o valor de cada algarismo.</p><p><b>Exemplo resolvido: decomponha 4.582.</b></p><ol><li>O 4 está na casa dos milhares: vale 4.000.</li><li>O 5 está na casa das centenas: vale 500.</li><li>O 8 está na casa das dezenas: vale 80.</li><li>O 2 está na casa das unidades: vale 2.</li><li>Junte as partes: 4.000 + 500 + 80 + 2 = 4.582.</li></ol><p>O zero também ocupa uma posição: 3.047 = 3.000 + 40 + 7.</p>','decomp');
-topic4('4-adicao-subtracao-reagrupamento','Adição e subtração com reagrupamento','Números','somar subtrair vai um emprestar reagrupamento','<p>Na adição, juntamos quantidades. Na subtração, retiramos ou comparamos. Quando uma coluna não tem unidades suficientes, fazemos uma troca: 10 unidades valem 1 dezena; 1 dezena vale 10 unidades.</p><p><b>Exemplo resolvido: 268 + 157.</b></p><ol><li>Unidades: 8 + 7 = 15. Escreva 5 e reagrupa 1 dezena.</li><li>Dezenas: 6 + 5 + 1 = 12 dezenas. Escreva 2 e reagrupa 1 centena.</li><li>Centenas: 2 + 1 + 1 = 4.</li><li>Resultado: <b>425</b>.</li></ol><p><b>Agora a subtração: 352 − 178.</b> Nas unidades, troque 1 dezena por 10 unidades: 12 − 8 = 4. Nas dezenas, troque 1 centena por 10 dezenas: 14 − 7 = 7. Nas centenas, 2 − 1 = 1. Resultado: <b>174</b>.</p>','add');
-topic4('4-multiplicacao','Multiplicação: tabuada, dobro, triplo e algoritmo','Números','multiplicação tabuada dobro triplo algoritmo grupos iguais','<p>Multiplicar é somar grupos iguais. Dobro significa 2 vezes; triplo significa 3 vezes. Para multiplicar números maiores, podemos separar dezenas e unidades.</p><p><b>Exemplo resolvido: 23 × 4.</b></p><ol><li>Separe 23 em 20 + 3.</li><li>Multiplique as dezenas: 20 × 4 = 80.</li><li>Multiplique as unidades: 3 × 4 = 12.</li><li>Some os resultados: 80 + 12 = <b>92</b>.</li></ol><p>Assim, 23 × 4 = 92. O dobro de 23 é 46 e o triplo é 69.</p>','mult');
-topic4('4-divisao','Divisão exata e com resto','Números','divisão repartir partes iguais quociente resto','<p>Dividir é repartir em partes iguais ou descobrir quantos grupos cabem. O resultado é o quociente. Se sobrar alguma coisa, ela é o resto.</p><p><b>Exemplo resolvido: repartir 17 balas entre 5 crianças.</b></p><ol><li>Entregue 1 bala para cada criança: foram 5 balas.</li><li>Continue até cada criança receber 3 balas: foram 5 × 3 = 15 balas.</li><li>Das 17 balas, sobraram 17 − 15 = 2.</li></ol><p>Cada criança recebe <b>3 balas</b> e sobram <b>2</b>. Podemos conferir: 17 = 5 × 3 + 2. Na divisão exata, o resto é zero.</p>','div');
-topic4('4-fracoes-unitarias','Frações unitárias','Números','frações metade terço quarto quinto décimo centésimo 1/2 1/3 1/4 1/5 1/10 1/100','<p>Uma fração representa partes iguais de um inteiro. Nas frações unitárias, o número de cima é 1: 1/2, 1/3, 1/4, 1/5, 1/10 e 1/100. O número de baixo mostra em quantas partes iguais o inteiro foi dividido.</p><p><b>Exemplo resolvido: uma barra foi dividida em 4 partes iguais. Qual fração representa uma parte?</b></p><ol><li>Conte o total de partes iguais: são 4. Esse número fica embaixo.</li><li>Escolhemos apenas uma parte. O número 1 fica em cima.</li><li>Escreva a fração: <b>1/4</b>.</li></ol><p>Quando o inteiro é dividido em mais partes iguais, cada pedaço fica menor. Por isso, 1/2 é maior que 1/4.</p>','frac');
-topic4('4-decimais-dinheiro','Números decimais no sistema monetário','Números','dinheiro reais centavos décimos centésimos vírgula','<p>Um real tem 100 centavos. A vírgula separa os reais dos centavos. A primeira casa depois da vírgula representa décimos; a segunda representa centésimos.</p><p><b>Exemplo resolvido: quanto é R$ 3,25?</b></p><ol><li>Antes da vírgula está a quantidade de reais: 3 reais.</li><li>Depois da vírgula estão os centavos: 25 centavos.</li><li>Separe os centavos: 2 décimos de real e 5 centésimos de real.</li></ol><p>Portanto, R$ 3,25 são <b>3 reais e 25 centavos</b>. Para somar dinheiro, alinhe as vírgulas.</p>','money');
-topic4('4-sequencias-igualdade','Sequências, padrões e noção de igualdade','Álgebra','sequências padrões regularidade igualdade sentença matemática','<p>Uma sequência segue uma regra: pode aumentar, diminuir ou repetir. Uma igualdade mostra que os dois lados têm o mesmo valor. O quadradinho pode representar um número que falta.</p><p><b>Exemplo resolvido: complete 5, 10, 15, 20, __.</b></p><ol><li>Compare o segundo número com o primeiro: 10 − 5 = 5.</li><li>Confira: 15 − 10 = 5 e 20 − 15 = 5.</li><li>A regra é somar 5. Então 20 + 5 = <b>25</b>.</li></ol><p><b>Igualdade:</b> em 8 + □ = 13, pense: 13 − 8 = 5. O número que falta é 5.</p>','pattern');
-topic4('4-geometria','Figuras planas e espaciais, ângulo reto, retas e simetria','Geometria','figuras planas espaciais prismas pirâmides ângulo reto paralelas perpendiculares simetria','<p>Figuras planas têm comprimento e largura, como quadrado e triângulo. Sólidos têm volume. Prismas têm duas bases iguais; pirâmides têm uma base e faces laterais que se encontram em uma ponta. Ângulo reto mede 90°. Retas paralelas não se cruzam; perpendiculares se encontram formando 90°. Simetria acontece quando as duas metades combinam ao dobrar.</p><p><b>Exemplo resolvido: quantas faces tem um prisma de base triangular?</b></p><ol><li>O prisma tem 2 bases triangulares.</li><li>O triângulo tem 3 lados, então o prisma tem 3 faces laterais.</li><li>Some: 2 + 3 = <b>5 faces</b>.</li></ol><p>O canto de uma folha é um exemplo de ângulo reto. Os lados vizinhos de um quadrado são perpendiculares.</p>','geo');
-topic4('4-medidas-area','Medidas de comprimento, massa, capacidade e área','Grandezas e medidas','metro centímetro quilômetro grama quilograma litro mililitro área malha quadriculada','<p>Comprimento mede distâncias (metro e centímetro). Massa mede a quantidade de matéria (grama e quilograma). Capacidade mede quanto cabe em um recipiente (litro e mililitro). Na malha quadriculada, a área pode ser medida contando quadradinhos.</p><p><b>Exemplo resolvido: um retângulo ocupa 4 colunas e 3 linhas de quadradinhos. Qual é a área?</b></p><ol><li>Conte 4 quadradinhos em cada linha.</li><li>Há 3 linhas iguais.</li><li>Multiplique: 4 × 3 = <b>12 quadradinhos</b>.</li></ol><p>Também lembre: 1 metro = 100 centímetros; 1 quilograma = 1.000 gramas; 1 litro = 1.000 mililitros.</p>','measure');
-topic4('4-horas-duracao','Horas, minutos e duração de intervalos','Grandezas e medidas','relógio horas minutos duração intervalo tempo','<p>Uma hora tem 60 minutos. Para descobrir quanto tempo passou, avance do horário inicial até o final, separando em partes fáceis.</p><p><b>Exemplo resolvido: quanto tempo passou das 14h20 às 15h05?</b></p><ol><li>De 14h20 até 15h00 faltam 40 minutos.</li><li>De 15h00 até 15h05 passam mais 5 minutos.</li><li>Some: 40 + 5 = <b>45 minutos</b>.</li></ol><p>Se passar de 60 minutos, troque 60 minutos por 1 hora.</p>','time');
-topic4('4-tabelas-graficos-probabilidade','Tabelas, gráficos de barras e eventos prováveis','Estatística e probabilidade','tabelas gráficos barras pesquisa mais menos provável chance','<p>Tabelas organizam informações. Gráficos de barras ajudam a comparar quantidades: a barra mais alta representa o maior valor. Um evento pode ser certo, possível ou impossível. Entre eventos possíveis, alguns têm mais chance do que outros.</p><p><b>Exemplo resolvido: uma caixa tem 7 bolas azuis e 2 vermelhas. Qual cor tem mais chance de sair?</b></p><ol><li>Conte as bolas azuis: 7.</li><li>Conte as vermelhas: 2.</li><li>Compare: 7 é maior que 2. Há mais bolas azuis.</li></ol><p>Então retirar uma bola azul é <b>mais provável</b>. Isso não significa que seja garantido.</p>','stats');
-
 /* ===== MATEMÁTICA — 5º ANO ===== */
 function fd5(x,dp){return rnd(x,dp).toFixed(dp).replace('.',',');}
 function topic5(id,nome,area,tags,teoria,gen){topic({id:id,nome:nome,ano:'5º ano',area:area,tags:'5º ano '+tags,teoria:teoria,gen:gen});}
@@ -2685,210 +2541,6 @@ ${SVG_ENC}
 <h3>Erros comuns</h3><ul><li>Inverter a ordem na proporção ({cima/baixo} numa e {baixo/cima} na outra).</li><li>Usar Tales quando as retas <b>não</b> são paralelas (aí não vale).</li><li>Esquecer os parênteses ao multiplicar cruzado com x + algo.</li></ul>
 <p class="tip"><b>Ligação:</b> Tales é a base da <b>semelhança de triângulos</b> (veja o assunto “Semelhança de triângulos”, logo depois deste).</p>`;
 
-/* ===== TEORIA APROFUNDADA — MATEMÁTICA DO 4º ANO (BNCC) =====
-   Linguagem para criança de 9–10 anos. Atalho: {a/b} vira fração empilhada. */
-
-TEORIA['4-sistema-decimal']=`
-<h3>O que é</h3>
-<p>Para escrever qualquer número, usamos só <b>10 algarismos</b>: 0, 1, 2, 3, 4, 5, 6, 7, 8 e 9. O segredo é o <b>lugar</b> onde cada algarismo fica. Cada lugar se chama <b>casa</b> (ou ordem).</p>
-<p>Funciona como trocar moedas: <b>10 unidades viram 1 dezena</b>, 10 dezenas viram 1 centena, 10 centenas viram 1 unidade de milhar, 10 unidades de milhar viram 1 dezena de milhar.</p>
-<table class="t"><tr><th>Dezena de milhar</th><th>Unidade de milhar</th><th>Centena</th><th>Dezena</th><th>Unidade</th></tr>
-<tr><td>DM</td><td>UM</td><td>C</td><td>D</td><td>U</td></tr>
-<tr><td>10.000</td><td>1.000</td><td>100</td><td>10</td><td>1</td></tr></table>
-<p class="tip">O ponto em 45.000 só ajuda a ler: ele separa a turma dos milhares da turma das unidades.</p>
-<h3>Caso 1 — Quanto vale um algarismo</h3>
-<div class="ex"><b>Exemplo:</b> no número 3<b class="hl">7</b>.405, quanto vale o 7?<ol><li>Conte as casas da direita para a esquerda: 5 é unidade, 0 é dezena, 4 é centena, <b>7 é unidade de milhar</b>.</li><li>Cada unidade de milhar vale 1.000.</li><li>Então o 7 vale 7 × 1.000 = <b>7.000</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> no número 52.<b class="hl">8</b>19, quanto vale o 8?<ol><li>O 8 está na casa das <b>centenas</b>.</li><li>Cada centena vale 100.</li><li>8 × 100 = <b>800</b>.</li></ol></div>
-<h3>Caso 2 — Ler e escrever números grandes</h3>
-<div class="ex"><b>Exemplo:</b> como se lê 48.306?<ol><li>Leia primeiro o que está antes do ponto: <b>quarenta e oito mil</b>.</li><li>Depois leia o resto: <b>trezentos e seis</b>.</li><li>Junte: quarenta e oito mil, trezentos e seis.</li></ol></div>
-<h3>Caso 3 — Antecessor e sucessor</h3>
-<div class="ex"><b>Exemplo:</b> qual número vem logo antes e logo depois de 30.000?<ol><li>Logo depois (sucessor): some 1 → 30.000 + 1 = <b>30.001</b>.</li><li>Logo antes (antecessor): tire 1 → 30.000 − 1 = <b>29.999</b>.</li></ol></div>
-<h3>Caso 4 — Comparar números</h3>
-<div class="ex"><b>Exemplo:</b> qual é maior, 61.580 ou 61.508?<ol><li>Os dois têm 5 algarismos. Compare casa por casa, <b>da esquerda para a direita</b>.</li><li>6 = 6, 1 = 1, 5 = 5… iguais até aqui.</li><li>Na casa das dezenas: 8 é maior que 0.</li><li>Então <b>61.580 &gt; 61.508</b>.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Achar que o algarismo vale sempre o mesmo. O 7 de 70 vale 70, não 7!</li><li>Comparar pela direita. Sempre comece pela <b>esquerda</b>.</li><li>Esquecer que o antecessor de 30.000 é 29.999 (não 30.999).</li></ul>
-<p class="tip"><b>Resumo:</b> cada casa vale 10 vezes a da direita · valor do algarismo = algarismo × valor da casa · para comparar, comece pela esquerda.</p>`;
-
-TEORIA['4-composicao-decomposicao']=`
-<h3>O que é</h3>
-<p><b>Decompor</b> é desmontar o número em pedaços, como separar um monte de dinheiro em notas de 10.000, 1.000, 100, 10 e moedas de 1. <b>Compor</b> é o contrário: juntar os pedaços e montar o número.</p>
-<h3>Caso 1 — Decompor em soma</h3>
-<div class="ex"><b>Exemplo:</b> decomponha 26.407.<ol><li>Separe cada algarismo na sua casa: 2 dezenas de milhar, 6 unidades de milhar, 4 centenas, 0 dezenas e 7 unidades.</li><li>Escreva quanto cada um vale: 20.000; 6.000; 400; 0; 7.</li><li>O zero não precisa aparecer: <b>20.000 + 6.000 + 400 + 7</b>.</li></ol></div>
-<h3>Caso 2 — Decompor com multiplicação</h3>
-<div class="ex"><b>Exemplo:</b> escreva 26.407 usando “vezes”.<ol><li>Cada pedaço é algarismo × valor da casa.</li><li><b>2 × 10.000 + 6 × 1.000 + 4 × 100 + 7 × 1</b>.</li></ol></div>
-<h3>Caso 3 — Compor (montar o número)</h3>
-<div class="ex"><b>Exemplo:</b> que número tem 3 dezenas de milhar, 5 centenas e 9 unidades?<ol><li>Monte o quadro de casas: DM = 3, UM = ?, C = 5, D = ?, U = 9.</li><li>As casas que ninguém falou ficam com <b>zero</b>: UM = 0 e D = 0.</li><li>Leia o quadro: <b>30.509</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> quanto é 40.000 + 2.000 + 80?<ol><li>40.000 → 4 na dezena de milhar.</li><li>2.000 → 2 na unidade de milhar.</li><li>80 → 8 na dezena. Centena e unidade ficam com zero.</li><li>Resultado: <b>42.080</b>.</li></ol></div>
-<h3>Caso 4 — Outras formas de decompor</h3>
-<div class="ex"><b>Exemplo:</b> 3.500 também pode ser 35 centenas.<ol><li>Cada centena vale 100.</li><li>35 × 100 = 3.500. ✔</li><li>Então 3.500 = 3 milhares e 5 centenas = 35 centenas. É o mesmo número, contado de outro jeito!</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Esquecer o zero da casa vazia: escrever 3.509 em vez de 30.509.</li><li>Trocar a ordem das casas na hora de montar.</li></ul>
-<p class="tip"><b>Resumo:</b> decompor = separar por casas · compor = juntar · casa vazia leva zero.</p>`;
-
-TEORIA['4-adicao-subtracao-reagrupamento']=`
-<h3>O que é</h3>
-<p><b>Adição</b> é juntar ou acrescentar. <b>Subtração</b> é tirar, comparar ou descobrir quanto falta. Na conta armada, colocamos <b>unidade embaixo de unidade, dezena embaixo de dezena</b>, e começamos pela direita.</p>
-<p><b>Reagrupar</b> é fazer trocas: 10 unidades viram 1 dezena (o famoso “vai um”), e 1 dezena pode virar 10 unidades quando precisamos (o “empresta”).</p>
-<h3>Caso 1 — Adição com “vai um”</h3>
-<div class="ex"><b>Exemplo:</b> 2.468 + 1.375<ol><li>Unidades: 8 + 5 = 13. Fica 3 e <b>vai 1</b> para as dezenas.</li><li>Dezenas: 6 + 7 + 1 = 14. Fica 4 e vai 1 para as centenas.</li><li>Centenas: 4 + 3 + 1 = 8.</li><li>Milhares: 2 + 1 = 3.</li><li>Resultado: <b>3.843</b>.</li></ol></div>
-<h3>Caso 2 — Subtração com troca</h3>
-<div class="ex"><b>Exemplo:</b> 5.342 − 1.718<ol><li>Unidades: 2 − 8 não dá. Troque 1 dezena por 10 unidades: 12 − 8 = 4. As dezenas viram 3.</li><li>Dezenas: 3 − 1 = 2.</li><li>Centenas: 3 − 7 não dá. Troque 1 milhar por 10 centenas: 13 − 7 = 6. Os milhares viram 4.</li><li>Milhares: 4 − 1 = 3.</li><li>Resultado: <b>3.624</b>.</li></ol></div>
-<h3>Caso 3 — Subtração com zeros</h3>
-<div class="ex"><b>Exemplo:</b> 4.000 − 1.256<ol><li>Unidades: 0 − 6 não dá, e as dezenas e centenas também são zero.</li><li>Troque 1 milhar: viram 10 centenas. Troque 1 centena: viram 10 dezenas. Troque 1 dezena: viram 10 unidades.</li><li>Agora temos 3 milhares, 9 centenas, 9 dezenas e 10 unidades.</li><li>10 − 6 = 4; 9 − 5 = 4; 9 − 2 = 7; 3 − 1 = 2.</li><li>Resultado: <b>2.744</b>.</li></ol></div>
-<h3>Caso 4 — Conferir a conta</h3>
-<div class="ex"><b>Exemplo:</b> 5.342 − 1.718 deu 3.624. Está certo?<ol><li>Faça a conta ao contrário: 3.624 + 1.718.</li><li>Dá 5.342 = o número do começo. ✔ Está certo!</li></ol></div>
-<h3>Problemas: qual conta usar?</h3><ul><li>“ganhou”, “juntou”, “a mais”, “ao todo” → <b>adição</b>.</li><li>“gastou”, “perdeu”, “quanto falta”, “quanto a mais tem” → <b>subtração</b>.</li></ul>
-<h3>Erros comuns</h3><ul><li>Esquecer o “vai um”.</li><li>Na subtração, fazer o número maior menos o menor na mesma casa (8 − 2 em vez de 12 − 8).</li><li>Armar a conta desalinhada.</li></ul>
-<p class="tip"><b>Resumo:</b> alinhe as casas · comece pela direita · 10 numa casa vai 1 para a próxima · faltou, troque com a vizinha · confira com a conta inversa.</p>`;
-
-TEORIA['4-multiplicacao']=`
-<h3>O que é</h3>
-<p>Multiplicar é somar <b>grupos iguais</b> de um jeito rápido. 4 pacotes com 6 balas são 6 + 6 + 6 + 6 = 24, ou seja, <b>4 × 6 = 24</b>.</p>
-<ul><li><b>Dobro</b> = vezes 2. <b>Triplo</b> = vezes 3. Quádruplo = vezes 4.</li><li>A ordem não muda o resultado: 3 × 7 = 7 × 3 = 21.</li></ul>
-<h3>Caso 1 — Tabuada com truques</h3>
-<div class="ex"><b>Truques:</b><ol><li>× 2: é o dobro. 8 × 2 = 8 + 8 = 16.</li><li>× 4: é o dobro do dobro. 7 × 4 → 14 → <b>28</b>.</li><li>× 5: é a metade de × 10. 8 × 5 → 80 ÷ 2 = <b>40</b>.</li><li>× 9: é × 10 menos uma vez. 9 × 7 → 70 − 7 = <b>63</b>.</li><li>× 10: coloque um zero no fim. 23 × 10 = <b>230</b>.</li></ol></div>
-<h3>Caso 2 — Dobro e triplo</h3>
-<div class="ex"><b>Exemplo:</b> qual é o triplo de 45?<ol><li>Triplo é vezes 3: 45 × 3.</li><li>Separe: 40 × 3 = 120 e 5 × 3 = 15.</li><li>Junte: 120 + 15 = <b>135</b>.</li></ol></div>
-<h3>Caso 3 — Conta armada (algoritmo)</h3>
-<div class="ex"><b>Exemplo:</b> 36 × 4<ol><li>Unidades: 6 × 4 = 24. Escreva 4 e <b>vai 2</b>.</li><li>Dezenas: 3 × 4 = 12, mais 2 que foi = 14.</li><li>Resultado: <b>144</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> 213 × 3<ol><li>3 × 3 = 9 (unidades).</li><li>1 × 3 = 3 (dezenas).</li><li>2 × 3 = 6 (centenas).</li><li>Resultado: <b>639</b>.</li></ol></div>
-<h3>Caso 4 — Problemas</h3>
-<div class="ex"><b>Exemplo:</b> uma caixa tem 6 pacotes com 25 figurinhas cada. Quantas figurinhas há?<ol><li>São 6 grupos iguais de 25 → multiplicação.</li><li>25 × 6 = 20 × 6 + 5 × 6 = 120 + 30 = <b>150 figurinhas</b>.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Esquecer de somar o “vai” na casa seguinte.</li><li>Confundir dobro (× 2) com “mais 2”.</li></ul>
-<p class="tip"><b>Resumo:</b> grupos iguais → multiplique · dobro × 2, triplo × 3 · separe dezenas e unidades para facilitar · conta armada começa pela direita.</p>`;
-
-TEORIA['4-divisao']=`
-<h3>O que é</h3>
-<p>Dividir é <b>repartir em partes iguais</b> ou descobrir <b>quantos grupos</b> cabem. Se 12 balas são repartidas entre 3 amigos, cada um ganha 4: <b>12 ÷ 3 = 4</b>.</p>
-<ul><li><b>Dividendo</b>: o total (12). <b>Divisor</b>: em quantas partes (3). <b>Quociente</b>: quanto cada um recebe (4). <b>Resto</b>: o que sobra.</li><li>A divisão é o contrário da multiplicação: 12 ÷ 3 = 4 porque 3 × 4 = 12.</li></ul>
-<h3>Caso 1 — Divisão exata (resto zero)</h3>
-<div class="ex"><b>Exemplo:</b> 35 lápis em 5 estojos iguais. Quantos em cada?<ol><li>Pergunte: “5 vezes quanto dá 35?”</li><li>Pela tabuada: 5 × 7 = 35.</li><li>Cada estojo fica com <b>7 lápis</b> e não sobra nada (resto 0).</li></ol></div>
-<h3>Caso 2 — Divisão com resto</h3>
-<div class="ex"><b>Exemplo:</b> 17 figurinhas para 5 crianças.<ol><li>Procure o maior número da tabuada do 5 que cabe em 17: 5 × 3 = 15 (5 × 4 = 20 já passa).</li><li>Cada criança recebe <b>3</b>.</li><li>Sobram 17 − 15 = <b>2</b>. O resto é 2.</li><li>Confira: 5 × 3 + 2 = 17 ✔</li></ol></div>
-<p class="tip">O resto é sempre <b>menor que o divisor</b>. Se sobrar 5 ou mais dividindo por 5, ainda dava para dar mais um para cada!</p>
-<h3>Caso 3 — Conta armada (chave)</h3>
-<div class="ex"><b>Exemplo:</b> 84 ÷ 4<ol><li>Comece pelas dezenas: 8 dezenas ÷ 4 = 2 dezenas. Escreva 2.</li><li>Depois as unidades: 4 ÷ 4 = 1. Escreva 1.</li><li>Resultado: <b>21</b>. Confira: 4 × 21 = 84 ✔</li></ol></div>
-<div class="ex"><b>Exemplo:</b> 75 ÷ 3<ol><li>7 dezenas ÷ 3 = 2, sobra 1 dezena (3 × 2 = 6).</li><li>A dezena que sobrou vira 10 unidades: 10 + 5 = 15.</li><li>15 ÷ 3 = 5.</li><li>Resultado: <b>25</b>.</li></ol></div>
-<h3>Caso 4 — Quantos grupos cabem?</h3>
-<div class="ex"><b>Exemplo:</b> 30 alunos, 6 por mesa. Quantas mesas?<ol><li>Quantos grupos de 6 cabem em 30?</li><li>6 × 5 = 30.</li><li><b>5 mesas</b>.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Deixar um resto maior que o divisor.</li><li>Esquecer de conferir com divisor × quociente + resto.</li></ul>
-<p class="tip"><b>Resumo:</b> repartir igual → divisão · use a tabuada ao contrário · resto &lt; divisor · confira: divisor × quociente + resto = total.</p>`;
-
-TEORIA['4-fracoes-unitarias']=`
-<h3>O que é</h3>
-<p>Uma <b>fração</b> mostra um pedaço de um inteiro que foi dividido em <b>partes iguais</b>. As frações unitárias têm o número <b>1 em cima</b>: elas mostram <b>um pedaço só</b>.</p>
-<ul><li>O número de baixo (<b>denominador</b>) diz em quantas partes iguais o inteiro foi dividido.</li><li>O número de cima (<b>numerador</b>) diz quantas partes estamos pegando. Aqui, sempre 1.</li></ul>
-<table class="t"><tr><th>Fração</th><th>Como se lê</th><th>O inteiro foi dividido em</th></tr>
-<tr><td>{1/2}</td><td>um meio (metade)</td><td>2 partes</td></tr><tr><td>{1/3}</td><td>um terço</td><td>3 partes</td></tr><tr><td>{1/4}</td><td>um quarto</td><td>4 partes</td></tr><tr><td>{1/5}</td><td>um quinto</td><td>5 partes</td></tr><tr><td>{1/10}</td><td>um décimo</td><td>10 partes</td></tr><tr><td>{1/100}</td><td>um centésimo</td><td>100 partes</td></tr></table>
-<h3>Caso 1 — Que fração é um pedaço?</h3>
-<div class="ex"><b>Exemplo:</b> uma pizza foi cortada em 8 pedaços iguais. Que fração é um pedaço?<ol><li>Em quantas partes iguais? <b>8</b> → vai embaixo.</li><li>Quantos pedaços pegamos? <b>1</b> → vai em cima.</li><li>Fração: <b>{1/8}</b> (um oitavo).</li></ol></div>
-<h3>Caso 2 — Qual pedaço é maior?</h3>
-<div class="ex"><b>Exemplo:</b> o que é maior, {1/3} ou {1/5} de uma barra de chocolate?<ol><li>{1/3}: a barra foi dividida entre 3 pessoas.</li><li>{1/5}: a mesma barra foi dividida entre 5 pessoas.</li><li>Quanto mais gente dividindo, <b>menor</b> o pedaço de cada um.</li><li>Então <b>{1/3} é maior</b> que {1/5}.</li></ol></div>
-<p class="tip">Com o 1 em cima: <b>número de baixo maior = pedaço menor</b>.</p>
-<h3>Caso 3 — Fração de uma quantidade</h3>
-<div class="ex"><b>Exemplo:</b> quanto é {1/4} de 20 bolinhas?<ol><li>{1/4} quer dizer: divida em 4 grupos iguais e pegue 1.</li><li>20 ÷ 4 = 5.</li><li>{1/4} de 20 = <b>5 bolinhas</b>.</li></ol></div>
-<h3>Caso 4 — Décimos e centésimos</h3>
-<div class="ex"><b>Exemplo:</b> um real dividido em 100 partes iguais.<ol><li>Cada parte é {1/100} do real.</li><li>{1/100} de real é <b>1 centavo</b>.</li><li>E {1/10} de real = 10 centavos.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Esquecer que as partes precisam ser <b>iguais</b>.</li><li>Achar que {1/10} é maior que {1/2} porque 10 é maior que 2.</li></ul>
-<p class="tip"><b>Resumo:</b> embaixo = em quantas partes iguais · em cima = quantas pego · com 1 em cima, quanto maior embaixo, menor o pedaço · fração de quantidade: divida pelo de baixo.</p>`;
-
-TEORIA['4-decimais-dinheiro']=`
-<h3>O que é</h3>
-<p>No dinheiro, a <b>vírgula</b> separa os <b>reais</b> dos <b>centavos</b>. 1 real = 100 centavos. Por isso, depois da vírgula sempre escrevemos <b>dois algarismos</b>.</p>
-<ul><li>R$ 0,10 = 10 centavos = <b>um décimo</b> do real ({1/10}).</li><li>R$ 0,01 = 1 centavo = <b>um centésimo</b> do real ({1/100}).</li><li>R$ 0,50 = 50 centavos = metade do real.</li></ul>
-<h3>Caso 1 — Escrever valores</h3>
-<div class="ex"><b>Exemplo:</b> escreva 12 reais e 5 centavos.<ol><li>Reais antes da vírgula: 12.</li><li>Centavos depois, sempre com 2 algarismos: 5 vira <b>05</b>.</li><li>Fica <b>R$ 12,05</b>. Cuidado: R$ 12,5 seria 12 reais e 50 centavos!</li></ol></div>
-<h3>Caso 2 — Somar preços</h3>
-<div class="ex"><b>Exemplo:</b> um lanche custa R$ 7,80 e um suco R$ 4,50. Quanto ao todo?<ol><li>Coloque <b>vírgula embaixo de vírgula</b>.</li><li>Centavos: 80 + 50 = 130 centavos = 1 real e 30 centavos. Fica 30 e vai 1 real.</li><li>Reais: 7 + 4 + 1 = 12.</li><li>Total: <b>R$ 12,30</b>.</li></ol></div>
-<h3>Caso 3 — Troco (subtração)</h3>
-<div class="ex"><b>Exemplo:</b> paguei R$ 20,00 por um caderno de R$ 13,75. Qual o troco?<ol><li>Conte para cima, como o caixa: de 13,75 até 14,00 faltam R$ 0,25.</li><li>De 14,00 até 20,00 faltam R$ 6,00.</li><li>Troco: 0,25 + 6,00 = <b>R$ 6,25</b>.</li></ol></div>
-<h3>Caso 4 — Comparar preços</h3>
-<div class="ex"><b>Exemplo:</b> o que é mais caro, R$ 3,09 ou R$ 3,90?<ol><li>Os reais são iguais (3).</li><li>Compare os centavos: 09 centavos e 90 centavos.</li><li>90 &gt; 9, então <b>R$ 3,90 é mais caro</b>.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Escrever R$ 12,5 quando queria dizer 5 centavos (o certo é R$ 12,05).</li><li>Armar a conta sem alinhar as vírgulas.</li><li>Esquecer que 100 centavos viram 1 real.</li></ul>
-<p class="tip"><b>Resumo:</b> antes da vírgula = reais · depois = centavos (sempre 2 algarismos) · 100 centavos = 1 real · vírgula embaixo de vírgula.</p>`;
-
-TEORIA['4-sequencias-igualdade']=`
-<h3>O que é</h3>
-<p>Uma <b>sequência</b> é uma fila de números (ou figuras) que segue uma <b>regra escondida</b>. Descobrir a regra é como ser detetive!</p>
-<p>Uma <b>igualdade</b> é como uma <b>balança equilibrada</b>: o que está de um lado do sinal = vale o mesmo que o outro lado.</p>
-<h3>Caso 1 — Sequência que aumenta sempre igual</h3>
-<div class="ex"><b>Exemplo:</b> 5, 12, 19, 26, ___<ol><li>Veja quanto pula de um para o outro: 12 − 5 = 7; 19 − 12 = 7; 26 − 19 = 7.</li><li>A regra é <b>somar 7</b>.</li><li>Próximo: 26 + 7 = <b>33</b>.</li></ol></div>
-<h3>Caso 2 — Sequência que diminui</h3>
-<div class="ex"><b>Exemplo:</b> 100, 92, 84, 76, ___<ol><li>Cada número tem 8 a menos que o anterior.</li><li>A regra é <b>tirar 8</b>.</li><li>Próximo: 76 − 8 = <b>68</b>.</li></ol></div>
-<h3>Caso 3 — Sequência de figuras</h3>
-<div class="ex"><b>Exemplo:</b> ● ▲ ■ ● ▲ ■ ● … qual é a 10ª figura?<ol><li>O grupo que se repete tem 3 figuras: ● ▲ ■.</li><li>As posições 3, 6 e 9 terminam um grupo (são ■).</li><li>A 10ª começa um grupo novo: <b>●</b>.</li></ol></div>
-<h3>Caso 4 — Igualdade: o número que falta</h3>
-<div class="ex"><b>Exemplo:</b> 9 + □ = 15<ol><li>Pense na balança: de um lado 15, do outro 9 e mais alguma coisa.</li><li>Quanto falta de 9 para chegar a 15? 15 − 9 = 6.</li><li>□ = <b>6</b>. Confira: 9 + 6 = 15 ✔</li></ol></div>
-<div class="ex"><b>Exemplo:</b> 4 × □ = 28<ol><li>4 vezes quanto dá 28?</li><li>Use a divisão: 28 ÷ 4 = 7.</li><li>□ = <b>7</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> 10 + 5 = 12 + □<ol><li>O lado esquerdo vale 15.</li><li>O direito também precisa valer 15: 12 + □ = 15.</li><li>□ = <b>3</b>. (A resposta <b>não</b> é 15!)</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Olhar só os dois primeiros números para achar a regra. Confira em todos!</li><li>Achar que o sinal de = quer dizer “o resultado vem agora”. Ele quer dizer “os dois lados valem o mesmo”.</li></ul>
-<p class="tip"><b>Resumo:</b> sequência → veja quanto muda de um para o outro · igualdade → balança: os dois lados valem o mesmo · use a conta contrária para achar o □.</p>`;
-
-TEORIA['4-geometria']=`
-<h3>O que é</h3>
-<p><b>Figuras planas</b> são “achatadas”, como um desenho no papel: quadrado, retângulo, triângulo, círculo. <b>Figuras espaciais</b> (sólidos) têm volume, dá para pegar na mão: caixa, dado, bola, chapéu de festa.</p>
-<table class="t"><tr><th>Polígono</th><th>Lados</th></tr><tr><td>Triângulo</td><td>3</td></tr><tr><td>Quadrado / retângulo</td><td>4</td></tr><tr><td>Pentágono</td><td>5</td></tr><tr><td>Hexágono</td><td>6</td></tr></table>
-<h3>Caso 1 — Prismas e pirâmides</h3>
-<p><b>Prisma</b>: tem <b>duas bases iguais</b>, uma em cima e outra embaixo, e as laterais são retângulos (uma caixa de sapato). <b>Pirâmide</b>: tem <b>uma base</b>, e as laterais são triângulos que se encontram numa ponta (o vértice).</p>
-<div class="ex"><b>Exemplo:</b> quantas faces tem um prisma de base triangular?<ol><li>Bases: 2 triângulos.</li><li>Laterais: uma para cada lado da base → 3.</li><li>Total: 2 + 3 = <b>5 faces</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> quantas faces tem uma pirâmide de base quadrada?<ol><li>Base: 1 quadrado.</li><li>Laterais: um triângulo para cada lado da base → 4.</li><li>Total: 1 + 4 = <b>5 faces</b>.</li></ol></div>
-<p class="tip">Prisma: faces = lados da base + 2. Pirâmide: faces = lados da base + 1.</p>
-<h3>Caso 2 — Ângulo reto</h3>
-<div class="ex"><b>Como reconhecer:</b><ol><li>O ângulo reto mede <b>90°</b>. É o “cantinho” de uma folha de caderno, de uma porta, de um azulejo.</li><li>Teste: encaixe o canto de uma folha. Se encaixar certinho, é reto.</li></ol></div>
-<h3>Caso 3 — Retas paralelas e perpendiculares</h3>
-<div class="ex"><b>Exemplos do dia a dia:</b><ol><li><b>Paralelas</b>: nunca se encontram, mesmo se esticarmos. Ex.: os trilhos do trem, as linhas do caderno.</li><li><b>Perpendiculares</b>: se cruzam formando ângulo reto. Ex.: o cruzamento de duas ruas em “+”, o canto do quadro.</li></ol></div>
-<h3>Caso 4 — Simetria</h3>
-<div class="ex"><b>Exemplo:</b> a letra A tem simetria?<ol><li>Imagine dobrar a letra no meio, de cima para baixo.</li><li>Se as duas metades ficam <b>uma em cima da outra, certinhas</b>, a figura tem simetria.</li><li>O A tem! A linha da dobra se chama <b>eixo de simetria</b>. Borboletas e corações também têm.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Confundir quadrado (figura plana) com cubo (sólido).</li><li>Achar que prisma e pirâmide são iguais. Lembre: pirâmide tem ponta!</li></ul>
-<p class="tip"><b>Resumo:</b> plana = desenho · espacial = objeto · prisma: 2 bases · pirâmide: 1 base e uma ponta · ângulo reto = 90° · paralelas não se encontram · perpendiculares se cruzam em 90°.</p>`;
-
-TEORIA['4-medidas-area']=`
-<h3>O que é</h3>
-<p>Medir é comparar com uma unidade. Cada tipo de coisa tem sua unidade:</p>
-<table class="t"><tr><th>O que medimos</th><th>Unidades</th><th>Troca</th></tr>
-<tr><td>Comprimento (tamanho)</td><td>metro (m), centímetro (cm), quilômetro (km)</td><td>1 m = 100 cm · 1 km = 1.000 m</td></tr>
-<tr><td>Massa (“peso”)</td><td>grama (g), quilograma (kg)</td><td>1 kg = 1.000 g</td></tr>
-<tr><td>Capacidade (quanto cabe)</td><td>litro (L), mililitro (mL)</td><td>1 L = 1.000 mL</td></tr></table>
-<h3>Caso 1 — Trocar de unidade maior para menor</h3>
-<div class="ex"><b>Exemplo:</b> quantos centímetros há em 3 metros?<ol><li>1 metro tem 100 cm.</li><li>3 metros: 3 × 100 = <b>300 cm</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> quantos gramas há em 2 kg?<ol><li>1 kg = 1.000 g.</li><li>2 × 1.000 = <b>2.000 g</b>.</li></ol></div>
-<h3>Caso 2 — Escolher a unidade certa</h3>
-<div class="ex"><b>Pense no tamanho:</b><ol><li>Comprimento de um lápis → <b>cm</b>. Distância entre cidades → <b>km</b>.</li><li>Pacote de arroz → <b>kg</b>. Uma bala → <b>g</b>.</li><li>Garrafa de refrigerante → <b>L</b>. Colher de remédio → <b>mL</b>.</li></ol></div>
-<h3>Caso 3 — Área na malha quadriculada</h3>
-<p><b>Área</b> é o espaço que a figura ocupa. Na malha, contamos quantos <b>quadradinhos</b> ficam dentro da figura.</p>
-<div class="ex"><b>Exemplo:</b> um retângulo tem 5 quadradinhos em cada linha e 3 linhas.<ol><li>Contar um por um dá trabalho. Use a multiplicação!</li><li>5 quadradinhos × 3 linhas = <b>15 quadradinhos</b>.</li></ol></div>
-<div class="ex"><b>Exemplo:</b> uma figura em “L”.<ol><li>Divida em dois retângulos.</li><li>Parte de cima: 2 × 3 = 6. Parte de baixo: 4 × 2 = 8.</li><li>Some: 6 + 8 = <b>14 quadradinhos</b>.</li></ol></div>
-<p class="tip">Duas figuras diferentes podem ter a <b>mesma área</b>: 2 × 6 e 3 × 4 ocupam 12 quadradinhos cada.</p>
-<h3>Erros comuns</h3><ul><li>Achar que 1 m = 10 cm (são 100!).</li><li>Na malha, contar os tracinhos da borda em vez dos quadradinhos de dentro.</li><li>Usar kg para medir líquido em vez de L.</li></ul>
-<p class="tip"><b>Resumo:</b> comprimento: m e cm (×100) · massa: kg e g (×1.000) · capacidade: L e mL (×1.000) · área = quadradinhos de dentro (linhas × colunas).</p>`;
-
-TEORIA['4-horas-duracao']=`
-<h3>O que é</h3>
-<p>O relógio mede o tempo. <b>1 hora = 60 minutos</b> e <b>1 minuto = 60 segundos</b>. Um dia tem 24 horas.</p>
-<ul><li>No relógio de ponteiros: o <b>ponteiro pequeno</b> mostra a hora; o <b>grande</b> mostra os minutos (cada número vale 5 minutos).</li><li>Meia hora = 30 minutos. Um quarto de hora = 15 minutos.</li><li>Depois do meio-dia, contamos 13h, 14h, 15h… (14h = 2 da tarde).</li></ul>
-<h3>Caso 1 — Horas em minutos</h3>
-<div class="ex"><b>Exemplo:</b> quantos minutos há em 3 horas?<ol><li>Cada hora tem 60 minutos.</li><li>3 × 60 = <b>180 minutos</b>.</li></ol></div>
-<h3>Caso 2 — Minutos em horas e minutos</h3>
-<div class="ex"><b>Exemplo:</b> 95 minutos são quantas horas?<ol><li>Tire 60 minutos (que viram 1 hora): 95 − 60 = 35.</li><li>Então 95 minutos = <b>1 hora e 35 minutos</b>.</li></ol></div>
-<h3>Caso 3 — A que horas termina?</h3>
-<div class="ex"><b>Exemplo:</b> um filme começou às 15h40 e durou 50 minutos. A que horas acabou?<ol><li>Das 15h40 até as 16h faltam <b>20 minutos</b>.</li><li>Dos 50 minutos, já usamos 20. Sobram 50 − 20 = 30.</li><li>16h + 30 minutos = <b>16h30</b>.</li></ol></div>
-<h3>Caso 4 — Quanto tempo durou?</h3>
-<div class="ex"><b>Exemplo:</b> uma aula de natação vai das 19h30 às 21h. Quanto tempo dura?<ol><li>Das 19h30 até as 20h: 30 minutos.</li><li>Das 20h até as 21h: 60 minutos.</li><li>30 + 60 = <b>90 minutos</b> = 1 hora e meia.</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Somar minutos como se a hora tivesse 100 minutos (15h40 + 50 min não é 15h90!).</li><li>Trocar os ponteiros do relógio.</li></ul>
-<p class="tip"><b>Resumo:</b> 1 h = 60 min · passou de 60 minutos, vira mais 1 hora · para achar a duração, “pule” até a hora cheia e depois conte o resto.</p>`;
-
-TEORIA['4-tabelas-graficos-probabilidade']=`
-<h3>O que é</h3>
-<p><b>Tabelas</b> organizam informações em linhas e colunas. <b>Gráficos de barras</b> mostram os mesmos números com barras: quanto <b>mais alta</b> a barra, <b>maior</b> o número. Já a <b>probabilidade</b> é a chance de algo acontecer.</p>
-<h3>Caso 1 — Ler uma tabela</h3>
-<div class="ex"><b>Exemplo:</b> fruta preferida da turma.<table class="t"><tr><th>Fruta</th><th>Votos</th></tr><tr><td>Banana</td><td>8</td></tr><tr><td>Maçã</td><td>5</td></tr><tr><td>Uva</td><td>11</td></tr></table><ol><li>Mais votada: procure o maior número → <b>uva</b> (11).</li><li>Menos votada: o menor → <b>maçã</b> (5).</li><li>Total de alunos: 8 + 5 + 11 = <b>24</b>.</li><li>Uva teve quantos votos a mais que banana? 11 − 8 = <b>3</b>.</li></ol></div>
-<h3>Caso 2 — Ler um gráfico de barras</h3>
-<div class="ex"><b>Como fazer:</b><ol><li>Leia o <b>título</b>: ele diz o assunto do gráfico.</li><li>Embaixo ficam as categorias (as frutas). Do lado, os números.</li><li>Siga o topo de cada barra até o número do lado.</li><li>A barra mais alta é a que tem mais; a mais baixa, a que tem menos.</li></ol></div>
-<h3>Caso 3 — Certo, possível ou impossível</h3>
-<div class="ex"><b>Exemplo com um dado comum (1 a 6):</b><ol><li>Tirar um número menor que 7 → <b>certo</b> (sempre acontece).</li><li>Tirar o número 4 → <b>possível</b> (pode acontecer, ou não).</li><li>Tirar o número 8 → <b>impossível</b> (não existe 8 no dado).</li></ol></div>
-<h3>Caso 4 — Mais provável ou menos provável</h3>
-<div class="ex"><b>Exemplo:</b> um saquinho tem 7 bolas vermelhas e 2 azuis. Tirando uma sem olhar, qual cor é mais provável?<ol><li>Conte cada cor: vermelhas 7, azuis 2.</li><li>Tem mais vermelhas, então a chance de sair vermelha é maior.</li><li><b>Vermelha é mais provável</b>. Azul é menos provável, mas ainda pode sair!</li></ol></div>
-<h3>Erros comuns</h3><ul><li>Achar que “mais provável” quer dizer “vai acontecer com certeza”.</li><li>Ler o gráfico sem olhar os números do lado.</li></ul>
-<p class="tip"><b>Resumo:</b> tabela e gráfico guardam os mesmos números · barra mais alta = maior quantidade · certo / possível / impossível · tem mais → mais provável.</p>`;
-
 /* ===== CAMADA DIDÁTICA: a ideia em linguagem simples + como reconhecer o tipo de problema ===== */
 var INTRO={
 'sistema-numeracao':{i:'Pense numa caixa de ovos: 10 unidades formam 1 dezena, 10 dezenas formam 1 centena, e assim por diante. Por isso o <b>lugar</b> do algarismo muda o valor dele: o 3 em 300 vale cem vezes mais que o 3 em 3.',r:['“Quanto vale o algarismo…” → valor posicional: algarismo × valor da casa.','“Decomponha” → separe em casas (milhares + centenas + …).','“Arredonde para a…” → olhe o vizinho da direita.']},
@@ -2952,13 +2604,6 @@ var INTRO={
 'media-moda-mediana':{i:'São formas de resumir uma lista de números num só. <b>Média</b>: dividir tudo igualmente. <b>Moda</b>: o que está na moda (aparece mais). <b>Mediana</b>: o do meio da fila (depois de ordenar).',r:['“Média” → soma tudo e divide pela quantidade.','“Moda” → o que mais se repete.','“Mediana” → ordene primeiro! Quantidade par → média dos dois do meio.']},
 'probabilidade':{i:'Probabilidade mede a <b>chance</b> de algo acontecer: casos que você quer ÷ todos os casos possíveis. Vai de 0 (impossível) a 1 (certeza), ou de 0% a 100%.',r:['Uma escolha → favoráveis ÷ possíveis.','“E” (os dois acontecem, independentes) → multiplica.','“Não acontecer” → 1 − probabilidade de acontecer.']},
 'contagem':{i:'Para contar possibilidades sem listar uma por uma, divida a escolha em <b>etapas</b> e multiplique: 3 camisas e 2 calças dão 3 × 2 = 6 looks. É o princípio multiplicativo.',r:['Escolhas em etapas (e depois… e depois…) → multiplique as opções de cada etapa.','“Sem repetir” → a cada etapa sobra uma opção a menos.','Ordenar todos (anagramas, filas) → fatorial n!.']}
-,'4-sistema-decimal':{i:'Imagine um prédio com cinco andares de valor: unidades, dezenas, centenas, milhares e dezenas de milhar. O algarismo vale de acordo com o andar em que está.',r:['“Qual é o valor do algarismo?” → descubra a posição e multiplique por 1, 10, 100, 1.000 ou 10.000.','“Maior ou menor?” → compare primeiro a casa mais à esquerda.']}
-,'4-composicao-decomposicao':{i:'Decompor é desmontar um número em pecinhas de valor. Compor é juntar essas pecinhas para montar o número de novo.',r:['“Decomponha” → escreva cada algarismo multiplicado pelo valor da sua casa.','“Forme o número” → some milhares, centenas, dezenas e unidades.']}
-,'4-adicao-subtracao-reagrupamento':{i:'Quando juntamos 10 unidades, podemos trocar por 1 dezena. Quando faltam unidades para tirar, trocamos 1 dezena por 10 unidades. É como trocar moedas.',r:['Na adição, 10 ou mais em uma coluna → reagrupa para a próxima.','Na subtração, o algarismo de cima é menor → faz a troca com a casa vizinha.']}
-,'4-multiplicacao':{i:'Multiplicar é contar vários grupos do mesmo tamanho sem precisar somar um por um. Dobro é duas vezes; triplo é três vezes.',r:['“Cada caixa tem… e são… caixas” → multiplique.','“Dobro” → vezes 2; “triplo” → vezes 3.']}
-,'4-divisao':{i:'Dividir é repartir de maneira justa. Todo mundo recebe a mesma quantidade; se sobrarem objetos, eles formam o resto.',r:['“Repartir igualmente” → divisão.','Confira com divisor × quociente + resto = total.']}
-,'4-fracoes-unitarias':{i:'Pense numa pizza cortada em pedaços do mesmo tamanho. O número de baixo diz quantos pedaços existem; o 1 de cima diz que estamos olhando para apenas um pedaço.',r:['O inteiro precisa estar dividido em partes iguais.','Com o mesmo numerador 1, mais partes significam pedaços menores.']}
-,'4-decimais-dinheiro':{i:'A vírgula separa reais e centavos. Um real vale 100 centavos: por isso R$ 2,50 são dois reais e cinquenta centavos.',r:['Duas casas depois da vírgula representam centavos.','Ao somar preços, deixe as vírgulas uma embaixo da outra.']}
 ,'5-numeros-naturais':{i:'Os números grandes são um prédio de seis andares: unidades, dezenas, centenas, unidades de milhar, dezenas de milhar e centenas de milhar. Cada andar vale <b>10 vezes</b> o de baixo.',r:['“Quanto vale o algarismo” → algarismo × valor da casa.','“Qual é o maior” → compare da esquerda para a direita.','“Arredonde” → olhe o algarismo logo à direita: 5 ou mais, sobe.']}
 ,'5-decimais-leitura':{i:'Decimal é um inteiro cortado em 10, 100 ou 1000 pedacinhos. Pense em dinheiro: R$ 0,50 é metade de um real. O que importa é a <b>casa</b> em que o algarismo está, não quantos algarismos o número tem.',r:['Denominador 10, 100, 1000 → 1, 2, 3 casas depois da vírgula.','“Qual é o maior” → iguale as casas com zeros e compare.','Décimos, centésimos, milésimos: 1ª, 2ª e 3ª casa depois da vírgula.']}
 ,'5-multiplicacao-divisao':{i:'Multiplicar é juntar grupos iguais bem rápido; dividir é repartir de forma justa. Uma desfaz a outra: por isso dá para <b>conferir</b> toda divisão com uma multiplicação.',r:['“Cada um”, “caixas iguais”, “ao todo” → multiplicação.','“Repartir igualmente”, “quantos grupos” → divisão.','“Quantos ônibus/caixas são necessários” → se sobrar, some mais um.']}
@@ -2971,11 +2616,6 @@ var INTRO={
 ,'5-plano-cartesiano':{i:'Coordenada é o <b>endereço</b> do ponto: primeiro quantas casas para a direita, depois quantas para cima. Como num jogo de batalha naval.',r:['(x, y) → x é a direita, y é para cima.','Andou para a direita/esquerda → mexe só no x.','Andou para cima/baixo → mexe só no y.']}
 ,'5-medidas':{i:'Converter unidades é como trocar dinheiro: o valor é o mesmo, muda só a “moeda”. Perímetro é o contorno (cerca); área é o chão (piso); volume é quanto cabe dentro (caixa).',r:['Unidade maior → menor: multiplique. Menor → maior: divida.','“Contorno”, “cerca”, “moldura” → perímetro (some os lados).','“Piso”, “quadradinhos” → área; “cubinhos”, “caixa” → volume.']}
 ,'5-estatistica-probabilidade':{i:'Tabelas e gráficos organizam informações para a gente comparar de um olhar. Probabilidade é a <b>chance</b>: quantos casos servem dentre todos os possíveis.',r:['“Quantos ao todo” → some os valores da tabela.','“Qual a chance” → casos que eu quero sobre o total, em fração.','“Quantas combinações” → multiplique as opções.']}
-,'4-sequencias-igualdade':{i:'Uma sequência é como uma brincadeira com uma regra escondida. Igualdade é uma balança: os dois lados precisam ter o mesmo valor.',r:['Observe quanto muda de um número para o próximo.','Na igualdade, descubra o número que mantém os dois lados equivalentes.']}
-,'4-geometria':{i:'Figuras planas parecem desenhos no papel; sólidos parecem objetos que podemos segurar. Um canto de 90 graus é um ângulo reto.',r:['Duas bases iguais e paralelas → prisma. Uma base e faces triangulares que se encontram → pirâmide.','Retas que formam um canto de 90° → perpendiculares; que não se encontram → paralelas.']}
-,'4-medidas-area':{i:'Usamos unidades diferentes para medir coisas diferentes: régua para comprimento, balança para massa e recipiente para capacidade. Área é o espaço coberto pela figura.',r:['Comprimento → cm ou m; massa → g ou kg; capacidade → mL ou L.','Na malha, conte os quadradinhos que cobrem a figura.']}
-,'4-horas-duracao':{i:'O relógio divide o tempo em horas e minutos. Cada hora tem 60 minutos. Para saber a duração, contamos o caminho do começo até o fim.',r:['De uma hora cheia até a próxima → 60 minutos.','Se passar de 60 minutos, troque 60 por 1 hora.']}
-,'4-tabelas-graficos-probabilidade':{i:'A tabela organiza os números e o gráfico transforma esses números em barras para comparar. Na chance, o que aparece mais vezes costuma ser mais provável.',r:['Barra mais alta → maior quantidade.','Mais provável não quer dizer certeza; impossível é algo que não pode acontecer.']}
 
 };
 
@@ -3014,21 +2654,7 @@ var T_CELULAR = TX('Celular na mesa?','Uma pesquisa feita com 500 famílias most
 var T_ANUNCIO = TX('','<b>VOCÊ TEM UM BRINQUEDO PARADO?</b><br>Ele pode fazer outra criança feliz! 🧸<br>Traga sua doação para a Escola Municipal Aurora até o dia 20 de dezembro.<br><i>Campanha "Natal de Sorrisos"</i>');
 
 var PT_EX = {
-/* ---------- 4º ANO ---------- */
-'pt4-1':[
- ['Leia o texto:'+T_PIPA+'De que cor era a pipa do Téo?','Amarela',['Azul','Vermelha','Verde'],['A resposta está escrita no texto.','“Téo passou a tarde fazendo uma pipa <b>amarela</b>”.']],
- ['Leia o texto:'+T_PIPA+'Com quem Téo foi ao campo?','Com o pai',['Com a mãe','Com os amigos','Sozinho'],['Procure no texto: “foi <b>com o pai</b> para o campo”.']],
- ['Leia o texto:'+T_PIPA+'Por que a pipa sumiu?','Porque a linha arrebentou',['Porque choveu','Porque o pai guardou','Porque o vento parou'],['O texto diz: “a linha arrebentou e a pipa sumiu”.','Quando a linha arrebenta, a pipa fica solta e vai embora.']],
- ['Leia o texto:'+T_PIPA+'Como o pai tentou animar o Téo?','Prometendo fazer outra pipa',['Comprando um sorvete','Dando bronca nele','Indo buscar a pipa'],['O pai diz: “Semana que vem a gente faz outra”.','Isso é uma promessa para animar o filho.']],
- ['Leia o texto:'+T_PIPA+'Qual é a ideia principal do texto?','Téo perdeu a pipa, mas o pai prometeu fazer outra',['Téo aprendeu a andar de bicicleta','O pai do Téo não gosta de pipa','O campo fica longe da casa do Téo'],['A ideia principal é o resumo do que mais importa no texto.','O texto conta a pipa sendo feita, sumindo e a promessa do pai.']],
- ['Leia o texto:'+T_FEIRA+'Em que dia dona Lúcia vai para a feira?','Na quarta-feira',['No sábado','No domingo','Todos os dias'],['Está escrito logo no começo: “Toda <b>quarta-feira</b>”.']],
- ['Leia o texto:'+T_FEIRA+'Por que os fregueses chegam cedo?','Porque às dez horas quase não sobra nada',['Porque a feira é longe','Porque está muito calor','Porque dona Lúcia pediu'],['O texto explica: “porque às dez horas já não sobra quase nada”.']],
- ['Leia o texto:'+T_FEIRA+'O que podemos entender sobre as coisas que dona Lúcia vende?','Os fregueses gostam muito delas',['Elas são muito caras','Ninguém compra','Elas estão estragadas'],['Essa resposta não está escrita: é preciso <b>deduzir</b>.','Se quase nada sobra às dez horas, é porque muita gente compra e gosta.']],
- ['Leia o texto:'+T_FEIRA+'Por que dona Lúcia acorda às quatro da manhã?','Para arrumar a banca antes dos fregueses chegarem',['Porque não consegue dormir','Para ir à escola','Para assistir televisão'],['O texto diz que ela acorda cedo “para arrumar tudo”.','Os fregueses chegam cedo, então ela precisa estar pronta antes.']],
- ['Leia o texto:'+T_GATO+'Que nome os alunos deram ao gato?','Fumaça',['Cinzento','Guarda','Recreio'],['Procure no texto: “os alunos deram um nome: <b>Fumaça</b>”.']],
- ['Leia o texto:'+T_GATO+'Por que o gato recebeu o nome Fumaça?','Porque ele é cinzento, da cor da fumaça',['Porque ele é muito rápido','Porque ele mora na cozinha','Porque ele é bravo'],['O texto diz que o gato é <b>cinzento</b>.','Fumaça também é cinza. É uma pista para deduzir o nome.']],
- ['Leia o texto:'+T_GATO+'O texto diz que Fumaça parece “o guarda da escola”. Por quê?','Porque fica perto do portão todo dia',['Porque usa uniforme','Porque morde os alunos','Porque abre o portão'],['Fumaça dorme no banco <b>perto do portão</b>.','Quem fica no portão de uma escola é o guarda. Por isso a comparação.']]
-],
+/* ---------- 5º ANO: Gêneros curtos ---------- */
 'pt4-2':[
  ['Leia:'+TX('','Mãe, a professora pediu uma caixa de sapato para amanhã. Pode separar uma? Beijo, Júlia.')+'Que tipo de texto é este?','Bilhete',['Fábula','Notícia','Problema matemático'],['É um <b>recado curto</b> para uma pessoa (mãe).','Tem a <b>assinatura</b> de quem escreveu (Júlia). Isso é um bilhete.']],
  ['Num bilhete, onde costuma aparecer o nome de quem escreveu?','No final, na assinatura',['No título','No meio do recado','Bilhete não tem nome de ninguém'],['O bilhete começa com o nome de quem vai ler.','E termina com a <b>assinatura</b> de quem escreveu.']],
@@ -3043,63 +2669,6 @@ var PT_EX = {
  ['Num problema matemático, o que nos diz qual conta fazer?','A pergunta e as informações do texto',['A assinatura','A moral','A data e o lugar'],['Leia os números e a pergunta com atenção.','Palavras como “ao todo”, “sobrou” ou “cada” ajudam a escolher a conta.']],
  ['Ligue a pista ao texto: “Tem lugar e data logo no começo.” Que texto é?','Notícia',['Fábula','Bilhete','Problema matemático'],['Lugar e data mostram quando e onde o fato aconteceu.','Isso é típico da notícia.']]
 ],
-'pt4-3':[
- ['Na frase “O menino ficou <b>contente</b> com o presente”, qual palavra tem o mesmo sentido de contente?','Alegre',['Triste','Bravo','Cansado'],['Sinônimo é palavra com sentido parecido.','Contente = <b>alegre</b>.']],
- ['Qual é o <b>antônimo</b> (contrário) de <b>pesado</b>?','Leve',['Grande','Forte','Cheio'],['Antônimo é o contrário.','O contrário de pesado é <b>leve</b>.']],
- ['Qual é o sinônimo de <b>começar</b>?','Iniciar',['Terminar','Parar','Esquecer'],['Começar e <b>iniciar</b> querem dizer a mesma coisa.']],
- ['Qual é o antônimo de <b>antes</b>?','Depois',['Agora','Cedo','Sempre'],['Antes e <b>depois</b> são contrários.']],
- ['Troque a palavra destacada por um sinônimo:'+FR('A casa ficou <b class="hl">silenciosa</b> à noite.'),'Quieta',['Barulhenta','Iluminada','Bagunçada'],['Silenciosa = sem barulho.','Sinônimo: <b>quieta</b>.']],
- ['Qual par é de <b>antônimos</b>?','subir e descer',['pular e saltar','lindo e bonito','falar e dizer'],['Antônimos têm sentidos contrários.','Subir é o contrário de descer.']],
- ['Qual par é de <b>sinônimos</b>?','rápido e veloz',['claro e escuro','alto e baixo','abrir e fechar'],['Sinônimos têm sentido parecido.','Rápido e veloz querem dizer a mesma coisa.']],
- ['Qual é o antônimo de <b>corajoso</b>?','Medroso',['Valente','Forte','Feliz'],['Corajoso não tem medo.','O contrário é <b>medroso</b>.']],
- ['Complete com o antônimo da palavra destacada:'+FR('A sopa estava <b class="hl">quente</b>, mas o suco estava ____.'),'gelado',['morno','fervendo','gostoso'],['O “mas” mostra uma ideia contrária.','O contrário de quente é <b>gelado</b> (frio).']],
- ['Qual é o sinônimo de <b>enorme</b>?','Gigante',['Pequeno','Baixo','Fino'],['Enorme = muito grande.','Sinônimo: <b>gigante</b>.']],
- ['Na frase “Ana <b>achou</b> a chave perdida”, qual palavra pode substituir achou sem mudar o sentido?','Encontrou',['Perdeu','Escondeu','Quebrou'],['Achar a chave = <b>encontrar</b> a chave.']],
- ['Qual é o antônimo de <b>vazio</b>?','Cheio',['Limpo','Oco','Leve'],['Vazio não tem nada dentro.','O contrário é <b>cheio</b>.']]
-],
-'pt4-4':[
- ['Na frase'+FR('O <b class="hl">cachorro</b> latiu alto.')+'a palavra destacada é…','Substantivo (nome)',['Adjetivo (característica)','Verbo (ação)','Não é nenhum desses'],['Cachorro é o <b>nome</b> de um animal.','Palavras que dão nome são <b>substantivos</b>.']],
- ['Na frase'+FR('A menina <b class="hl">correu</b> até o portão.')+'a palavra destacada é…','Verbo (ação)',['Substantivo (nome)','Adjetivo (característica)','Não é nenhum desses'],['Correr é uma <b>ação</b>.','Palavras de ação são <b>verbos</b>.']],
- ['Na frase'+FR('Ganhei uma bola <b class="hl">colorida</b>.')+'a palavra destacada é…','Adjetivo (característica)',['Substantivo (nome)','Verbo (ação)','Não é nenhum desses'],['Colorida diz <b>como é</b> a bola.','Palavras que dão característica são <b>adjetivos</b>.']],
- ['Qual destas palavras é um <b>substantivo</b>?','escola',['bonita','pular','rápido'],['Substantivo dá nome a pessoa, bicho, coisa ou lugar.','<b>Escola</b> é o nome de um lugar.']],
- ['Qual destas palavras é um <b>verbo</b>?','estudar',['caderno','feliz','janela'],['Verbo indica ação.','<b>Estudar</b> é uma ação.']],
- ['Qual destas palavras é um <b>adjetivo</b>?','cheiroso',['flor','plantar','jardim'],['Adjetivo dá característica.','<b>Cheiroso</b> diz como algo é.']],
- ['Quantos <b>verbos</b> há na frase?'+FR('Pedro acordou, tomou café e saiu.'),'Três',['Um','Dois','Quatro'],['Procure as ações: <b>acordou</b>, <b>tomou</b>, <b>saiu</b>.','São 3 verbos.']],
- ['Qual é o <b>adjetivo</b> da frase?'+FR('O sol quente secou a roupa.'),'quente',['sol','secou','roupa'],['Quente diz como está o sol.','É uma característica: adjetivo.']],
- ['Qual é o <b>substantivo</b> da frase?'+FR('A tartaruga anda devagar.'),'tartaruga',['anda','devagar','a'],['Tartaruga é o nome de um animal.','Nome = substantivo.']],
- ['Complete com um <b>adjetivo</b>:'+FR('Meu avô tem um bigode ____.'),'branco',['correu','avô','cortar'],['Precisamos de uma característica do bigode.','<b>Branco</b> é adjetivo.']],
- ['Complete com um <b>verbo</b>:'+FR('As crianças ____ no parque.'),'brincaram',['alegres','parque','bola'],['Precisamos de uma ação.','<b>Brincaram</b> é verbo.']],
- ['Na frase “O livro novo caiu da mesa”, quais são o substantivo, o adjetivo e o verbo, nessa ordem?','livro, novo, caiu',['novo, livro, caiu','caiu, novo, livro','mesa, caiu, novo'],['Substantivo (nome): livro.','Adjetivo (característica): novo.','Verbo (ação): caiu.']]
-],
-'pt4-5':[
- ['Que sinal termina a frase?'+FR('Você quer brincar comigo __'),'? (interrogação)',['. (ponto final)','! (exclamação)',', (vírgula)'],['A frase é uma <b>pergunta</b>.','Pergunta termina com ponto de interrogação (?).']],
- ['Que sinal termina a frase?'+FR('Hoje é segunda-feira __'),'. (ponto final)',['? (interrogação)','! (exclamação)',', (vírgula)'],['A frase só <b>informa</b> algo.','Por isso termina com ponto final.']],
- ['Que sinal termina a frase?'+FR('Que susto __'),'! (exclamação)',['. (ponto final)','? (interrogação)',', (vírgula)'],['A frase mostra <b>emoção</b> (susto).','Emoção pede ponto de exclamação (!).']],
- ['Qual frase está pontuada corretamente?','Onde você mora?',['Onde você mora.','Onde você mora!','Onde, você mora'],['“Onde” indica uma pergunta.','Toda pergunta termina com “?”.']],
- ['Qual frase está com a vírgula certa?','Comprei pão, leite, ovos e manteiga.',['Comprei, pão leite ovos e manteiga.','Comprei pão leite, ovos, e manteiga.','Comprei pão leite ovos e, manteiga.'],['Numa lista, a vírgula separa as coisas.','Antes do “e” final não vai vírgula.']],
- ['Qual frase está com a vírgula certa?','João, feche a porta, por favor.',['João feche, a porta por favor.','João feche a porta por, favor.','João feche a, porta por favor.'],['Quando chamamos alguém pelo nome, pomos vírgula depois do nome.']],
- ['Para que serve o ponto de exclamação?','Para mostrar emoção, como alegria, susto ou surpresa',['Para fazer uma pergunta','Para separar coisas numa lista','Para terminar uma frase que só informa'],['Exclamação (!) mostra emoção ou um pedido forte.']],
- ['Para que serve a vírgula numa lista?','Para separar as coisas da lista',['Para terminar a frase','Para fazer pergunta','Para mostrar emoção'],['Exemplo: “Levei lápis, borracha e régua.”']],
- ['Qual frase deveria terminar com <b>exclamação</b>?','Viva, ganhamos o jogo',['Que horas são','O ônibus passa às sete','Qual é o seu nome'],['“Viva, ganhamos o jogo” mostra alegria.','Emoção pede “!”.']],
- ['Qual frase deveria terminar com <b>interrogação</b>?','Quem pegou meu lápis',['Eu peguei seu lápis','Meu lápis é azul','Que lápis lindo'],['“Quem pegou meu lápis” é uma pergunta.']],
- ['Quantas vírgulas faltam na frase?'+FR('Na mochila tinha caderno livro estojo e lanche.'),'Duas',['Uma','Três','Nenhuma'],['A lista é: caderno, livro, estojo e lanche.','Vírgula depois de caderno e depois de livro: 2 vírgulas.']],
- ['Que sinal falta?'+FR('Mamãe perguntou: — Você já fez o dever __'),'? (interrogação)',['. (ponto final)','! (exclamação)',', (vírgula)'],['A mamãe está fazendo uma <b>pergunta</b>.','Por isso termina com “?”.']]
-],
-'pt4-6':[
- ['Qual frase está escrita corretamente?','O gato dormiu no sofá.',['o gato dormiu no sofá.','O gato dormiu no sofá','gato o dormiu sofá no.'],['A frase começa com <b>letra maiúscula</b>.','Termina com <b>ponto</b> e as palavras estão na ordem certa.']],
- ['Organize as palavras: <b>escola · fui · à · Eu · ontem</b>. Qual é a frase certa?','Eu fui à escola ontem.',['Escola eu à fui ontem.','Ontem à fui escola eu.','Fui eu escola à ontem.'],['Primeiro quem faz a ação (Eu), depois a ação (fui), depois onde e quando.']],
- ['Qual frase faz sentido?','O peixe nada no aquário.',['O peixe voa no aquário.','O aquário nada no peixe.','O peixe late no aquário.'],['Pense no que acontece de verdade: peixe <b>nada</b> na água.']],
- ['Complete com a palavra que faz sentido:'+FR('Lavei as mãos com água e ____.'),'sabão',['areia','tinta','farinha'],['Para lavar as mãos usamos água e <b>sabão</b>.']],
- ['Qual palavra deve começar com letra maiúscula?','recife',['cidade','rua','casa'],['Nomes próprios de lugares e pessoas começam com maiúscula.','O certo é <b>Recife</b>.']],
- ['Qual frase está escrita corretamente?','Os meninos jogaram bola.',['Os meninos jogou bola.','O meninos jogaram bola.','Os menino jogaram bola.'],['“Os meninos” é mais de um, então o verbo também fica no plural: <b>jogaram</b>.']],
- ['Qual é a melhor frase para começar um texto sobre um passeio?','No domingo, fui com minha família à praia.',['E aí depois a gente voltou.','Fim.','Aí eu fui.'],['Um bom começo diz <b>quando</b>, <b>quem</b> e <b>onde</b>.']],
- ['Qual frase junta melhor as duas ideias?'+FR('Choveu muito. O jogo foi cancelado.'),'Choveu muito, por isso o jogo foi cancelado.',['Choveu muito, mas o jogo foi cancelado.','Choveu muito e o jogo foi cancelado e e.','Choveu muito, porque o jogo foi cancelado.'],['O jogo foi cancelado <b>por causa</b> da chuva.','“Por isso” mostra a consequência.']],
- ['Qual frase tem uma palavra repetida que deixa o texto feio?','A Bia comprou uma bola e a Bia levou a bola para a Bia jogar.',['A Bia comprou uma bola e levou para jogar.','A Bia comprou uma bola nova.','A Bia levou a bola ao parque.'],['Repetir “a Bia” e “a bola” várias vezes cansa o leitor.','Podemos trocar por “ela” ou simplesmente tirar.']],
- ['Qual frase usa “ele” para não repetir o nome?','Lucas chegou cedo. Ele trouxe um bolo.',['Lucas chegou cedo. Lucas trouxe um bolo.','Ele chegou cedo. Ele ele trouxe.','Lucas chegou cedo. Bolo trouxe Lucas.'],['“Ele” substitui “Lucas”, e o texto fica mais leve.']],
- ['Complete com a palavra que faz sentido:'+FR('Estava muito frio, então vesti um ____.'),'casaco',['short','chinelo','biquíni'],['No frio usamos roupas quentes, como o <b>casaco</b>.']],
- ['Qual frase termina corretamente a história?'+TX('','Nina plantou uma semente de feijão num copinho. Regou todos os dias e deixou na janela.'),'Depois de uma semana, nasceu uma plantinha verde.',['Então a semente virou um gato.','No outro dia, Nina foi ao cinema e acabou.','A janela regou a Nina.'],['O final precisa combinar com a história.','Semente regada e no sol vira uma <b>plantinha</b>.']]
-],
-/* ---------- 5º ANO ---------- */
 'pt5-1':[
  ['Leia:'+T_CHUVA+'Onde a história acontece?','No sertão',['Na praia','Numa cidade grande','Na floresta amazônica'],['O texto diz: “o céu do <b>sertão</b>”.']],
  ['Leia:'+T_CHUVA+'Por que seu Antônio riu “como uma criança”?','Porque ficou muito feliz com a chuva depois da seca',['Porque alguém contou uma piada','Porque estava com frio','Porque perdeu o chapéu'],['Havia <b>meses de seca</b>.','A chuva era muito esperada, por isso a alegria.']],
@@ -3357,10 +2926,9 @@ function ic(n,c,w){ return '<svg viewBox="0 0 24 24" width="'+(w||24)+'" height=
 TOPICS.forEach(function(t){ if(TEORIA[t.id]) t.teoria = fx(TEORIA[t.id]); });
 var TBY = {}; TOPICS.forEach(function(t){ TBY[t.id]=t; });
 var AREAS = ['Números','Álgebra','Geometria','Grandezas e medidas','Estatística e probabilidade'];
-var PORTUGUES_4 = ['Interpretação de texto: localizar informação, inferir e ideia principal','Gêneros curtos: bilhete, notícia, fábula e problema matemático','Sinônimos e antônimos','Substantivo, adjetivo e verbo','Pontuação','Produção de frases e pequenos textos'];
-// Gêneros curtos (pt4-2) também é trabalhado no 5º ano, por isso fica listado como 5º ano
-var PORTUGUES_TOPICS = PORTUGUES_4.map(function(nome,i){return {id:'pt4-'+(i+1),nome:nome,ano:i===1?'5º ano':'4º ano',disciplina:'Português',area:'Língua Portuguesa'};}).concat(PT5.map(function(nome,i){return {id:'pt5-'+(i+1),nome:nome,ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'};}));
-var ANOS = ['4º ano','5º ano','6º ano','7º ano','8º ano','9º ano'];
+// Gêneros curtos é do 5º ano; o id pt4-2 ficou do tempo em que existia o 4º ano (mantido para não perder o progresso)
+var PORTUGUES_TOPICS = [{id:'pt4-2',nome:'Gêneros curtos: bilhete, notícia, fábula e problema matemático',ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'}].concat(PT5.map(function(nome,i){return {id:'pt5-'+(i+1),nome:nome,ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'};}));
+var ANOS = ['5º ano','6º ano','7º ano','8º ano','9º ano'];
 var listCache = {};
 function getList(id,seed){ var k=id+'|'+seed; if(!listCache[k]) listCache[k]=PT_EX[id]?ptLista(id,seed):lista(TBY[id],seed); return listCache[k]; }
 function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
@@ -3370,7 +2938,7 @@ var MEM = null;
 function mockInit(role){
   var now=new Date().toISOString(); var d=function(n){var x=hoje();x.setDate(x.getDate()+n);return isoDate(x);};
   MEM={ seq:100,
-    profiles:[{id:'p1',role:'professor',nome:'Artur Sena',username:null,ano:null},{id:'a1',role:'aluno',nome:'Maria Clara Souza',username:'mariaclara',ano:'8º ano',meta_xp:20,diagnostico:(/diag=1/.test(location.search)?null:{pulado:true}),responsavel_whatsapp:'81999999999',last_seen:new Date(Date.now()-60000).toISOString(),valor_hora:30,horario:{desde:d(-8),slots:[{dia:2,hora:'18:00',dur:60},{dia:3,hora:'18:00',dur:60},{dia:5,hora:'18:00',dur:60}]}},{id:'a2',role:'aluno',nome:'João Pedro Lima',username:'joaopedro',ano:'7º ano'},{id:'a3',role:'aluno',nome:'Everton (demonstração)',username:'evertondemo',ano:'4º ano',responsavel_nome:'Igor (pai)',responsavel_whatsapp:'81988887777',valor_mensal:400,horario:{desde:d(-35),slots:[{dia:1,hora:'19:30',dur:90},{dia:3,hora:'19:30',dur:90}]}}],
+    profiles:[{id:'p1',role:'professor',nome:'Artur Sena',username:null,ano:null},{id:'a1',role:'aluno',nome:'Maria Clara Souza',username:'mariaclara',ano:'8º ano',meta_xp:20,diagnostico:(/diag=1/.test(location.search)?null:{pulado:true}),responsavel_whatsapp:'81999999999',last_seen:new Date(Date.now()-60000).toISOString(),valor_hora:30,horario:{desde:d(-8),slots:[{dia:2,hora:'18:00',dur:60},{dia:3,hora:'18:00',dur:60},{dia:5,hora:'18:00',dur:60}]}},{id:'a2',role:'aluno',nome:'João Pedro Lima',username:'joaopedro',ano:'7º ano'},{id:'a3',role:'aluno',nome:'Everton (demonstração)',username:'evertondemo',ano:'5º ano',responsavel_nome:'Igor (pai)',responsavel_whatsapp:'81988887777',valor_mensal:400,horario:{desde:d(-35),slots:[{dia:1,hora:'19:30',dur:90},{dia:3,hora:'19:30',dur:90}]}}],
     progress:[{student_id:'a1',topic_id:'fracoes',teoria:true,acertos:{},pct:90,updated_at:now},{student_id:'a1',topic_id:'equacao-1-grau',teoria:true,acertos:{},pct:45,updated_at:now},{student_id:'a1',topic_id:'mmc',teoria:false,acertos:{},pct:15,updated_at:now},{student_id:'a1',topic_id:'pitagoras',teoria:true,acertos:{},pct:68,updated_at:now}],
     notes:[{id:1,student_id:'a1',topic_id:'equacao-1-grau',texto:'Não entendo quando o número negativo passa dividindo.',dificuldade:true,created_at:now}],
     plan_items:[{id:2,student_id:'a1',topic_id:'equacao-1-grau',titulo:'Terminar exercícios de equação',data:d(1),feito:false},{id:3,student_id:'a1',topic_id:'pitagoras',titulo:'Revisar Pitágoras para a prova',data:d(-1),feito:false},{id:4,student_id:'a1',topic_id:null,titulo:'Levar caderno na aula',data:null,feito:true}],
@@ -3566,7 +3134,7 @@ A.zoom=function(el){ sheet('Foto','<img src="'+esc(el.getAttribute('src'))+'" al
 
 function vAssuntos(){
   var meuAno=!isProf()&&ST.me.ano&&ANOS.indexOf(ST.me.ano)>=0?ST.me.ano:null;
-  var prof=isProf(), temPt=prof||meuAno==='4º ano'||meuAno==='5º ano';
+  var prof=isProf(), temPt=prof||meuAno==='5º ano';
   var q=ST.busca||'', anoSel=ST.anoSel||meuAno||'Todos', disc=temPt?(ST.discSel||'Matemática'):'Matemática';
   var words=norm(q).split(/\s+/).filter(Boolean), h='';
   if(temPt) h+='<div class="chips" style="margin-top:8px" role="group" aria-label="Disciplina"><button class="chip'+(disc==='Matemática'?' on':'')+'" data-a="discSel" data-v="Matemática">Matemática</button><button class="chip'+(disc==='Português'?' on':'')+'" data-a="discSel" data-v="Português">Português</button></div>';
@@ -3957,7 +3525,7 @@ function matAssuntoOptions(disc,ano,selected){
 }
 function matForm(m,topico,discArg,anoArg,assuntoArg){
   var novo=!m; m=m||{}; var disc=m.disciplina||discArg||'Matemática', tp=m.topic_id||topico||'';
-  var ano=m.ano||(disc==='Português'?'4º ano':(TBY[tp]&&TBY[tp].ano))||anoArg||(novo?'4º ano':'Todos');
+  var ano=m.ano||(disc==='Português'?'5º ano':(TBY[tp]&&TBY[tp].ano))||anoArg||(novo?'5º ano':'Todos');
   var selected=disc==='Português'?(m.assunto||assuntoArg||''):tp;
   sheet(novo?'Enviar PDF':'Editar material','<form id="fmat" data-form="mat"'+(novo?'':' data-id="'+m.id+'"')+'>'+
     '<label for="mf" style="margin-top:0">'+(novo?'Arquivo PDF':'Trocar o PDF (opcional)')+'</label><input id="mf" name="f" type="file" accept="application/pdf,.pdf"'+(novo?' required':'')+' data-change="matArq">'+
@@ -3971,8 +3539,8 @@ function matForm(m,topico,discArg,anoArg,assuntoArg){
     '<label class="row" style="gap:8px;font-weight:600;margin-top:14px"><input type="checkbox" name="v"'+(novo?' checked':'')+' style="width:auto;min-height:0"> Avisar os alunos (sino 🔔 e notificação)</label><div id="matMsg"></div></form>',
     '<button class="btn primary block" form="fmat" id="matBtn">'+(novo?'Enviar PDF':'Salvar alterações')+'</button>'+(novo?'':'<button class="btn danger block" style="margin-top:8px" data-a="delMat" data-id="'+m.id+'">Apagar material</button>'));
 }
-CHANGE.matDisc=function(sel){var d=sel.value,y=document.getElementById('myear'),a=document.getElementById('ma');if(d==='Português'&&y&&y.value!=='5º ano')y.value='4º ano';if(a)a.innerHTML=matAssuntoOptions(d,y?y.value:'4º ano','');};
-CHANGE.matAno=function(sel){var d=document.getElementById('mdisc'),a=document.getElementById('ma'),ano=sel.value;if(d&&d.value==='Português'&&ano!=='4º ano'&&ano!=='5º ano'){ano='4º ano';sel.value=ano;}if(a)a.innerHTML=matAssuntoOptions(d?d.value:'Matemática',ano,'');};
+CHANGE.matDisc=function(sel){var d=sel.value,y=document.getElementById('myear'),a=document.getElementById('ma');if(d==='Português'&&y&&y.value!=='5º ano')y.value='5º ano';if(a)a.innerHTML=matAssuntoOptions(d,y?y.value:'5º ano','');};
+CHANGE.matAno=function(sel){var d=document.getElementById('mdisc'),a=document.getElementById('ma'),ano=sel.value;if(d&&d.value==='Português'&&ano!=='5º ano'){ano='5º ano';sel.value=ano;}if(a)a.innerHTML=matAssuntoOptions(d?d.value:'Matemática',ano,'');};
 CHANGE.matArq=function(inp){ var f=inp.files[0], t=document.getElementById('mt'), msg=document.getElementById('matMsg'); msg.innerHTML=''; if(!f) return;
   if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ msg.innerHTML='<div class="err">Escolha um arquivo PDF.</div>'; inp.value=''; return; }
   if(f.size>MAT_MAX){ msg.innerHTML='<div class="err">Esse PDF tem '+fmtTam(f.size)+'. O limite é 25 MB; comprima e tente de novo.</div>'; inp.value=''; return; }
@@ -4363,22 +3931,20 @@ A.ativarPush=async function(el){
 
 /* ================= TESTE DE NIVELAMENTO ================= */
 function diagAno(ano){ return ANOS.indexOf(ano)>=0?ano:'6º ano'; }
-function diagKid(ano){ return diagAno(ano)==='4º ano'||diagAno(ano)==='5º ano'; }
-// 4º ano faz o nivelamento em escada (NIV4, em jogos.js): do 1º ao 5º ano, sem Português
-function diagEscada(ano){ return diagAno(ano)==='4º ano'; }
+function diagKid(ano){ return diagAno(ano)==='5º ano'; }
 // o teste vale para o ano em que foi feito; se o professor mudou o ano do aluno, ele faz de novo
 function diagValido(al){ var g=al&&al.diagnostico; if(g==null) return false; var ano=diagAno(al.ano);
   if(g.ano) return g.ano===ano;
-  if(diagKid(ano)) return false; // teste antigo, de antes de existir 4º/5º ano: foi feito em outro ano
+  if(diagKid(ano)) return false; // teste antigo, de antes de existir o 5º ano: foi feito em outro ano
   var ids=Object.keys(g.resultados||{}); if(!ids.length) return true;
   var i=ANOS.indexOf(ano), ok=[ano,ANOS[i-1]]; return ids.some(function(id){ return TBY[id]&&ok.indexOf(TBY[id].ano)>=0; }); }
-function diagTopics(ano){ ano=diagAno(ano); var i=ANOS.indexOf(ano); var anos=[ano]; if(i>0) anos.unshift(ANOS[i-1]); if(diagKid(ano)) anos=TOPICS.some(function(t){return t.ano===ano;})?[ano]:['4º ano']; var ts=TOPICS.filter(function(t){return anos.indexOf(t.ano)>=0;}); if(ts.length<=14) return ts; var out=[]; for(var k=0;k<14;k++) out.push(ts[Math.floor(k*ts.length/14)]); return out; }
+function diagTopics(ano){ ano=diagAno(ano); var i=ANOS.indexOf(ano); var anos=[ano]; if(i>0) anos.unshift(ANOS[i-1]); if(diagKid(ano)) anos=[ano]; var ts=TOPICS.filter(function(t){return anos.indexOf(t.ano)>=0;}); if(ts.length<=14) return ts; var out=[]; for(var k=0;k<14;k++) out.push(ts[Math.floor(k*ts.length/14)]); return out; }
 function vDiag(){
   var d=ST.diag;
   if(!d||d.fim===undefined&&!d.qs){ ST.diag=d={inicio:true,ptSolo:d&&d.ptSolo}; }
   if(d.inicio&&d.ptSolo){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Agora vamos ver o que você já sabe de <b>Português</b> 📚</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+ptDiagQs(1,ST.me.ano).length+' perguntinhas</b> com textos curtinhos, palavras e frases, uma de cada vez.</li><li>Leia com calma. Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><a class="btn ghost block" style="margin-top:10px" href="#/inicio">Agora não</a>'}); return; }
   if(d.inicio){
-    var esc4=diagEscada(ST.me.ano), n=esc4?NIV4.length:diagTopics(ST.me.ano).length;
+    var esc4=false, n=diagTopics(ST.me.ano).length;
     if(diagKid(ST.me.ano)){ page({title:'Vamos brincar?',nav:'',body:'<div class="jg-masc" style="margin-top:12px"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi, '+esc(primeiroNome(ST.me.nome))+'! Eu sou a Corujinha. Vamos ver o que você já sabe'+(diagComPt(ST.me.ano)?' de matemática e português':' de matemática')+(esc4?'':' do <b>'+esc((diagTopics(ST.me.ano)[0]||{}).ano||diagAno(ST.me.ano))+'</b>')+'? 🎯</div></div><div class="card kidcard"><ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6"><li><b>'+(esc4?'Até ':'')+n+' perguntinhas de Matemática</b>'+(diagComPt(ST.me.ano)?' e depois <b>'+ptDiagQs(1,ST.me.ano).length+' de Português</b>':'')+', uma de cada vez'+(esc4?', das mais fáceis para as mais difíceis':'')+'.</li><li>Não é prova e <b>não vale nota</b>! 😊</li><li>Não sabe? Tudo bem! Toque em <b>“Ainda não aprendi”</b>.</li><li>No final, eu mostro o que você já sabe e o que vamos treinar juntos.</li></ul></div><button class="btn gold block jg-conferir" style="margin-top:14px" data-a="diagIni">🚀 Começar!</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Agora não</button>'}); return; }
     page({title:'Teste de nivelamento',nav:'',body:'<div class="hero" style="text-align:center"><div style="font-size:52px">🎯</div><h1>Vamos ver o que você já sabe?</h1><p>'+n+' perguntas rápidas de múltipla escolha · uns 10 minutos</p></div><div class="card" style="margin-top:12px"><ul style="margin:0;padding-left:20px"><li>Não vale nota. Se não souber, toque em <b>“Não sei”</b>.</li><li>No final você vê o que já domina e o que precisa reforçar.</li><li>O professor usa o resultado para montar seu plano.</li></ul></div><button class="btn gold block" style="margin-top:14px" data-a="diagIni">Começar o teste</button><button class="btn ghost block" style="margin-top:10px" data-a="diagPular">Pular por agora</button><p class="small muted" style="text-align:center">Dá para fazer depois em Perfil → Refazer teste de nivelamento.</p>'}); return;
   }
@@ -4396,30 +3962,23 @@ function vDiagKid(d,q,tot,resp){
   var est=''; for(var k=0;k<tot;k++){ var r=d.qs[k]&&d.res[dKey(d.qs[k])]; est+='<span>'+(k<d.i||(k===d.i&&resp!==undefined)?(r?'⭐':'🌱'):(k===d.i?'🔵':'⚪'))+'</span>'; }
   var h='<div class="jg-topo"><b class="grow">'+(q.disc==='Português'?'📚 Português':'🔢 Matemática')+' · '+(d.i+1)+' de '+tot+'</b><button class="btn sm ghost" data-a="diagPular">Sair</button></div><div class="jg-estrelas" style="flex-wrap:wrap;margin:6px 0">'+est+'</div>';
   h+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">'+q.g.q+'</div></div><div class="jg-area">'+(q.g.visual?'<div class="jg-vis">'+q.g.visual+'</div>':'')+'<div class="jg-opts">'+q.opts.map(function(o,k){ var cls=''; if(resp!==undefined){ if(o===q.g.a) cls=' certo'; else if(d.pick===k) cls=' errado'; } return '<button class="jg-opt'+cls+'" data-a="diagResp" data-v="'+k+'"'+(resp!==undefined?' disabled':'')+'>'+o+'</button>'; }).join('')+'<button class="jg-opt" style="background:#fff;font-size:17px" data-a="diagResp" data-v="-1"'+(resp!==undefined?' disabled':'')+'>🤷 Ainda não aprendi</button></div></div>';
-  if(resp!==undefined) h+='<div class="jg-fb '+(resp?'ok':'bad')+'"><div class="jg-fb-tit">'+(resp?JG_OK[d.i%JG_OK.length]:'Tudo bem! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp?'Você já sabe isso!':'Esse a gente vai aprender juntos, com joguinhos.')+'</p><button class="btn primary block" data-a="diagProx">'+(d.i===tot-1||d.escada&&niv4Parar(d.qs,d.res,d.i)?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
+  if(resp!==undefined) h+='<div class="jg-fb '+(resp?'ok':'bad')+'"><div class="jg-fb-tit">'+(resp?JG_OK[d.i%JG_OK.length]:'Tudo bem! 🌱')+'</div><p style="margin:6px 0 12px">'+(resp?'Você já sabe isso!':'Esse a gente vai aprender juntos, com joguinhos.')+'</p><button class="btn primary block" data-a="diagProx">'+(d.i===tot-1?'Ver meu resultado 🏆':'Próxima ➜')+'</button></div>';
   page({title:'Vamos brincar?',nav:'',body:h});
 }
 function dKey(q){ return q.key||q.t.id; }
-function diagComPt(ano){ return diagKid(ano)&&!diagEscada(ano); }
-A.diagIni=function(){ if(ST.diag&&ST.diag.ptSolo){ ST.diag={i:0,res:{},qs:ptDiagQs(hashStr((ST.me.id||'x')+'|pt|'+Date.now())%997+1,ST.me.ano),ptSolo:1,intervalo:true}; vDiag(); return; } if(diagEscada(ST.me.ano)){ ST.diag={i:0,res:{},qs:niv4Qs(),escada:1}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1,ST.me.ano)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
+function diagComPt(ano){ return diagKid(ano); }
+A.diagIni=function(){ if(ST.diag&&ST.diag.ptSolo){ ST.diag={i:0,res:{},qs:ptDiagQs(hashStr((ST.me.id||'x')+'|pt|'+Date.now())%997+1,ST.me.ano),ptSolo:1,intervalo:true}; vDiag(); return; } var ts=diagTopics(ST.me.ano); var qs=ts.map(function(t){ var g=getList(t.id,7)[0]; return {t:t,disc:'Matemática',g:g,opts:quizOpts(t.id,7,0,g)}; }); if(diagComPt(ST.me.ano)) qs=qs.concat(ptDiagQs(hashStr(ST.me.id||'x')%997+1,ST.me.ano)); ST.diag={i:0,res:{},qs:qs}; vDiag(); };
 A.diagResp=function(el){ var d=ST.diag, q=d.qs[d.i], k=+el.dataset.v; if(d.res[dKey(q)]!==undefined) return; d.pick=k; d.res[dKey(q)]=k>=0&&q.opts[k]===q.g.a; vDiag(); if(d.res[dKey(q)]&&diagKid(ST.me.ano)) confete(); };
 A.diagIntervalo=function(){ if(ST.diag){ ST.diag.intervalo=true; vDiag(); window.scrollTo(0,0); } };
-A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.escada&&d.i<d.qs.length-1&&niv4Parar(d.qs,d.res,d.i)){ d.parou=d.i+1; d.fim=true; diagSalvar(); return; } if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
+A.diagProx=function(){ var d=ST.diag; d.pick=null; if(d.i<d.qs.length-1){ d.i++; vDiag(); window.scrollTo(0,0); } else { d.fim=true; diagSalvar(); } };
 A.diagPular=async function(){ if(ST.diag&&ST.diag.ptSolo){ if(ST.diag.qs&&!confirmar('Sair do teste de Português? Você pode fazer depois.')) return; ST.diag=null; location.hash='#/inicio'; return; } if(ST.diag&&ST.diag.qs&&!confirmar('Sair do teste? Você pode fazer depois pelo seu perfil.')) return; await salvarDiag({pulado:true,em:new Date().toISOString(),ano:diagAno(ST.me.ano)}); ST.diag=null; location.hash='#/inicio'; setTimeout(installNudge,800); };
 async function salvarDiag(obj){ var old=ST.me.diagnostico; if(old&&old.pt&&!obj.pt&&old.pt_solo){ obj.pt=old.pt; obj.pt_solo=1; } ST.me.diagnostico=obj; if(MOCK) return; try{ var r=await ST.sb.rpc('salvar_diagnostico',{d:obj}); if(r.error) throw r.error; }catch(e){ toast('Não salvou o teste: '+erroMsg(e)); } }
-// escada do 4º ano: guarda cada pergunta respondida, o resumo por nível e o resultado por assunto do 4º ano
-async function diagSalvarEscada(){ var d=ST.diag, itens={}, res={};
-  d.qs.forEach(function(q){ var v=d.res[q.key]; if(v===undefined) return; itens[q.key]=!!v; if(q.topic) res[q.topic]=(res[q.topic]!==false)&&!!v; });
-  var rs=niv4Resumo(itens); d.nota=rs.nota; d.rs=rs;
-  var temas=Object.keys(res); for(var i=0;i<temas.length;i++){ var id=temas[i]; if(res[id]){ var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
-  var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),escada:1,nota:rs.nota,acertos:rs.acertos,total:rs.total,niveis:rs.niveis,firme:rs.firme,parou:d.parou||null,itens:itens,resultados:res};
-  await salvarDiag(obj); await addXP(20); diagFim(); }
-async function diagSalvar(){ if(ST.diag&&ST.diag.ptSolo) return diagSalvarPt(); if(ST.diag&&ST.diag.escada) return diagSalvarEscada(); var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
+async function diagSalvar(){ if(ST.diag&&ST.diag.ptSolo) return diagSalvarPt(); var d=ST.diag, ac=0, mat=d.qs.filter(function(q){return q.disc!=='Português';}), res={};
   for(var i=0;i<mat.length;i++){ var id=mat[i].t.id; res[id]=!!d.res[id]; if(d.res[id]){ ac++; var p=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); p['diag']=true; await saveProg(id,{acertos:p}); } }
   d.nota=Math.round(ac/mat.length*100); var obj={em:new Date().toISOString(),ano:diagAno(ST.me.ano),nota:d.nota,resultados:res};
   if(d.qs.some(function(q){return q.disc==='Português';})){ d.pt=ptDiagResumo(d.qs,d.res); obj.pt=d.pt; }
   await salvarDiag(obj); await addXP(20); diagFim(); }
-// nivelamento só de Português (4º ano): junta ao teste de Matemática que já existe, sem apagar nada dele
+// nivelamento só de Português (5º ano): junta ao teste de Matemática que já existe, sem apagar nada dele
 async function diagSalvarPt(){ var d=ST.diag; d.pt=ptDiagResumo(d.qs,d.res); var itens={}; d.qs.forEach(function(q){ if(d.res[q.key]!==undefined) itens[q.key]={ok:!!d.res[q.key],hab:q.hab}; }); d.pt.em=new Date().toISOString(); d.pt.itens=itens;
   var obj=Object.assign({},ST.me.diagnostico||{}); obj.pt=d.pt; obj.pt_solo=1; await salvarDiag(obj); await addXP(20); diagFim(); }
 function diagFimPt(){ var d=ST.diag, p=d.pt, ordem=['reforcar','parcial','sabe'], treinar=Object.keys(p.topicos).filter(function(id){return p.topicos[id]!=='sabe';});
@@ -4428,18 +3987,7 @@ function diagFimPt(){ var d=ST.diag, p=d.pt, ordem=['reforcar','parcial','sabe']
   if(treinar.length) hk+='<button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>';
   hk+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
   page({title:'Meu resultado',nav:'',body:hk}); }
-// assuntos do 4º ano da escada: o que acertou e o que treinar (errou ou não chegou)
-function niv4Temas(d){ var ok={}, ruim={}; d.qs.forEach(function(q){ if(!q.topic||!TBY[q.topic]) return; if(d.res[q.key]===true&&!ruim[q.topic]) ok[q.topic]=1; else { ruim[q.topic]=1; delete ok[q.topic]; } });
-  return {ok:Object.keys(ok).map(function(id){return TBY[id];}),ruim:Object.keys(ruim).map(function(id){return TBY[id];})}; }
-function diagFimEscada(){ var d=ST.diag, tm=niv4Temas(d), resp=d.qs.filter(function(q){return d.res[q.key]!==undefined;}), ac=resp.filter(function(q){return d.res[q.key];}).length;
-  var hk='<div class="jg-fim"><div class="jg-trofeu">'+(ac>=resp.length/2?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Você acertou <b>'+ac+'</b> '+(ac===1?'pergunta':'perguntas')+'! '+emojiRep('⭐',Math.min(ac,10))+'</p></div>';
-  if(d.parou) hk+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Por hoje está ótimo! 😊 As próximas a gente aprende juntos, com calma, nas aulas.</div></div>';
-  hk+='<h2>⭐ Você já sabe</h2>'+(tm.ok.length?'<div class="stack">'+tm.ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">'+(ac?'Você já sabe as contas mais básicas. Agora é subir os degraus! 💪':'Vamos descobrir juntos! 💪')+'</p>');
-  hk+='<h2>🎮 Para treinar com joguinhos</h2>'+(tm.ruim.length?'<div class="stack">'+tm.ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
-  if(!(ST.me.diagnostico&&ST.me.diagnostico.pt)) hk+='<a class="btn gold block jg-conferir" style="margin-top:12px" href="#/nivel-pt">📚 Agora o teste de Português!</a>';
-  hk+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
-  page({title:'Meu resultado',nav:'',body:hk}); }
-function diagFim(){ if(ST.diag&&ST.diag.ptSolo) return diagFimPt(); if(ST.diag&&ST.diag.escada) return diagFimEscada(); var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
+function diagFim(){ if(ST.diag&&ST.diag.ptSolo) return diagFimPt(); var d=ST.diag, ok=[], ruim=[]; d.qs.forEach(function(q){ if(q.disc==='Português') return; (d.res[q.t.id]?ok:ruim).push(q.t); });
   if(diagKid(ST.me.ano)){ var hk='<div class="jg-fim"><div class="jg-trofeu">'+(ok.length>=ruim.length?'🏆':'🌟')+'</div><h2>Parabéns, '+esc(primeiroNome(ST.me.nome))+'!</h2><p style="font-size:18px">Em Matemática, você já sabe <b>'+ok.length+' de '+(ok.length+ruim.length)+'</b> assuntos! '+emojiRep('⭐',ok.length)+'</p></div>';
     hk+='<h2>⭐ Você já sabe</h2>'+(ok.length?'<div class="stack">'+ok.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="badge ok">já sei</span></a>';}).join('')+'</div>':'<p class="muted">Vamos descobrir juntos! 💪</p>');
     hk+='<h2>🎮 Matemática para treinar com joguinhos</h2>'+(ruim.length?'<div class="stack">'+ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><b class="grow">'+t.nome+'</b><span class="jg-play">▶</span></a>';}).join('')+'</div><button class="btn gold block jg-conferir" style="margin-top:12px" data-a="diagPlano">📅 Montar meu plano de treino</button>':'<p class="muted">Nada! Você mandou muito bem! 🎉</p>');
@@ -4451,7 +3999,7 @@ function diagFim(){ if(ST.diag&&ST.diag.ptSolo) return diagFimPt(); if(ST.diag&&
   h+='<h2>📌 Precisa reforçar</h2>'+(ruim.length?'<div class="stack">'+ruim.map(function(t){return '<a class="item" style="text-decoration:none" href="#/assunto/'+t.id+'"><div class="grow"><b>'+t.nome+'</b><span class="small muted">'+t.ano+'</span></div><span class="badge bad">reforçar</span></a>';}).join('')+'</div><button class="btn gold block" style="margin-top:12px" data-a="diagPlano">Criar meu plano com esses assuntos</button>':'<p class="muted">Nada! Mandou muito bem. 🎉</p>');
   h+='<a class="btn primary block" style="margin-top:12px" href="#/inicio">Ir para o início</a>';
   page({title:'Resultado do nivelamento',nav:'',body:h}); }
-A.diagPlano=async function(el){ var d=ST.diag; var ruim=d.escada?niv4Temas(d).ruim.map(function(t){ return {topic_id:t.id,titulo:'Reforçar: '+t.nome}; }):d.qs.filter(function(q){return q.disc!=='Português'&&!d.res[q.t.id];}).map(function(q){ return {topic_id:q.t.id,titulo:'Reforçar: '+q.t.nome}; }); el.disabled=true;
+A.diagPlano=async function(el){ var d=ST.diag; var ruim=d.qs.filter(function(q){return q.disc!=='Português'&&!d.res[q.t.id];}).map(function(q){ return {topic_id:q.t.id,titulo:'Reforçar: '+q.t.nome}; }); el.disabled=true;
   if(d.pt) Object.keys(d.pt.topicos).forEach(function(id){ if(d.pt.topicos[id]==='reforcar'||d.ptSolo&&d.pt.topicos[id]==='parcial'){ var t=ptTopico(id); ruim.push({topic_id:null,titulo:'Português: '+(t?t.nome:id)}); } });
   var rows=ruim.map(function(q,k){ var x=hoje(); x.setDate(x.getDate()+k*2); return {student_id:ST.me.id,topic_id:q.topic_id,titulo:q.titulo,data:isoDate(x),feito:false,criado_por:ST.me.id}; });
   try{ await DB.ins('plan_items',rows); toast(rows.length+' tarefas no seu plano'); ST.diag=null; location.hash='#/plano'; }catch(e){ toast(erroMsg(e)); el.disabled=false; } };
@@ -4459,21 +4007,8 @@ function diagResumo(a){ var g=a.diagnostico, novo='<button class="btn sm ghost" 
   if(g&&g.pt_solo&&!g.ano&&!g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento de Matemática:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span>'+diagPtResumo(g)+'</div>';
   if(g&&!diagValido(a)) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">o teste anterior foi de outro ano'+(g.ano?' ('+esc(g.ano)+')':'')+'. '+esc(primeiroNome(a.nome))+' vai fazer o do '+esc(diagAno(a.ano))+' ao entrar no app.</span></div>';
   if(!g) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">ainda não fez (vai fazer o do '+esc(diagAno(a.ano))+' ao entrar)</span></div>'; if(g.pulado) return '<div class="card" style="margin-bottom:10px"><b>Nivelamento:</b> <span class="muted">pulou o teste</span><br>'+diagPtResumo(g)+novo+'</div>';
-  if(g.escada) return diagResumoEscada(g,novo);
   var r=g.resultados||{}, ok=[], ruim=[]; Object.keys(r).forEach(function(id){ if(TBY[id]) (r[id]?ok:ruim).push(TBY[id].nome); });
   return '<div class="card" style="margin-bottom:10px"><b>Nivelamento'+(g.ano?' do '+esc(g.ano):'')+(g.pt?' · Matemática':'')+': '+(g.nota||0)+'% de acerto</b> <span class="small muted">('+fmtData(g.em)+')</span>'+(ruim.length?'<p class="small" style="margin:6px 0 0"><b>Reforçar:</b> '+ruim.join(', ')+'</p>':'')+(ok.length?'<p class="small muted" style="margin:4px 0 0"><b>Já sabe:</b> '+ok.join(', ')+'</p>':'')+diagPtResumo(g)+novo+'</div>'; }
-// visão do professor da escada do 4º ano: em que degrau o aluno está e o que errou
-function diagResumoEscada(g,novo){ var it=g.itens||{}, nv=g.niveis||{}, errou=[], acertou=[], nao=[];
-  NIV4.forEach(function(q){ var v=it[q.key], txt=esc(q.tit)+' <span class="muted">('+esc(q.nivel)+')</span>'; if(v===true) acertou.push(txt); else if(v===false) errou.push(txt); else nao.push(esc(q.tit)); });
-  var linha=NIV4_NIVEIS.map(function(n){ var c=nv[n]||[0,0]; return '<span style="white-space:nowrap">'+esc(n)+': <b>'+c[0]+'/'+c[1]+'</b>'+(c[1]&&c[0]===c[1]?' ✅':'')+'</span>'; }).join(' · ');
-  return '<div class="card" style="margin-bottom:10px"><b>Nivelamento do 4º ano (escada): '+(g.acertos||0)+' de '+(g.total||NIV4.length)+' acertos</b> <span class="small muted">('+fmtData(g.em)+')</span>'
-    +'<p style="margin:8px 0 0"><b>Está firme até:</b> '+(g.firme?esc(g.firme):'<span class="muted">ainda não firmou o 1º ano</span>')+'</p>'
-    +'<p class="small" style="margin:6px 0 0">'+linha+'</p>'
-    +(g.parou?'<p class="small muted" style="margin:6px 0 0">Parou na pergunta '+g.parou+' de '+NIV4.length+' ('+NIV4_PARA+' seguidas sem acertar).</p>':'')
-    +(errou.length?'<p class="small" style="margin:6px 0 0"><b>Errou:</b> '+errou.join('; ')+'</p>':'')
-    +(acertou.length?'<p class="small muted" style="margin:4px 0 0"><b>Acertou:</b> '+acertou.join('; ')+'</p>':'')
-    +(nao.length?'<p class="small muted" style="margin:4px 0 0"><b>Não chegou:</b> '+nao.join('; ')+'</p>':'')
-    +diagPtResumo(g)+novo+'</div>'; }
 function diagPtResumo(g){ var p=g&&g.pt; if(!p) return ''; var grupos={sabe:[],parcial:[],reforcar:[]};
   Object.keys(p.topicos||{}).forEach(function(id){ var t=ptTopico(id), nm=t?t.nome:id, f=(p.falhas||{})[id]; grupos[p.topicos[id]].push(esc(nm)+(f&&p.topicos[id]==='parcial'?' <span class="muted">(errou: '+esc(f.join(', '))+')</span>':'')); });
   return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b>Português: '+p.acertos+' de '+p.total+' ('+p.nota+'%)</b>'+(p.em?' <span class="small muted">('+fmtData(p.em)+')</span>':'')+(grupos.reforcar.length?'<p class="small" style="margin:6px 0 0"><b>🌱 Reforçar:</b> '+grupos.reforcar.join(', ')+'</p>':'')+(grupos.parcial.length?'<p class="small" style="margin:4px 0 0"><b>🌤️ Mais ou menos:</b> '+grupos.parcial.join('; ')+'</p>':'')+(grupos.sabe.length?'<p class="small muted" style="margin:4px 0 0"><b>⭐ Já sabe:</b> '+grupos.sabe.join(', ')+'</p>':'')+'</div>'; }
@@ -4580,27 +4115,15 @@ async function boot(){
   try{ var st=await fetch('/api/setup').then(function(r){return r.json();}); if(st.precisaSetup) return screenSetup(); }catch(e){}
   screenLogin();
 }
-/* ================= JOGOS DO 4º ANO (Matemática e Português) =================
-   Rodadas curtas, mascote, estrelas e confete. Em Matemática os acertos contam no progresso
+/* ================= JOGOS (Português do 5º ano: Gêneros curtos) =================
+   Rodadas curtas, mascote, estrelas e confete. Em Matemática os acertos contariam no progresso
    do assunto (chaves "j:..." em progress.acertos); em Português dão só XP. */
 var JG_R = 5;
 var MASCOTE = '🦉';
 var JG_OK = ['Isso aí! 🎉','Mandou bem! 🌟','Uau, acertou! 🚀','Craque! 🏆','Perfeito! 💪','Arrasou! ✨'];
 var JG_ERR = ['Quase! Vamos ver juntos 🦉','Opa! Bora entender 💡','Não foi dessa vez, mas você aprende! 🌱','Hmm, quase lá! Olha só 👇'];
 
-/* ---------- números por extenso (até 99.999) ---------- */
-var EXT_U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
-var EXT_D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
-var EXT_C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
-function ext999(x){ if(!x) return ''; if(x===100) return 'cem'; var c=Math.floor(x/100), r=x%100, p=[]; if(c) p.push(EXT_C[c]); if(r){ if(r<20) p.push(EXT_U[r]); else p.push(EXT_D[Math.floor(r/10)]+(r%10?' e '+EXT_U[r%10]:'')); } return p.join(' e '); }
-function extenso(N){ if(!N) return 'zero'; var mil=Math.floor(N/1000), r=N%1000, s=mil?(mil===1?'mil':ext999(mil)+' mil'):''; if(r) s+=(s?(r<100||r%100===0?' e ':' '):'')+ext999(r); return s; }
-
 /* ---------- utilidades ---------- */
-var CASAS=[{v:10000,n:'dezena de milhar',np:'dezenas de milhar',c:'#7E57C2',s:'DM'},{v:1000,n:'unidade de milhar',np:'unidades de milhar',c:'#1E88E5',s:'UM'},{v:100,n:'centena',np:'centenas',c:'#43A047',s:'C'},{v:10,n:'dezena',np:'dezenas',c:'#FB8C00',s:'D'},{v:1,n:'unidade',np:'unidades',c:'#E53935',s:'U'}];
-function digitos5(x){ var s=String(x); while(s.length<5) s='0'+s; return s.split('').map(Number); }
-function falaCasas(x){ var d=digitos5(x), f=[]; d.forEach(function(q,i){ if(q) f.push(q+' '+(q>1?CASAS[i].np:CASAS[i].n)); }); return f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:(f[0]||'zero'); }
-function parcelas(x){ var d=digitos5(x), p=[]; d.forEach(function(q,i){ if(q) p.push(n(q*CASAS[i].v)); }); return p; }
-function cents(v){ return money(v/100); }
 function stripTxt(h){ return String(h).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); }
 // alternativas: certa + até 3 erradas sem repetir, embaralhadas
 function mkEsc(r,o){
@@ -4610,208 +4133,7 @@ function mkEsc(r,o){
 }
 function emojiRep(e,q){ var s=''; for(var i=0;i<q;i++) s+=e; return s; }
 
-/* ---------- desenhos (SVG) ---------- */
-function svgPizza(nn,pint,click,size,cor){
-  var h='<svg viewBox="0 0 200 200" width="'+(size||190)+'" height="'+(size||190)+'" class="jg-svg" role="img" aria-label="Pizza dividida em '+nn+' pedaços iguais"><circle cx="100" cy="100" r="96" fill="#E8B46A"/>';
-  for(var i=0;i<nn;i++){ var on=pint&&pint[i], fill=on?(cor||'#F4511E'):'#FFF3D1';
-    if(nn===1){ h+='<circle cx="100" cy="100" r="86" fill="'+fill+'" stroke="#B9772F" stroke-width="3"'+(click?' data-a="jgFatia" data-v="0" style="cursor:pointer"':'')+'/>'; continue; }
-    var a0=i/nn*2*Math.PI-Math.PI/2, a1=(i+1)/nn*2*Math.PI-Math.PI/2, x0=100+86*Math.cos(a0), y0=100+86*Math.sin(a0), x1=100+86*Math.cos(a1), y1=100+86*Math.sin(a1);
-    h+='<path d="M100 100 L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A86 86 0 '+((a1-a0)>Math.PI?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="'+fill+'" stroke="#B9772F" stroke-width="3"'+(click?' data-a="jgFatia" data-v="'+i+'" style="cursor:pointer"':'')+'/>';
-    if(on){ var am=(a0+a1)/2; h+='<circle cx="'+(100+52*Math.cos(am)).toFixed(1)+'" cy="'+(100+52*Math.sin(am)).toFixed(1)+'" r="7" fill="#B71C1C" pointer-events="none"/>'; } }
-  return h+'</svg>';
-}
-function svgBarra(nn,pint){ var w=220/nn, h='<svg viewBox="0 0 230 70" width="210" height="64" class="jg-svg" role="img" aria-label="Barra dividida em '+nn+' partes iguais">';
-  for(var i=0;i<nn;i++) h+='<rect x="'+(5+i*w).toFixed(1)+'" y="8" width="'+w.toFixed(1)+'" height="54" rx="4" fill="'+(i<pint?'#6D4C41':'#D7CCC8')+'" stroke="#4E342E" stroke-width="2"/>';
-  return h+'</svg>'; }
-function svgRelogio(hh,mm,size){
-  var h='<svg viewBox="0 0 200 200" width="'+(size||200)+'" height="'+(size||200)+'" class="jg-svg" role="img" aria-label="Relógio de ponteiros"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#0E1B3D" stroke-width="7"/>';
-  for(var k=0;k<60;k++){ var a=k*6*Math.PI/180, r1=k%5?84:78; h+='<line x1="'+(100+r1*Math.sin(a)).toFixed(1)+'" y1="'+(100-r1*Math.cos(a)).toFixed(1)+'" x2="'+(100+88*Math.sin(a)).toFixed(1)+'" y2="'+(100-88*Math.cos(a)).toFixed(1)+'" stroke="#0E1B3D" stroke-width="'+(k%5?1.5:3)+'"/>'; }
-  for(var q=1;q<=12;q++){ var b=q*30*Math.PI/180; h+='<text x="'+(100+64*Math.sin(b)).toFixed(1)+'" y="'+(100-64*Math.cos(b)+7).toFixed(1)+'" text-anchor="middle" font-size="19" font-weight="800" fill="#0E1B3D">'+q+'</text>'; }
-  var ah=((hh%12)+mm/60)*30*Math.PI/180, am=mm*6*Math.PI/180;
-  h+='<line x1="100" y1="100" x2="'+(100+44*Math.sin(ah)).toFixed(1)+'" y2="'+(100-44*Math.cos(ah)).toFixed(1)+'" stroke="#0E1B3D" stroke-width="9" stroke-linecap="round"/>';
-  h+='<line x1="100" y1="100" x2="'+(100+72*Math.sin(am)).toFixed(1)+'" y2="'+(100-72*Math.cos(am)).toFixed(1)+'" stroke="#1E88E5" stroke-width="6" stroke-linecap="round"/>';
-  return h+'<circle cx="100" cy="100" r="7" fill="#FFC93C" stroke="#0E1B3D" stroke-width="2"/></svg>';
-}
-function hhmm4(h,m){ return h+'h'+(m?String(m).padStart(2,'0'):''); }
-function svgGrafico(cats){
-  var mx=Math.max.apply(null,cats.map(function(c){return c.v;})), top=Math.max(4,Math.ceil(mx/2)*2), W=300, H=210, bw=Math.min(54,180/cats.length), gap=(W-50-bw*cats.length)/(cats.length+1);
-  var h='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:340px" class="jg-svg" role="img" aria-label="Gráfico de barras">';
-  for(var y=0;y<=top;y+=2){ var py=170-y/top*150; h+='<line x1="36" y1="'+py+'" x2="'+W+'" y2="'+py+'" stroke="#DDE3F0"/><text x="30" y="'+(py+4)+'" text-anchor="end" font-size="12" fill="#55627F">'+y+'</text>'; }
-  var cores=['#1E88E5','#E53935','#43A047','#FB8C00','#7E57C2'];
-  cats.forEach(function(c,i){ var x=40+gap+i*(bw+gap), bh=c.v/top*150; h+='<rect x="'+x.toFixed(1)+'" y="'+(170-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="5" fill="'+cores[i%5]+'"/><text x="'+(x+bw/2).toFixed(1)+'" y="196" text-anchor="middle" font-size="20">'+c.e+'</text>'; });
-  return h+'<line x1="36" y1="170" x2="'+W+'" y2="170" stroke="#0E1B3D" stroke-width="2"/></svg>';
-}
-var CORES_BOLA={vermelha:'#E53935',azul:'#1E88E5',verde:'#43A047',amarela:'#FDD835'};
-function svgSaco(cont){
-  var bolas=[]; Object.keys(cont).forEach(function(c){ for(var i=0;i<cont[c];i++) bolas.push(CORES_BOLA[c]); });
-  var h='<svg viewBox="0 0 220 190" width="210" height="182" class="jg-svg" role="img" aria-label="Saco com bolinhas"><path d="M40 50 Q30 180 110 182 Q190 180 180 50 Z" fill="#D7B98E" stroke="#8D6E63" stroke-width="4"/><path d="M60 50 Q110 30 160 50" fill="none" stroke="#8D6E63" stroke-width="6"/>';
-  bolas.forEach(function(c,i){ var col=i%6, lin=Math.floor(i/6); h+='<circle cx="'+(62+col*19+(lin%2)*9)+'" cy="'+(160-lin*20)+'" r="9" fill="'+c+'" stroke="#0005" stroke-width="1.5"/>'; });
-  return h+'</svg>';
-}
-function svgMalha(cols,rows,cel){
-  var s=26, h='<svg viewBox="0 0 '+(cols*s+4)+' '+(rows*s+4)+'" width="100%" style="max-width:'+(cols*s+4)+'px" class="jg-svg" role="img" aria-label="Malha quadriculada">';
-  for(var y=0;y<rows;y++) for(var x=0;x<cols;x++) h+='<rect x="'+(2+x*s)+'" y="'+(2+y*s)+'" width="'+s+'" height="'+s+'" fill="'+(cel[x+','+y]?'#64B5F6':'#fff')+'" stroke="#90A4AE"/>';
-  return h+'</svg>';
-}
-function svgForma(t){ var p={triângulo:'100,15 185,165 15,165',quadrado:'30,20 170,20 170,160 30,160',retângulo:'10,45 190,45 190,145 10,145',pentágono:'100,12 185,75 152,170 48,170 15,75',hexágono:'55,15 145,15 190,95 145,175 55,175 10,95'}[t];
-  return '<svg viewBox="0 0 200 190" width="170" height="160" class="jg-svg" role="img" aria-label="Figura">'+(t==='círculo'?'<circle cx="100" cy="95" r="80" fill="#FFC93C" stroke="#0E1B3D" stroke-width="5"/>':'<polygon points="'+p+'" fill="#FFC93C" stroke="#0E1B3D" stroke-width="5" stroke-linejoin="round"/>')+'</svg>'; }
-function svgSolido(t){ var L='stroke="#0E1B3D" stroke-width="4" stroke-linejoin="round"', D='stroke="#0E1B3D" stroke-width="2.5" stroke-dasharray="6 5" fill="none"', h='<svg viewBox="0 0 200 190" width="170" height="160" class="jg-svg" role="img" aria-label="Sólido">';
-  if(t==='cubo') h+='<polygon points="40,70 140,70 140,170 40,170" fill="#81D4FA" '+L+'/><polygon points="40,70 80,30 180,30 140,70" fill="#B3E5FC" '+L+'/><polygon points="140,70 180,30 180,130 140,170" fill="#4FC3F7" '+L+'/>';
-  else if(t==='prisma') h+='<polygon points="30,160 80,160 55,100" fill="#FFCC80" '+L+'/><polygon points="55,100 135,60 160,120 80,160" fill="#FFE0B2" '+L+'/><polygon points="80,160 160,120 135,60" fill="none" '+L+'/><line x1="30" y1="160" x2="110" y2="120" '+D+'/><line x1="110" y1="120" x2="160" y2="120" '+D+'/><line x1="110" y1="120" x2="135" y2="60" '+D+'/>';
-  else if(t==='pirâmide') h+='<polygon points="30,150 130,150 170,115" fill="none" '+L+'/><polygon points="100,20 30,150 130,150" fill="#A5D6A7" '+L+'/><polygon points="100,20 130,150 170,115" fill="#81C784" '+L+'/><line x1="30" y1="150" x2="70" y2="115" '+D+'/><line x1="70" y1="115" x2="170" y2="115" '+D+'/><line x1="100" y1="20" x2="70" y2="115" '+D+'/>';
-  else if(t==='esfera') h+='<circle cx="100" cy="95" r="75" fill="#F48FB1" '+L+'/><ellipse cx="100" cy="95" rx="75" ry="22" fill="none" stroke="#0E1B3D" stroke-width="2.5" stroke-dasharray="6 5"/>';
-  else if(t==='cilindro') h+='<rect x="45" y="40" width="110" height="115" fill="#CE93D8" stroke="none"/><line x1="45" y1="40" x2="45" y2="155" '+L+'/><line x1="155" y1="40" x2="155" y2="155" '+L+'/><ellipse cx="100" cy="155" rx="55" ry="17" fill="#CE93D8" '+L+'/><ellipse cx="100" cy="40" rx="55" ry="17" fill="#E1BEE7" '+L+'/>';
-  return h+'</svg>'; }
-function svgRetas(t){ var h='<svg viewBox="0 0 200 160" width="190" height="150" class="jg-svg" role="img" aria-label="Duas retas">', L=' stroke-width="6" stroke-linecap="round"';
-  if(t==='paralelas') h+='<line x1="15" y1="50" x2="185" y2="50" stroke="#1E88E5"'+L+'/><line x1="15" y1="110" x2="185" y2="110" stroke="#E53935"'+L+'/>';
-  else if(t==='perpendiculares') h+='<line x1="20" y1="80" x2="180" y2="80" stroke="#1E88E5"'+L+'/><line x1="100" y1="10" x2="100" y2="150" stroke="#E53935"'+L+'/><polyline points="100,62 118,62 118,80" fill="none" stroke="#0E1B3D" stroke-width="3"/>';
-  else h+='<line x1="20" y1="140" x2="180" y2="20" stroke="#1E88E5"'+L+'/><line x1="20" y1="60" x2="180" y2="110" stroke="#E53935"'+L+'/>';
-  return h+'</svg>'; }
-function svgAngulo(t){ var a={reto:90,agudo:45,obtuso:130}[t]*Math.PI/180, h='<svg viewBox="0 0 200 160" width="190" height="150" class="jg-svg" role="img" aria-label="Ângulo"><line x1="40" y1="130" x2="185" y2="130" stroke="#0E1B3D" stroke-width="6" stroke-linecap="round"/>';
-  var x=40+120*Math.cos(a), y=130-120*Math.sin(a); h+='<line x1="40" y1="130" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#0E1B3D" stroke-width="6" stroke-linecap="round"/>';
-  h+=t==='reto'?'<polyline points="40,108 62,108 62,130" fill="none" stroke="#E53935" stroke-width="4"/>':'<path d="M70 130 A30 30 0 0 0 '+(40+30*Math.cos(a)).toFixed(1)+' '+(130-30*Math.sin(a)).toFixed(1)+'" fill="none" stroke="#E53935" stroke-width="4"/>';
-  return h+'</svg>'; }
-function svgSimetria(t){ var h='<svg viewBox="0 0 200 180" width="180" height="162" class="jg-svg" role="img" aria-label="Figura com uma linha">', F=' fill="#FFC93C" stroke="#0E1B3D" stroke-width="4" stroke-linejoin="round"', ax='<line x1="100" y1="5" x2="100" y2="175" stroke="#E53935" stroke-width="3" stroke-dasharray="8 6"/>';
-  if(t==='coracao') h+='<path d="M100 160 C30 110 20 60 55 40 C78 28 95 42 100 58 C105 42 122 28 145 40 C180 60 170 110 100 160 Z"'+F+'/>'+ax;
-  else if(t==='isosceles') h+='<polygon points="100,15 175,160 25,160"'+F+'/>'+ax;
-  else if(t==='casinha') h+='<polygon points="100,15 175,75 175,165 25,165 25,75"'+F+'/>'+ax;
-  else if(t==='letraL') h+='<polygon points="45,15 95,15 95,120 170,120 170,165 45,165"'+F+'/>'+ax;
-  else if(t==='torto') h+='<polygon points="40,160 170,160 70,25"'+F+'/>'+ax;
-  else h+='<polygon points="20,40 140,40 180,140 60,140"'+F+'/>'+ax;
-  return h+'</svg>'; }
-function svgBalanca(esq,dir){ return '<svg viewBox="0 0 300 170" width="100%" style="max-width:320px" class="jg-svg" role="img" aria-label="Balança equilibrada"><polygon points="150,70 125,160 175,160" fill="#8D6E63"/><line x1="30" y1="70" x2="270" y2="70" stroke="#5D4037" stroke-width="8" stroke-linecap="round"/><line x1="60" y1="70" x2="60" y2="95" stroke="#5D4037" stroke-width="3"/><line x1="240" y1="70" x2="240" y2="95" stroke="#5D4037" stroke-width="3"/><rect x="5" y="95" width="115" height="44" rx="12" fill="#FFE7A3" stroke="#C79100" stroke-width="3"/><rect x="180" y="95" width="115" height="44" rx="12" fill="#B3E5FC" stroke="#0288D1" stroke-width="3"/><text x="62" y="125" text-anchor="middle" font-size="22" font-weight="900" fill="#0E1B3D">'+esq+'</text><text x="238" y="125" text-anchor="middle" font-size="22" font-weight="900" fill="#0E1B3D">'+dir+'</text></svg>'; }
-
-/* ---------- passos das contas ---------- */
-var NOME_COL=['unidades','dezenas','centenas','milhares'];
-function passosSoma(a,b){ var da=String(a).split('').reverse(), db=String(b).split('').reverse(), vai=0, out=[];
-  for(var i=0;i<Math.max(da.length,db.length);i++){ var x=+(da[i]||0), y=+(db[i]||0), s=x+y+vai; out.push(NOME_COL[i][0].toUpperCase()+NOME_COL[i].slice(1)+': '+x+' + '+y+(vai?' + 1 (que foi)':'')+' = '+s+(s>=10?' → fica '+(s%10)+' e vai 1':'')); vai=s>=10?1:0; }
-  if(vai) out.push('Sobrou 1 que vai para a próxima casa.'); out.push('Resultado: '+n(a+b)+' 🎉'); return out; }
-function passosSub(a,b){ var da=String(a).split('').reverse().map(Number), db=String(b).split('').reverse().map(Number), out=[], emp=0;
-  for(var i=0;i<da.length;i++){ var x=da[i]-emp, y=db[i]||0, nm=NOME_COL[i][0].toUpperCase()+NOME_COL[i].slice(1), pre=emp?'(ficou '+x+' porque emprestou) ':'';
-    if(x<0){ out.push(nm+': era 0, então troca 1 da casa ao lado (vira 10) e já deu 1 para a direita → fica 9: 9 − '+y+' = '+(9-y)); emp=1; continue; }
-    if(x<y){ out.push(nm+': '+pre+x+' − '+y+' não dá → troca 1 da casa ao lado: '+(x+10)+' − '+y+' = '+(x+10-y)); emp=1; }
-    else { if(i>=db.length&&!emp){ out.push(nm+': desce o '+x+'.'); } else out.push(nm+': '+pre+x+' − '+y+' = '+(x-y)); emp=0; } }
-  out.push('Resultado: '+n(a-b)+' 🎉'); return out; }
-function contaArmada(a,b,op){ var w=Math.max(String(a).length,String(b).length)+2, pad=function(s){ s=String(s); while(s.length<w) s=' '+s; return s; };
-  return '<pre class="jg-conta">'+pad(a)+'\n'+op+pad(b).slice(1)+'\n'+'─'.repeat(w)+'</pre>'; }
-
-/* ================= GERADORES — MATEMÁTICA ================= */
-function genMonteNum(r,k){ var x; do{ x=(k<2?0:r.i(1,6))*10000+r.i(k<2?1:0,6)*1000+r.i(0,6)*100+r.i(0,6)*10+r.i(0,6); }while(x<1000);
-  return {alvo:x,perg:k<3?'Monte o número <b class="jg-big">'+n(x)+'</b> com os blocos!':'Monte o número que se lê assim: <b>'+extenso(x)+'</b>',exp:['Separe por casas: '+falaCasas(x)+'.','Cada bloco vale o número escrito nele.','Juntando: '+parcelas(x).join(' + ')+' = '+n(x)+'.']}; }
-function genFabrica(r,k){ var x; do{ x=r.i(1,5)*10000+r.i(0,6)*1000+r.i(0,6)*100+r.i(0,6)*10+r.i(0,6); }while(!(x%1000));
-  return {alvo:x,perg:k%2?'Monte o número que tem <b>'+falaCasas(x)+'</b>.':'Monte o número <b>'+parcelas(x).join(' + ')+'</b>.',exp:['Coloque cada pedaço na sua casa: '+falaCasas(x)+'.','Casa vazia fica com zero.','O número é '+n(x)+'.']}; }
-function genMaior(r,k){ var a=r.i(1000,99999), b, menor=k%2===1;
-  if(k>=2){ var s=String(a), pos=Math.min(s.length-1,r.i(1,3)), arr=s.split(''); var d=+arr[pos]; arr[pos]=String(d===9?d-r.i(1,3):(d===0?d+r.i(1,3):(r.f()<.5?d+1:d-1))); b=+arr.join(''); } else { do{ b=r.i(1000,99999); }while(b===a); }
-  if(a===b) b=a+1; var M=Math.max(a,b), m=Math.min(a,b), sa=String(M), sb=String(m), msg;
-  if(sa.length!==sb.length) msg=n(M)+' tem mais algarismos que '+n(m)+', então é maior.';
-  else { var i=0; while(sa[i]===sb[i]) i++; msg=(i?'As primeiras casas são iguais. ':'')+'Na casa das '+CASAS[5-sa.length+i].np+', '+sa[i]+' é maior que '+sb[i]+'.'; }
-  return mkEsc(r,{visual:'',perg:'Toque no número <b>'+(menor?'MENOR 🐭':'MAIOR 🐘')+'</b>',certa:n(menor?m:M),erradas:[n(menor?M:m)],max:2,cols:2,exp:['Compare da esquerda para a direita.',msg,'Então o '+(menor?'menor':'maior')+' é '+n(menor?m:M)+'.']}); }
-function genDesmonta(r,k){ var x; do{ x=r.i(1,9)*10000+r.i(0,9)*1000+r.i(0,9)*100+r.i(0,9)*10+r.i(1,9); }while(parcelas(x).length<3);
-  var p=parcelas(x).map(function(s){return +s.replace(/\./g,'');}), errs=[];
-  var j=r.i(0,p.length-1), e1=p.slice(); e1[j]=e1[j]>=10?e1[j]/10:e1[j]*10; errs.push(e1.map(function(v){return n(v);}).join(' + '));
-  var e2=p.slice(); e2[0]=e2[0]/10; errs.push(e2.map(function(v){return n(v);}).join(' + '));
-  var e3=p.slice(); e3[p.length-1]=e3[p.length-1]*10; errs.push(e3.map(function(v){return n(v);}).join(' + '));
-  return mkEsc(r,{visual:'<div class="jg-big jg-center">'+n(x)+'</div>',perg:'Qual é o jeito <b>certo</b> de desmontar este número? 🔧',certa:p.map(function(v){return n(v);}).join(' + '),erradas:errs,exp:['O número '+n(x)+' tem '+falaCasas(x)+'.','Cada algarismo vale conforme a casa.','Desmontado: '+parcelas(x).join(' + ')+'.']}); }
-function genSoma(r,k){ var dig=k<2?2:(k<4?3:4), a, b; do{ a=r.i(Math.pow(10,dig-1),Math.pow(10,dig)-1); b=r.i(Math.pow(10,dig-1),Math.pow(10,dig)-1); }while((a%10)+(b%10)<10||a+b>=10000);
-  return {visual:contaArmada(a,b,'+'),perg:'Quanto dá <b>'+n(a)+' + '+n(b)+'</b>? Digite e aperte ✓',resp:String(a+b),respTxt:n(a+b),exp:passosSoma(a,b)}; }
-function genSub(r,k){ var dig=k<2?2:(k<4?3:4), a, b; do{ a=r.i(Math.pow(10,dig-1),Math.pow(10,dig)-1); b=r.i(Math.pow(10,dig-1),a); }while((a%10)>=(b%10)||a===b);
-  return {visual:contaArmada(a,b,'−'),perg:'Quanto dá <b>'+n(a)+' − '+n(b)+'</b>? Digite e aperte ✓',resp:String(a-b),respTxt:n(a-b),exp:passosSub(a,b)}; }
-function genTab(r,k){ var a,b;
-  if(k<3){ a=r.i(2,9); b=r.i(2,10); var dica=a===2?'Vezes 2 é o dobro: '+b+' + '+b+'.':a===5?'Vezes 5 é a metade de vezes 10: '+(b*10)+' ÷ 2.':a===9?'Vezes 9 é vezes 10 menos uma vez: '+(b*10)+' − '+b+'.':a===4?'Vezes 4 é o dobro do dobro: '+b+' → '+(2*b)+' → '+(4*b)+'.':'Conte de '+a+' em '+a+' até '+b+' vezes.';
-    return {visual:'<div class="jg-big jg-center">'+a+' × '+b+'</div>',perg:'Quanto é <b>'+a+' × '+b+'</b>?',resp:String(a*b),exp:[dica,a+' × '+b+' = '+(a*b)+' 🎉']}; }
-  if(k===3){ b=r.i(11,49); a=r.p([2,3]); return {visual:'<div class="jg-big jg-center">'+(a===2?'dobro':'triplo')+' de '+b+'</div>',perg:'Qual é o <b>'+(a===2?'dobro':'triplo')+'</b> de '+b+'?',resp:String(a*b),exp:[(a===2?'Dobro':'Triplo')+' é vezes '+a+'.','Separe: '+(b-b%10)+' × '+a+' = '+((b-b%10)*a)+' e '+(b%10)+' × '+a+' = '+((b%10)*a)+'.','Junte: '+(a*b)+'.']}; }
-  a=r.i(12,49); b=r.i(3,6); return {visual:contaArmada(a,b,'×'),perg:'Quanto é <b>'+a+' × '+b+'</b>?',resp:String(a*b),exp:['Unidades: '+(a%10)+' × '+b+' = '+((a%10)*b)+(((a%10)*b)>=10?' → fica '+((a%10)*b%10)+' e vai '+Math.floor((a%10)*b/10):''),'Dezenas: '+Math.floor(a/10)+' × '+b+' = '+(Math.floor(a/10)*b)+(((a%10)*b)>=10?' + '+Math.floor((a%10)*b/10)+' = '+(Math.floor(a/10)*b+Math.floor((a%10)*b/10)):''),'Resultado: '+(a*b)+' 🎉']}; }
-var JG_FRUTAS=['🍎','🍓','🍌','🧁','⚽','🌟','🐟','🍪'];
-function genGrupos(r,k){ var g=r.i(2,k<2?3:5), m=r.i(2,k<2?4:6), e=r.p(JG_FRUTAS), v='<div class="jg-grupos">';
-  for(var i=0;i<g;i++) v+='<div class="jg-grupo">'+emojiRep(e,m)+'</div>';
-  return mkEsc(r,{visual:v+'</div>',perg:'Quantos '+e+' há ao todo?',certa:String(g*m),erradas:[String(g+m),String(g*m+m),String(g*m-1),String(g*m+2)],cols:2,exp:['São '+g+' grupos com '+m+' '+e+' em cada.','Grupos iguais → multiplicação: '+g+' × '+m+'.','Total: '+(g*m)+' '+e]}); }
-var DOCES=['🍬','🍪','🍓','🧁','🍭'];
-function genRepartir(r,k){ var p=r.i(2,k<2?3:5), q=r.i(2,k<2?4:6), resto=k>=2?r.i(k===2?1:0,p-1):0, tot=p*q+resto, e=r.p(DOCES);
-  return {total:tot,pratos:p,e:e,perg:'Reparta os <b>'+tot+'</b> '+e+' entre <b>'+p+'</b> pratos. Todos os pratos com a <b>mesma quantidade</b>!',exp:['Cada prato ficou com '+q+' '+e+'.',(resto?'Sobrou '+resto+' (não dava para dar mais um para cada).':'Não sobrou nada!'),'Na conta: '+tot+' ÷ '+p+' = '+q+(resto?' e resto '+resto:'')+'.']}; }
-function genDiv(r,k){ var d=r.i(2,k<2?5:9), q=r.i(2,k<2?6:10);
-  if(k<3) return {visual:'<div class="jg-big jg-center">'+(d*q)+' ÷ '+d+'</div>',perg:'Reparta <b>'+(d*q)+'</b> figurinhas entre <b>'+d+'</b> amigos. Quantas cada um ganha?',resp:String(q),exp:['Pergunte: '+d+' vezes quanto dá '+(d*q)+'?',d+' × '+q+' = '+(d*q)+'.','Cada amigo ganha '+q+' 🎉']};
-  var rs=r.i(1,d-1), tot=d*q+rs; return {visual:'<div class="jg-big jg-center">'+tot+' ÷ '+d+'</div>',perg:'Reparta <b>'+tot+'</b> balas entre <b>'+d+'</b> crianças, todas iguais. Quantas <b>sobram</b>?',resp:String(rs),exp:['Maior número da tabuada do '+d+' que cabe em '+tot+': '+d+' × '+q+' = '+(d*q)+'.','Cada criança ganha '+q+'.','Sobram '+tot+' − '+(d*q)+' = '+rs+'. O resto é sempre menor que '+d+'.']}; }
-function genPizza(r,k){ var partes, pintar, den;
-  if(k===0){ partes=r.p([2,3,4]); pintar=1; den=partes; } else if(k<3){ partes=r.p([5,6,8,10]); pintar=1; den=partes; }
-  else { var op=r.p([[2,8],[4,8],[2,6],[3,6],[2,4],[5,10]]); den=op[0]; partes=op[1]; pintar=partes/den; }
-  return {partes:partes,pintar:pintar,perg:'Toque nos pedaços e pinte <b>'+F(1,den)+'</b> da pizza 🍕',exp:pintar===1?['A pizza tem '+partes+' pedaços iguais.',F(1,den)+' é <b>um</b> desses pedaços.','Pinte 1 pedaço.']:['A pizza tem '+partes+' pedaços iguais.',F(1,den)+' quer dizer: divida em '+den+' partes iguais e pegue 1.',partes+' ÷ '+den+' = '+pintar+'. Então pinte '+pintar+' pedaços.']}; }
-function genPedaco(r,k){ if(k<3){ var ds=r.sh([2,3,4,5,6,8,10]).slice(0,2), a=ds[0], b=ds[1], mai=Math.min(a,b);
-    return mkEsc(r,{visual:'<div class="jg-row2"><div class="jg-center">'+svgBarra(a,1)+'<div>'+F(1,a)+'</div></div><div class="jg-center">'+svgBarra(b,1)+'<div>'+F(1,b)+'</div></div></div>',perg:'Qual pedaço de chocolate é <b>MAIOR</b>? 🍫',certa:F(1,mai),erradas:[F(1,Math.max(a,b))],max:2,cols:2,exp:['A mesma barra foi dividida em '+a+' e em '+b+' partes.','Quanto mais partes, menor fica cada pedaço.','Então '+F(1,mai)+' é maior.']}); }
-  var nn=r.p([3,4,5,6,8]); var pin={}; pin[r.i(0,nn-1)]=1;
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgPizza(nn,pin,false,170)+'</div>',perg:'Que fração da pizza está pintada?',certa:F(1,nn),erradas:[F(1,nn+1),F(1,nn-1),F(1,nn+2)],cols:2,exp:['Conte os pedaços: são '+nn+' iguais.','Só 1 está pintado.','A fração é '+F(1,nn)+'.']}); }
-var ITENS=[['🍦','um sorvete'],['🧃','um suco'],['✏️','um lápis'],['📒','um caderno'],['🍫','um chocolate'],['🧸','um ursinho'],['🎈','um balão'],['🍿','uma pipoca']];
-function genMercado(r,k){ var it=r.p(ITENS), v;
-  if(k<2) v=r.i(2,15)*100; else if(k<4) v=r.i(1,12)*100+50; else v=r.i(1,9)*100+r.p([25,75,10,35,60,85]);
-  return {valor:v,item:it,perg:'Pague <b>exatinho</b>: '+it[0]+' '+it[1]+' custa <b>'+cents(v)+'</b>',exp:['O preço é '+cents(v)+': '+Math.floor(v/100)+' reais e '+(v%100)+' centavos.','Primeiro junte os reais com notas e moedas de real.','Depois junte os centavos com as moedinhas.']}; }
-function genTroco(r,k){ var it=r.p(ITENS), v=k<2?r.i(2,9)*100:r.i(1,18)*100+r.p([50,25,75,90]), nota=[500,1000,2000,5000].filter(function(x){return x>v;})[0], t=nota-v;
-  return mkEsc(r,{visual:'<div class="jg-center jg-big">'+it[0]+' '+cents(v)+'</div>',perg:'Você comprou '+it[1]+' e pagou com uma nota de <b>'+cents(nota)+'</b> 💵. Qual é o troco?',certa:cents(t),erradas:[cents(t+100),cents(Math.max(5,t-100)),cents(t+50),cents(v)],cols:2,exp:['Conte para cima, como o caixa: de '+cents(v)+' até '+cents(nota)+'.','Falta '+cents(t)+'.','Confira: '+cents(v)+' + '+cents(t)+' = '+cents(nota)+'.']}); }
-var PADROES=[['🍎','🍌'],['🐶','🐱','🐭'],['⭐','⭐','🌙'],['🔴','🔵','🔵'],['🌸','🍀','🌸','☀️']];
-function genPadrao(r,k){ if(k<2){ var p=r.p(PADROES), seq=[], L=p.length*2+r.i(0,p.length-1); for(var i=0;i<L;i++) seq.push(p[i%p.length]); var cert=p[L%p.length];
-    var outros=['🍇','🐸','🚗','❤️'].concat(p).filter(function(e){return e!==cert;});
-    return mkEsc(r,{visual:'<div class="jg-seq">'+seq.join(' ')+' <span class="jg-q">?</span></div>',perg:'Qual figura vem depois? 🔮',certa:cert,erradas:r.sh(outros),cols:2,exp:['O grupo que se repete é: '+p.join(' ')+'.','Depois de '+seq[seq.length-1]+' vem '+cert+'.']}); }
-  var st=r.i(2,k<4?5:10), a=r.i(1,30), desc=k===4, seq2=[]; if(desc) a+=st*5; for(var j=0;j<4;j++) seq2.push(desc?a-st*j:a+st*j); var c=desc?a-st*4:a+st*4;
-  return mkEsc(r,{visual:'<div class="jg-seq">'+seq2.join(', ')+', <span class="jg-q">?</span></div>',perg:'Qual número vem depois? 🔢',certa:String(c),erradas:[String(desc?c-1:c+1),String(desc?c+st:c-st),String(desc?c-st:c+st),String(c+2)],cols:2,exp:['Veja quanto muda: '+seq2[0]+' → '+seq2[1]+' '+(desc?'diminui':'aumenta')+' '+st+'.','A regra é '+(desc?'tirar ':'somar ')+st+'.',seq2[3]+(desc?' − ':' + ')+st+' = '+c+'.']}); }
-function genBalanca(r,k){ var a,b,c,x,esq,dir,exp;
-  if(k<2){ a=r.i(3,15); x=r.i(2,12); c=a+x; esq=a+' + □'; dir=String(c); exp=['A balança está equilibrada: os dois lados valem '+c+'.','Quanto falta de '+a+' para '+c+'? '+c+' − '+a+' = '+x+'.','□ = '+x]; }
-  else if(k<3){ a=r.i(3,15); x=r.i(2,12); c=a+x; esq='□ + '+a; dir=String(c); exp=['Os dois lados valem '+c+'.',c+' − '+a+' = '+x+'.','□ = '+x]; }
-  else if(k<4){ a=r.i(2,9); x=r.i(2,9); c=a*x; esq=a+' × □'; dir=String(c); exp=[a+' vezes quanto dá '+c+'?','Use a divisão: '+c+' ÷ '+a+' = '+x+'.','□ = '+x]; }
-  else { a=r.i(5,15); b=r.i(2,9); x=r.i(1,a+b-2); c=a+b-x; esq=a+' + '+b; dir=c+' + □'; exp=['O lado esquerdo vale '+a+' + '+b+' = '+(a+b)+'.','O direito também tem que valer '+(a+b)+': '+c+' + □ = '+(a+b)+'.','□ = '+x+' (não é '+(a+b)+'!)']; }
-  return mkEsc(r,{visual:svgBalanca(esq,dir),perg:'Que número deixa a balança <b>equilibrada</b>? ⚖️',certa:String(x),erradas:[String(x+1),String(Math.max(0,x-1)),String(k===4?a+b:c),String(x+2)],cols:2,exp:exp}); }
-var PLANAS=['triângulo','quadrado','retângulo','pentágono','hexágono','círculo'], LADOS={triângulo:3,quadrado:4,retângulo:4,pentágono:5,hexágono:6};
-function genFormas(r,k){ if(k<2){ var f=r.p(PLANAS); return mkEsc(r,{visual:'<div class="jg-center">'+svgForma(f)+'</div>',perg:'Qual é o nome desta figura? 🔷',certa:f,erradas:r.sh(PLANAS.filter(function(x){return x!==f;})),cols:2,exp:[f==='círculo'?'O círculo é redondinho e não tem lados retos.':'Conte os lados: '+LADOS[f]+'.','Essa figura é um '+f+'.']}); }
-  if(k===2){ var g=r.p(['triângulo','quadrado','pentágono','hexágono']); return mkEsc(r,{visual:'<div class="jg-center">'+svgForma(g)+'</div>',perg:'Quantos <b>lados</b> tem esta figura?',certa:String(LADOS[g]),erradas:['3','4','5','6','8'],cols:2,exp:['Toque em cada lado com o dedo e conte.','O '+g+' tem '+LADOS[g]+' lados.']}); }
-  var S=[['cubo','Cubo','tem 6 faces quadradas, como um dado'],['prisma','Prisma','tem 2 bases iguais (aqui, triângulos), uma de cada lado'],['pirâmide','Pirâmide','tem 1 base e as faces de lado se encontram numa ponta'],['esfera','Esfera','é redonda como uma bola'],['cilindro','Cilindro','tem 2 círculos e uma parte que rola, como uma lata']], s=r.p(S.slice(0,k===3?5:3));
-  if(k===3) return mkEsc(r,{visual:'<div class="jg-center">'+svgSolido(s[0])+'</div>',perg:'Que sólido é este? 🧊',certa:s[1],erradas:r.sh(S.map(function(x){return x[1];}).filter(function(x){return x!==s[1];})),cols:2,exp:['Esse sólido '+s[2]+'.','É um(a) '+s[1].toLowerCase()+'.']});
-  var faces={cubo:6,prisma:5,pirâmide:5}[s[0]];
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgSolido(s[0])+'</div>',perg:'Quantas <b>faces</b> tem este sólido? (Lembre das faces escondidas atrás!)',certa:String(faces),erradas:['4','5','6','8'],cols:2,exp:s[0]==='cubo'?['O cubo é como um dado: 6 faces.']:s[0]==='prisma'?['2 bases de triângulo + 3 faces do lado.','2 + 3 = 5 faces.']:['1 base quadrada + 4 faces triangulares.','1 + 4 = 5 faces.']}); }
-function genRetas(r,k){ if(k===0){ var t=r.p(['reto','agudo','obtuso']); return mkEsc(r,{visual:'<div class="jg-center">'+svgAngulo(t)+'</div>',perg:'Este ângulo é…',certa:{reto:'Reto (90°) 📐',agudo:'Menor que o reto',obtuso:'Maior que o reto'}[t],erradas:['Reto (90°) 📐','Menor que o reto','Maior que o reto'],exp:['O ângulo reto é o cantinho de uma folha de caderno.',t==='reto'?'Esse encaixa certinho no canto da folha: é reto.':t==='agudo'?'Esse é mais fechado que o canto da folha.':'Esse é mais aberto que o canto da folha.']}); }
-  if(k<3){ var q=r.p(['paralelas','perpendiculares','concorrentes']); return mkEsc(r,{visual:'<div class="jg-center">'+svgRetas(q)+'</div>',perg:'Como são estas duas retas?',certa:{paralelas:'Paralelas 🛤️',perpendiculares:'Perpendiculares ➕',concorrentes:'Se cruzam, mas não em 90°'}[q],erradas:['Paralelas 🛤️','Perpendiculares ➕','Se cruzam, mas não em 90°'],exp:[q==='paralelas'?'Elas nunca se encontram, como os trilhos do trem.':q==='perpendiculares'?'Elas se cruzam formando um cantinho reto (90°).':'Elas se cruzam, mas o canto não é reto.']}); }
-  var sim=r.p([['coracao',true],['isosceles',true],['casinha',true],['letraL',false],['torto',false],['paralelogramo',false]]);
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgSimetria(sim[0])+'</div>',perg:'Se dobrar na linha vermelha, as duas metades <b>combinam</b>? 🦋',certa:sim[1]?'Sim, combinam!':'Não combinam',erradas:[sim[1]?'Não combinam':'Sim, combinam!'],max:2,cols:2,exp:sim[1]?['Um lado é o espelho do outro.','Essa linha é um eixo de simetria.']:['Os dois lados ficam diferentes.','Essa linha não é eixo de simetria.']}); }
-var MEDIDAS=[['✏️','o comprimento de um lápis','centímetro (cm)'],['🛣️','a distância entre duas cidades','quilômetro (km)'],['🍉','a massa de uma melancia','quilograma (kg)'],['🍬','a massa de uma bala','grama (g)'],['🥤','quanto cabe numa garrafa de refrigerante','litro (L)'],['💊','uma colher de xarope','mililitro (mL)'],['🚪','a altura de uma porta','metro (m)'],['🛁','a água de uma banheira','litro (L)'],['🐘','a massa de um elefante','quilograma (kg)'],['🐜','o tamanho de uma formiga','milímetro (mm)']], UNIDS=['centímetro (cm)','metro (m)','quilômetro (km)','grama (g)','quilograma (kg)','mililitro (mL)','litro (L)'];
-function genUnidade(r,k){ if(k<3){ var m=r.p(MEDIDAS.slice(0,9)); return mkEsc(r,{visual:'<div class="jg-center" style="font-size:64px">'+m[0]+'</div>',perg:'Para medir <b>'+m[1]+'</b>, qual unidade é melhor?',certa:m[2],erradas:r.sh(UNIDS.filter(function(u){return u!==m[2];})),cols:2,exp:[/massa/.test(m[1])?'Massa (o “peso”) se mede em gramas e quilogramas.':/cabe|água|xarope/.test(m[1])?'Quanto cabe se mede em litros e mililitros.':'Tamanho e distância se medem em cm, m ou km.','O melhor aqui é '+m[2]+'.']}); }
-  var c=r.p([['metros','centímetros',100],['quilogramas','gramas',1000],['litros','mililitros',1000]]), q=r.i(2,9);
-  return mkEsc(r,{visual:'<div class="jg-big jg-center">'+q+' '+c[0]+'</div>',perg:'Quantos <b>'+c[1]+'</b> há em '+q+' '+c[0]+'?',certa:n(q*c[2]),erradas:[n(q*(c[2]===100?1000:100)),n(q*10),n(q+c[2])],cols:2,exp:['1 '+c[0].slice(0,-1)+' = '+n(c[2])+' '+c[1]+'.',q+' × '+n(c[2])+' = '+n(q*c[2])+'.']}); }
-function genQuadradinhos(r,k){ var cel={}, tot=0, w, h, x0, y0, desc;
-  if(k<3){ w=r.i(2,k<1?4:6); h=r.i(2,4); x0=r.i(0,8-w); y0=r.i(0,5-h); for(var y=0;y<h;y++) for(var x=0;x<w;x++){ cel[(x0+x)+','+(y0+y)]=1; tot++; } desc=[w+' quadradinhos em cada linha e '+h+' linhas.',w+' × '+h+' = '+tot+'.']; }
-  else { var w1=r.i(3,5), h1=r.i(1,2), w2=r.i(1,2), h2=r.i(2,3); for(var a=0;a<h1;a++) for(var b=0;b<w1;b++) cel[(1+b)+','+(1+a)]=1; for(var c2=0;c2<h2;c2++) for(var d=0;d<w2;d++) cel[(1+d)+','+(1+h1+c2)]=1; tot=Object.keys(cel).length; desc=['Divida a figura em dois retângulos.','Parte de cima: '+w1+' × '+h1+' = '+(w1*h1)+'. Parte de baixo: '+w2+' × '+h2+' = '+(w2*h2)+'.','Some: '+(w1*h1)+' + '+(w2*h2)+' = '+tot+'.']; }
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgMalha(8,5,cel)+'</div>',perg:'Qual é a <b>área</b> da figura azul? (conte os quadradinhos 🟦)',certa:tot+' quadradinhos',erradas:[(tot+1)+' quadradinhos',(tot-1)+' quadradinhos',(tot+2)+' quadradinhos'],cols:2,exp:desc}); }
-function horaAlvo(r,k){ var h=r.i(1,12), m=k===0?0:k===1?30:k===2?r.p([15,45]):r.i(1,11)*5; return [h,m]; }
-function genAcerteRelogio(r,k){ var t=horaAlvo(r,k);
-  return {h:t[0],m:t[1],perg:'Coloque os ponteiros em <b class="jg-big">'+hhmm4(t[0],t[1])+'</b> ⏰',exp:['O ponteiro <b>grande</b> (azul) mostra os minutos: '+(t[1]?'aponta para o '+(t[1]/5)+' (cada número vale 5 minutos → '+t[1]+' min).':'fica no 12 (hora cheia).'),'O ponteiro <b>pequeno</b> mostra a hora: '+(t[1]?'fica entre o '+t[0]+' e o '+(t[0]%12+1)+'.':'aponta para o '+t[0]+'.')]}; }
-function genQueHoras(r,k){ var t=horaAlvo(r,k), h=t[0], m=t[1], er=[hhmm4(h%12+1,m),hhmm4(h,(m+30)%60)];
-  if(m&&m/5>=1&&m/5<=12&&h*5<60) er.push(hhmm4(m/5,h*5)); er.push(hhmm4(h===1?12:h-1,m));
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgRelogio(h,m,190)+'</div>',perg:'Que horas o relógio está marcando? 🕐',certa:hhmm4(h,m),erradas:er,cols:2,exp:['Ponteiro pequeno (hora): perto do '+h+'.','Ponteiro grande (minutos): '+(m?'no '+(m/5)+' → '+m+' minutos.':'no 12 → hora cheia.'),'São '+hhmm4(h,m)+'.']}); }
-var GRAF=[['Fruta preferida',[['🍌','banana'],['🍎','maçã'],['🍇','uva'],['🍓','morango']]],['Bicho preferido',[['🐶','cachorro'],['🐱','gato'],['🐰','coelho'],['🐢','tartaruga']]],['Esporte preferido',[['⚽','futebol'],['🏀','basquete'],['🏐','vôlei'],['🏊','natação']]]];
-function genGrafico(r,k){ var g=r.p(GRAF), nc=k<2?3:4, cats=r.sh(g[1]).slice(0,nc), vs=r.sh([2,3,4,5,6,7,8,9,10]).slice(0,nc), data=cats.map(function(c,i){return {e:c[0],nm:c[1],v:vs[i]};});
-  var mx=data.slice().sort(function(a,b){return b.v-a.v;}), vis='<div class="jg-center"><b>'+g[0]+' da turma</b>'+svgGrafico(data)+'</div>', alt=data.map(function(d){return d.e+' '+d.nm;}), sum=data.reduce(function(s,d){return s+d.v;},0);
-  if(k===0) return mkEsc(r,{visual:vis,perg:'Qual foi o <b>mais escolhido</b>? 📊',certa:mx[0].e+' '+mx[0].nm,erradas:alt,cols:2,exp:['Procure a barra mais alta.','É a de '+mx[0].e+' '+mx[0].nm+', com '+mx[0].v+'.']});
-  if(k===1) return mkEsc(r,{visual:vis,perg:'Qual foi o <b>menos escolhido</b>?',certa:mx[nc-1].e+' '+mx[nc-1].nm,erradas:alt,cols:2,exp:['Procure a barra mais baixa.','É a de '+mx[nc-1].e+' '+mx[nc-1].nm+', com '+mx[nc-1].v+'.']});
-  var d=r.p(data); if(k===2) return mkEsc(r,{visual:vis,perg:'Quantas crianças escolheram '+d.e+' '+d.nm+'?',certa:String(d.v),erradas:[String(d.v+1),String(d.v-1),String(d.v+2)],cols:2,exp:['Siga o topo da barra de '+d.e+' até os números do lado.','Ela chega no '+d.v+'.']});
-  if(k===3) return mkEsc(r,{visual:vis,perg:'Quantos votos '+mx[0].e+' teve <b>a mais</b> que '+mx[nc-1].e+'?',certa:String(mx[0].v-mx[nc-1].v),erradas:[String(mx[0].v+mx[nc-1].v),String(mx[0].v-mx[nc-1].v+1),String(mx[0].v)],cols:2,exp:[mx[0].e+' teve '+mx[0].v+' e '+mx[nc-1].e+' teve '+mx[nc-1].v+'.',mx[0].v+' − '+mx[nc-1].v+' = '+(mx[0].v-mx[nc-1].v)+'.']});
-  return mkEsc(r,{visual:vis,perg:'Quantas crianças votaram <b>ao todo</b>?',certa:String(sum),erradas:[String(sum+1),String(sum-2),String(mx[0].v)],cols:2,exp:['Some todas as barras: '+data.map(function(x){return x.v;}).join(' + ')+'.','Total: '+sum+'.']}); }
-function genSaco(r,k){ var cores=r.sh(['vermelha','azul','verde','amarela']);
-  if(k<3){ var a=r.i(2,8), b=r.i(1,6); if(a===b) a++; var c={}; c[cores[0]]=a; c[cores[1]]=b; var mais=a>b?cores[0]:cores[1];
-    return mkEsc(r,{visual:'<div class="jg-center">'+svgSaco(c)+'</div>',perg:'Tirando uma bolinha <b>sem olhar</b>, qual cor é <b>mais provável</b>? 🎱',certa:'Bolinha '+mais,erradas:['Bolinha '+(mais===cores[0]?cores[1]:cores[0])],max:2,cols:2,exp:['Conte: '+a+' '+cores[0]+(a>1?'s':'')+' e '+b+' '+cores[1]+(b>1?'s':'')+'.','A cor que tem mais bolinhas tem mais chance de sair.','Mais provável: '+mais+'. (Mas a outra ainda pode sair!)']}); }
-  var tipo=r.p(['certo','possivel','impossivel']), c2={}, pede;
-  if(tipo==='certo'){ c2[cores[0]]=r.i(4,9); pede=cores[0]; } else if(tipo==='possivel'){ c2[cores[0]]=r.i(2,6); c2[cores[1]]=r.i(2,6); pede=cores[1]; } else { c2[cores[0]]=r.i(2,6); c2[cores[1]]=r.i(2,6); pede=cores[2]; }
-  return mkEsc(r,{visual:'<div class="jg-center">'+svgSaco(c2)+'</div>',perg:'Tirar uma bolinha <b>'+pede+'</b> deste saco é…',certa:{certo:'Certo (sempre acontece) ✅',possivel:'Possível (pode acontecer) 🤞',impossivel:'Impossível (nunca acontece) 🚫'}[tipo],erradas:['Certo (sempre acontece) ✅','Possível (pode acontecer) 🤞','Impossível (nunca acontece) 🚫'],exp:[tipo==='certo'?'Todas as bolinhas são '+pede+'s. Vai sair '+pede+' com certeza!':tipo==='possivel'?'Tem bolinhas '+pede+'s, mas também de outra cor. Pode sair ou não.':'Não tem nenhuma bolinha '+pede+' no saco. Não tem como sair!']}); }
-
 /* ================= CONTEÚDO — PORTUGUÊS ================= */
-var PT_TEXTOS=[
- {t:'O piquenique da Lia',x:'No sábado, Lia acordou cedo e arrumou uma cesta com sanduíches, suco de uva e três maçãs. Ela foi ao parque com o avô Zé. Quando abriram a toalha na grama, começou a chover forte. Os dois correram para o coreto e comeram ali mesmo, ouvindo o barulho da chuva.',
-  loc:[['Com quem Lia foi ao parque?','Com o avô Zé',['Com a mãe','Com uma amiga','Sozinha']],['Quantas maçãs havia na cesta?','Três',['Duas','Cinco','Nenhuma']],['Que suco Lia levou?','Suco de uva',['Suco de laranja','Suco de maçã','Água']]],
-  inf:[['Por que eles correram para o coreto?','Para se proteger da chuva',['Para brincar de pega-pega','Porque estavam atrasados','Para encontrar amigos']],['Qual é a ideia principal do texto?','Um piquenique que a chuva atrapalhou, mas que deu certo no coreto',['Como fazer um sanduíche','Um dia de sol na praia','A Lia brigando com o avô']]]},
- {t:'Bilhete na geladeira',x:'Pedro, fui ao mercado comprar ovos e pão. Volto às 5 horas. Não esqueça de dar comida para o Totó e de fazer o dever de casa! Beijos, mamãe.',
-  loc:[['Quem escreveu o bilhete?','A mamãe',['O Pedro','O Totó','A professora']],['A que horas a mamãe volta?','Às 5 horas',['Às 3 horas','À noite','Amanhã']],['O que a mamãe foi comprar?','Ovos e pão',['Leite e queijo','Ração','Um brinquedo']]],
-  inf:[['O Totó provavelmente é…','Um animal de estimação, como um cachorro',['Um amigo da escola','O pai do Pedro','Um vizinho']],['Para que serve este texto?','Para dar um recado ao Pedro',['Para contar uma história de mistério','Para ensinar uma receita','Para dar uma notícia na TV']]]},
- {t:'O ninho do bem-te-vi',x:'Na árvore do pátio da escola, um casal de bem-te-vis construiu um ninho. Todos os dias, as crianças olhavam de longe, bem quietinhas, para não assustar os pássaros. Numa manhã, ouviram piados fininhos vindos lá de cima.',
-  loc:[['Onde ficava o ninho?','Na árvore do pátio da escola',['No telhado de uma casa','Dentro da sala de aula','Num parque']],['Que pássaros fizeram o ninho?','Bem-te-vis',['Pombos','Papagaios','Beija-flores']]],
-  inf:[['Por que as crianças olhavam de longe e quietinhas?','Para não assustar os pássaros',['Porque estavam de castigo','Porque tinham medo da árvore','Porque não enxergavam bem']],['Os piados fininhos mostram que…','Os filhotes nasceram',['Os pássaros foram embora','Começou a chover','A aula acabou']],['Qual é a ideia principal?','Crianças cuidando de longe de um ninho de passarinhos',['Como cortar uma árvore','Uma briga no recreio','Uma viagem de férias']]]},
- {t:'A bicicleta azul',x:'Caio ganhou uma bicicleta azul no aniversário. No começo, caía toda hora e ralou o joelho duas vezes. Mesmo assim, treinou um pouquinho todos os dias. Depois de uma semana, já dava a volta na praça sem ajuda.',
-  loc:[['De que cor é a bicicleta?','Azul',['Vermelha','Verde','Amarela']],['Quantas vezes Caio ralou o joelho?','Duas vezes',['Uma vez','Três vezes','Nenhuma']],['Em quanto tempo ele aprendeu?','Em uma semana',['Em um dia','Em um mês','Em um ano']]],
-  inf:[['O que o texto mostra sobre o Caio?','Que ele não desiste fácil',['Que ele não gosta de bicicleta','Que ele é medroso','Que ele não treinou']],['Qual é a ideia principal?','Com treino, Caio aprendeu a andar de bicicleta',['Caio quebrou a bicicleta','Caio ganhou um videogame','A praça estava fechada']]]}
-];
 var PT_GENEROS=[
  ['Vovó, fui jogar bola na casa do Lucas. Volto antes do jantar. Beijo, Bia.','Bilhete'],
  ['Lucas, deixei o lanche na geladeira. Esquente por 1 minuto. Tia Rosa.','Bilhete'],
@@ -4826,132 +4148,24 @@ var PT_GENEROS=[
  ['Uma caixa tem 6 fileiras com 8 ovos em cada uma. Quantos ovos há na caixa?','Problema matemático'],
  ['Rui comprou um caderno de R$ 12,00 e pagou com R$ 20,00. Quanto recebeu de troco?','Problema matemático']];
 var PT_PISTA={'Bilhete':'Tem um recado curto para alguém e o nome de quem escreveu','Fábula':'Os bichos agem como gente e tem uma moral no final','Notícia':'Conta um fato real, com lugar e data','Problema matemático':'Tem números e uma pergunta para fazer uma conta'};
-var PT_SIN=[['feliz','alegre'],['bonito','lindo'],['rápido','veloz'],['começar','iniciar'],['falar','dizer'],['enorme','gigante'],['pular','saltar'],['medo','pavor'],['casa','lar'],['cheiroso','perfumado'],['bravo','zangado']];
-var PT_ANT=[['alto','baixo'],['quente','frio'],['cheio','vazio'],['abrir','fechar'],['dia','noite'],['feliz','triste'],['entrar','sair'],['grande','pequeno'],['claro','escuro'],['limpo','sujo'],['perto','longe'],['rápido','devagar']];
-var PT_FRASES_CLASSE=[
- [['O','x'],['gato','s'],['preto','a'],['dormiu','v'],['no','x'],['sofá','s'],['macio','a']],
- [['A','x'],['menina','s'],['alegre','a'],['pulou','v'],['corda','s']],
- [['Meu','x'],['irmão','s'],['comeu','v'],['uma','x'],['maçã','s'],['vermelha','a']],
- [['O','x'],['cachorro','s'],['bravo','a'],['latiu','v'],['para','x'],['o','x'],['carteiro','s']],
- [['As','x'],['crianças','s'],['felizes','a'],['cantaram','v'],['no','x'],['pátio','s']],
- [['O','x'],['sol','s'],['quente','a'],['secou','v'],['a','x'],['roupa','s'],['molhada','a']],
- [['Vovó','s'],['fez','v'],['um','x'],['bolo','s'],['delicioso','a']],
- [['O','x'],['passarinho','s'],['pequeno','a'],['voou','v'],['até','x'],['a','x'],['árvore','s']],
- [['Pedro','s'],['chutou','v'],['a','x'],['bola','s'],['nova','a']],
- [['A','x'],['professora','s'],['gentil','a'],['leu','v'],['uma','x'],['história','s'],['engraçada','a']]];
-var CLASSE={s:['substantivo','Substantivo (nome) 🏷️','os substantivos (nomes de pessoas, bichos, coisas e lugares)','Substantivo dá nome: pessoa, bicho, coisa ou lugar.'],a:['adjetivo','Adjetivo (característica) 🎨','os adjetivos (palavras que dizem como algo é)','Adjetivo diz como é: cor, tamanho, jeito.'],v:['verbo','Verbo (ação) 🏃','os verbos (ações)','Verbo mostra uma ação: o que alguém fez ou faz.']};
-var PT_PONTO=[['Eu moro em Recife','.'],['O ônibus chegou atrasado','.'],['Minha mochila é azul','.'],['Amanhã tem aula de música','.'],['Qual é o seu nome','?'],['Você quer brincar comigo','?'],['Onde está o meu lápis','?'],['Que horas são','?'],['Que gol lindo','!'],['Socorro','!'],['Parabéns pelo seu aniversário','!'],['Cuidado com o degrau','!']];
-var PT_VIRGULA=[['Comprei banana, maçã, uva e pera.','Comprei, banana maçã, uva e pera.','Comprei banana maçã uva, e pera.','Numa lista, a vírgula separa as coisas. Antes do “e” não precisa.'],
- ['Mariana, venha jantar!','Mariana venha, jantar!','Mariana venha jantar, !','Quando chamamos alguém pelo nome, a vírgula vem logo depois do nome.'],
- ['Recife, 5 de maio de 2026.','Recife 5, de maio de 2026.','Recife 5 de, maio de 2026.','Na data, a vírgula separa o nome da cidade do dia.'],
- ['Na festa tinha bolo, brigadeiro, pipoca e suco.','Na festa, tinha bolo brigadeiro, pipoca e suco.','Na festa tinha bolo brigadeiro pipoca, e suco.','Numa lista, a vírgula separa cada coisa.'],
- ['Pedro, você viu meu caderno?','Pedro você, viu meu caderno?','Pedro você viu, meu caderno?','Chamou alguém pelo nome? Vírgula depois do nome.']];
-var PT_ORDENAR=['O gato dormiu no sofá.','Minha avó faz bolo de milho.','As crianças brincam no parque.','O sapo pulou na lagoa.','Eu gosto de ler gibis.','A lua brilha no céu.','Meu time ganhou o jogo.','O peixe nada no aquário.','Hoje é dia de festa.','A borboleta pousou na flor.'];
-var PT_COMPLETAR=[['O passarinho ___ no galho.','cantou',['caneta','azul','mesa']],['Eu bebi um copo de ___.','suco',['cadeira','correr','triste']],['Está chovendo, leve o ___.','guarda-chuva',['sorvete','dormir','alto']],['O bolo ficou muito ___.','gostoso',['pular','lápis','ontem']],['Nós ___ futebol no recreio.','jogamos',['bola','feliz','escola']],['À noite, o céu fica ___.','escuro',['correndo','cadeira','comer']],['Lavei as mãos com água e ___.','sabão',['nuvem','cantar','rápido']],['A tartaruga anda bem ___.','devagar',['pulou','janela','sopa']]];
-
 /* ================= GERADORES — PORTUGUÊS ================= */
-function caixaTexto(t){ return '<div class="jg-texto"><b>'+esc(t.t)+'</b><p>'+esc(t.x)+'</p></div>'; }
-function genLeitor(r,k){ var t=PT_TEXTOS[(k+r.i(0,3))%PT_TEXTOS.length], q=r.p(t.loc);
-  return mkEsc(r,{visual:caixaTexto(t),perg:'Leia com calma e responda: <b>'+q[0]+'</b> 🔎',certa:q[1],erradas:q[2],exp:['A resposta está escrita no texto. Volte e procure!','Resposta: '+q[1]+'.']}); }
-function genDetetive(r,k){ var t=PT_TEXTOS[(k+r.i(0,3))%PT_TEXTOS.length], q=r.p(t.inf);
-  return mkEsc(r,{visual:caixaTexto(t),perg:'Seja um detetive 🕵️: <b>'+q[0]+'</b>',certa:q[1],erradas:q[2],exp:['Essa resposta não está escrita igualzinha: use as pistas do texto.','Resposta: '+q[1]+'.']}); }
 var GENEROS=['Bilhete','Fábula','Notícia','Problema matemático'];
 function genGenero(r,k){ var g=PT_GENEROS[r.i(0,PT_GENEROS.length-1)];
   return mkEsc(r,{visual:'<div class="jg-texto"><p>'+esc(g[0])+'</p></div>',perg:'Que tipo de texto é este? 📚',certa:g[1],erradas:GENEROS,cols:2,exp:['Pista: '+PT_PISTA[g[1]]+'.','É '+(g[1]==='Notícia'||g[1]==='Fábula'?'uma ':'um ')+g[1].toLowerCase()+'.']}); }
 function genPista(r,k){ var g=PT_GENEROS[r.i(0,PT_GENEROS.length-1)];
   return mkEsc(r,{visual:'<div class="jg-texto"><p>'+esc(g[0])+'</p></div>',perg:'Este texto é '+(g[1]==='Notícia'||g[1]==='Fábula'?'uma <b>':'um <b>')+g[1].toLowerCase()+'</b>. Qual é a <b>pista</b>? 🔍',certa:PT_PISTA[g[1]],erradas:GENEROS.map(function(x){return PT_PISTA[x];}),exp:['Cada tipo de texto tem um jeitinho próprio.','Pista do(a) '+g[1].toLowerCase()+': '+PT_PISTA[g[1]].toLowerCase()+'.']}); }
-function genMesmoContrario(r,k){ var sin=k%2===0, L=sin?PT_SIN:PT_ANT, p=r.p(L), w=p[0], c=p[1];
-  var erradas=r.sh((sin?PT_ANT:PT_SIN).map(function(x){return x[1];}).concat(L.map(function(x){return x[1];}).filter(function(x){return x!==c;}))).slice(0,6);
-  if(sin){ var ant=PT_ANT.filter(function(x){return x[0]===w;})[0]; if(ant) erradas.unshift(ant[1]); } else { var s2=PT_SIN.filter(function(x){return x[0]===w;})[0]; if(s2) erradas.unshift(s2[1]); }
-  return mkEsc(r,{visual:'<div class="jg-big jg-center">'+w+'</div>',perg:sin?'Qual palavra quer dizer <b>O MESMO</b> que “'+w+'”? 🤝':'Qual palavra é o <b>CONTRÁRIO</b> de “'+w+'”? 🔄',certa:c,erradas:erradas,cols:2,exp:[sin?'Sinônimos são palavras com significado parecido.':'Antônimos são palavras com significado contrário.','“'+w+'” e “'+c+'” são '+(sin?'sinônimos':'antônimos')+'.']}); }
-function genPares(r,k){ var sin=k%2===0, ps=r.sh(sin?PT_SIN:PT_ANT).slice(0,4);
-  return {pares:ps,perg:'Ligue cada palavra com o seu '+(sin?'<b>sinônimo</b> (quer dizer o mesmo) 🤝':'<b>antônimo</b> (o contrário) 🔄')+'. Toque numa da esquerda e depois na da direita.',exp:ps.map(function(p){return p[0]+' ↔ '+p[1];})}; }
-function genCacaClasse(r,k){ var f=PT_FRASES_CLASSE[r.i(0,PT_FRASES_CLASSE.length-1)], cls=['v','s','a'][k%3]; if(!f.some(function(t){return t[1]===cls;})) cls='s';
-  var alvo=[]; f.forEach(function(t,i){ if(t[1]===cls) alvo.push(i); });
-  return {tokens:f.map(function(t){return t[0];}),alvo:alvo,perg:'Toque em <b>todos</b> '+CLASSE[cls][2]+'.',exp:[CLASSE[cls][3],'Na frase: '+alvo.map(function(i){return '“'+f[i][0]+'”';}).join(', ')+'.']}; }
-function genQualClasse(r,k){ var f=PT_FRASES_CLASSE[r.i(0,PT_FRASES_CLASSE.length-1)], ix=f.map(function(t,i){return t[1]!=='x'?i:-1;}).filter(function(i){return i>=0;}), j=r.p(ix), cls=f[j][1];
-  var frase=f.map(function(t,i){return i===j?'<b class="hl">'+t[0]+'</b>':t[0];}).join(' ')+'.';
-  return mkEsc(r,{visual:'<div class="jg-texto jg-frase">'+frase+'</div>',perg:'A palavra destacada é…',certa:CLASSE[cls][1],erradas:[CLASSE.s[1],CLASSE.a[1],CLASSE.v[1]],exp:[CLASSE[cls][3],'“'+f[j][0]+'” é '+CLASSE[cls][0]+'.']}); }
-var PONTO_EXP={'.':'Ponto final (.) termina uma frase que conta ou informa algo.','?':'Ponto de interrogação (?) aparece quando fazemos uma pergunta.','!':'Ponto de exclamação (!) mostra emoção: alegria, susto, surpresa ou um pedido forte.'};
-function genPonto(r,k){ var p=r.p(PT_PONTO);
-  return mkEsc(r,{visual:'<div class="jg-texto jg-frase">'+esc(p[0])+' <span class="jg-q">__</span></div>',perg:'Que sinal fecha esta frase? ✍️',certa:p[1]+' '+({'.':'Ponto final','?':'Interrogação','!':'Exclamação'}[p[1]]),erradas:['. Ponto final','? Interrogação','! Exclamação'],exp:[PONTO_EXP[p[1]],'Fica: '+p[0]+p[1]]}); }
-function genVirgula(r,k){ var v=PT_VIRGULA[(k+r.i(0,4))%PT_VIRGULA.length];
-  return mkEsc(r,{visual:'',perg:'Qual frase está com a <b>vírgula no lugar certo</b>? 🐛',certa:v[0],erradas:[v[1],v[2]],exp:[v[3],'Certo: '+v[0]]}); }
-function genOrdenar(r,k){ var f=PT_ORDENAR[(k+r.i(0,9))%PT_ORDENAR.length]; return {palavras:f.split(' '),perg:'Toque nas palavras na ordem certa e <b>monte a frase</b> 🧩',exp:['A frase começa com letra maiúscula e termina com ponto.','Frase: '+f]}; }
-function genCompletar(r,k){ var c=PT_COMPLETAR[(k+r.i(0,7))%PT_COMPLETAR.length];
-  return mkEsc(r,{visual:'<div class="jg-texto jg-frase">'+esc(c[0]).replace('___','<span class="jg-q">____</span>')+'</div>',perg:'Qual palavra completa a frase e faz sentido? 🧠',certa:c[1],erradas:c[2],cols:2,exp:['Leia a frase com cada palavra e veja qual faz sentido.',c[0].replace('___',c[1])]}); }
-
 /* ================= CATÁLOGO DE JOGOS ================= */
 function J(id,nome,emoji,motor,gen,desc){ return {id:id,nome:nome,emoji:emoji,motor:motor,gen:gen,desc:desc}; }
 var JOGOS={
- '4-sistema-decimal':[J('monte-num','Monte o número','🧱','blocos',genMonteNum,'Junte blocos de 10.000, 1.000, 100, 10 e 1.'),J('maior','Quem é maior?','🐘','escolha',genMaior,'Compare números grandes.')],
- '4-composicao-decomposicao':[J('fabrica','Fábrica de números','🏭','blocos',genFabrica,'Monte números com pedaços.'),J('desmonta','Desmonta o número','🔧','escolha',genDesmonta,'Ache o jeito certo de desmontar.')],
- '4-adicao-subtracao-reagrupamento':[J('foguete-soma','Foguete da soma','🚀','teclado',genSoma,'Acerte as somas e leve o foguete até a Lua.'),J('foguete-sub','Disco da subtração','🛸','teclado',genSub,'Contas de tirar com troca.')],
- '4-multiplicacao':[J('tabuada','Foguete da tabuada','🚀','teclado',genTab,'Tabuada, dobro e triplo.'),J('grupos','Grupos iguais','🍎','escolha',genGrupos,'Conte grupos rapidinho com a multiplicação.')],
- '4-divisao':[J('repartir','Reparte os docinhos','🍬','repartir',genRepartir,'Divida os doces nos pratos, todos iguais.'),J('div-relampago','Divisão relâmpago','⚡','teclado',genDiv,'Quanto cada um ganha? Quanto sobra?')],
- '4-fracoes-unitarias':[J('pizzaria','Pizzaria das frações','🍕','pizza',genPizza,'Pinte a fração pedida da pizza.'),J('pedaco','Qual pedaço é maior?','🍫','escolha',genPedaco,'Compare pedaços de chocolate e pizza.')],
- '4-decimais-dinheiro':[J('mercadinho','Mercadinho','🛒','moedas',genMercado,'Pague exatinho com notas e moedas.'),J('troco','Qual é o troco?','💰','escolha',genTroco,'Faça a conta do troco.')],
- '4-sequencias-igualdade':[J('padrao','Qual vem depois?','🔮','escolha',genPadrao,'Descubra a regra secreta.'),J('balanca','Balança equilibrada','⚖️','escolha',genBalanca,'Ache o número que equilibra.')],
- '4-geometria':[J('formas','Caça-formas','🔷','escolha',genFormas,'Figuras planas e sólidos.'),J('retas','Retas, ângulos e simetria','📐','escolha',genRetas,'Paralelas, perpendiculares e espelho.')],
- '4-medidas-area':[J('unidade','Qual é a medida?','📏','escolha',genUnidade,'Escolha a unidade certa.'),J('quadradinhos','Conte os quadradinhos','🟦','escolha',genQuadradinhos,'Área na malha quadriculada.')],
- '4-horas-duracao':[J('acerte-relogio','Acerte o relógio','⏰','relogio',genAcerteRelogio,'Mexa os ponteiros até a hora certa.'),J('que-horas','Que horas são?','🕐','escolha',genQueHoras,'Leia o relógio de ponteiros.')],
- '4-tabelas-graficos-probabilidade':[J('grafico','Detetive do gráfico','📊','escolha',genGrafico,'Leia o gráfico de barras.'),J('saco','Saco de bolinhas','🎱','escolha',genSaco,'Mais provável, certo ou impossível?')],
- 'pt4-1':[J('leitor','Leitor esperto','🔎','escolha',genLeitor,'Ache a resposta escrita no texto.'),J('detetive','Detetive do texto','🕵️','escolha',genDetetive,'Use as pistas para descobrir.')],
- 'pt4-2':[J('genero','Que texto é esse?','📚','escolha',genGenero,'Bilhete, notícia, fábula ou problema?'),J('pista','Caça-pistas','🔍','escolha',genPista,'Qual é o jeitinho de cada texto?')],
- 'pt4-3':[J('mesmo-contrario','Mesmo ou contrário?','🔄','escolha',genMesmoContrario,'Sinônimos e antônimos.'),J('pares','Ligue os pares','🤝','pares',genPares,'Ligue as palavras que combinam.')],
- 'pt4-4':[J('caca-classe','Caça-palavras da frase','🎯','palavras',genCacaClasse,'Toque nos verbos, nomes ou características.'),J('qual-classe','Que palavra é essa?','🏷️','escolha',genQualClasse,'Substantivo, adjetivo ou verbo?')],
- 'pt4-5':[J('ponto','Ponto certo','✍️','escolha',genPonto,'Ponto final, interrogação ou exclamação?'),J('virgula','Detetive da vírgula','🐛','escolha',genVirgula,'Onde mora a vírgula?')],
- 'pt4-6':[J('monte-frase','Monte a frase','🧩','ordenar',genOrdenar,'Coloque as palavras na ordem.'),J('completar','Complete a frase','🧠','escolha',genCompletar,'Escolha a palavra que faz sentido.')]
+ 'pt4-2':[J('genero','Que texto é esse?','📚','escolha',genGenero,'Bilhete, notícia, fábula ou problema?'),J('pista','Caça-pistas','🔍','escolha',genPista,'Qual é o jeitinho de cada texto?')]
 };
 function temJogos(id){ return !!JOGOS[id]; }
 
 /* ================= MOTORES ================= */
 var MOTOR={};
 function jgBtn(a,v,txt,cls,extra){ return '<button class="btn '+(cls||'ghost')+'" data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':'')+(extra||'')+'>'+txt+'</button>'; }
-function jgConferirBtn(){ return '<button class="btn primary block jg-conferir" data-a="jgConferir">✓ Conferir</button>'; }
 MOTOR.escolha={ ini:function(){ return {}; },
   render:function(jg){ var R_=jg.ronda, fb=jg.fb; return (R_.visual?'<div class="jg-vis">'+R_.visual+'</div>':'')+'<div class="jg-opts'+(R_.cols===2?' c2':'')+'">'+R_.opts.map(function(o,i){ var cls=''; if(fb){ if(i===R_.certa) cls=' certo'; else if(i===jg.cur.pick) cls=' errado'; } return '<button class="jg-opt'+cls+'" data-a="jgEscolhe" data-v="'+i+'"'+(fb?' disabled':'')+'>'+o+'</button>'; }).join('')+'</div>'; } };
-MOTOR.teclado={ ini:function(){ return {v:''}; },
-  render:function(jg){ var pos=jg.k+(jg.fb&&jg.fb.ok?1:0), trilha='<div class="jg-trilha" aria-hidden="true"><span>🌍</span><div class="jg-trilho"><i style="left:'+(pos/JG_R*100)+'%">'+(jg.g.emoji==='🛸'?'🛸':'🚀')+'</i></div><span>🌙</span></div>';
-    return trilha+'<div class="jg-vis">'+jg.ronda.visual+'</div><div class="jg-visor'+(jg.fb?(jg.fb.ok?' ok':' bad'):'')+'">'+(jg.cur.v||'<span class="muted">?</span>')+'</div>'+(jg.fb?'':'<div class="jg-teclas">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button data-a="jgTecla" data-v="'+d+'">'+d+'</button>';}).join('')+'<button data-a="jgTecla" data-v="apagar" aria-label="Apagar">⌫</button><button data-a="jgTecla" data-v="0">0</button><button class="ok" data-a="jgConferir" aria-label="Conferir">✓</button></div>'); },
-  conferir:function(jg){ if(!jg.cur.v){ toast('Digite sua resposta primeiro 😉'); return null; } return jg.cur.v===String(jg.ronda.resp); },
-  certa:function(R_){ return R_.respTxt||R_.resp; } };
-MOTOR.blocos={ ini:function(){ return {c:[0,0,0,0,0]}; },
-  render:function(jg){ var c=jg.cur.c, tot=c.reduce(function(s,q,i){return s+q*CASAS[i].v;},0);
-    return '<div class="jg-blocos">'+CASAS.map(function(k,i){ var cub=''; for(var q=0;q<c[i];q++) cub+='<i style="background:'+k.c+'"></i>'; return '<div class="jg-casa"><b style="color:'+k.c+'">'+n(k.v)+'</b><div class="jg-cubos">'+cub+'</div><div class="jg-cnt">'+c[i]+'</div>'+(jg.fb?'':'<button data-a="jgBloco" data-c="'+i+'" data-v="1" aria-label="Mais um bloco de '+n(k.v)+'">＋</button><button data-a="jgBloco" data-c="'+i+'" data-v="-1" aria-label="Menos um bloco de '+n(k.v)+'">－</button>')+'</div>'; }).join('')+'</div><div class="jg-total">Você montou: <b>'+n(tot)+'</b></div>'+(jg.fb?'':jgConferirBtn()); },
-  conferir:function(jg){ var tot=jg.cur.c.reduce(function(s,q,i){return s+q*CASAS[i].v;},0); return tot===jg.ronda.alvo; },
-  certa:function(R_){ return n(R_.alvo); } };
-MOTOR.repartir={ ini:function(R_){ var p=[]; for(var i=0;i<R_.pratos;i++) p.push(0); return {pilha:R_.total,p:p,hist:[]}; },
-  render:function(jg){ var c=jg.cur, e=jg.ronda.e;
-    return '<div class="jg-pilha"><div class="small muted">Para repartir ('+c.pilha+')</div>'+(emojiRep(e,c.pilha)||'—')+'</div><div class="jg-pratos">'+c.p.map(function(q,i){ return '<button class="jg-prato" data-a="jgPrato" data-v="'+i+'"'+(jg.fb?' disabled':'')+'><span>'+emojiRep(e,q)+'</span><b>'+q+'</b></button>'; }).join('')+'</div>'+(jg.fb?'':'<div class="jg-acoes">'+jgBtn('jgRodada',null,'🔄 Dar 1 para cada','gold')+jgBtn('jgDesfazer',null,'↩️ Desfazer')+'</div>'+jgConferirBtn())+'<p class="small muted jg-center">Toque num prato para colocar 1 doce nele.</p>'; },
-  conferir:function(jg){ var c=jg.cur, k=c.p.length; if(c.p.some(function(q){return q!==c.p[0];})){ toast('Ops! Os pratos não estão iguais. Conte de novo 😉'); return null; } if(c.pilha>=k){ toast('Ainda dá para dar mais 1 para cada! 🍬'); return null; } return true; },
-  certa:function(R_){ return Math.floor(R_.total/R_.pratos)+' em cada'; } };
-MOTOR.pizza={ ini:function(){ return {s:{}}; },
-  render:function(jg){ var q=Object.keys(jg.cur.s).length; return '<div class="jg-center">'+svgPizza(jg.ronda.partes,jg.cur.s,!jg.fb,230)+'</div><div class="jg-total">Pintou <b>'+q+'</b> de '+jg.ronda.partes+' pedaços</div>'+(jg.fb?'':jgConferirBtn()); },
-  conferir:function(jg){ return Object.keys(jg.cur.s).length===jg.ronda.pintar; },
-  certa:function(R_){ return R_.pintar+' pedaço'+(R_.pintar>1?'s':''); } };
-var DINHEIRO=[[2000,'R$ 20','nota'],[1000,'R$ 10','nota'],[500,'R$ 5','nota'],[200,'R$ 2','nota'],[100,'R$ 1','moeda'],[50,'50¢','moeda'],[25,'25¢','moeda'],[10,'10¢','moeda'],[5,'5¢','moeda']];
-MOTOR.moedas={ ini:function(){ return {c:[]}; },
-  render:function(jg){ var tot=jg.cur.c.reduce(function(s,v){return s+v;},0), alvo=jg.ronda.valor, cor=tot===alvo?'var(--ok)':tot>alvo?'var(--bad)':'var(--ink)';
-    return '<div class="jg-vis jg-center" style="font-size:56px">'+jg.ronda.item[0]+'</div><div class="jg-total">Você deu: <b style="color:'+cor+'">'+cents(tot)+'</b>'+(tot>alvo?' <span class="small" style="color:var(--bad)">(passou!)</span>':'')+'</div><div class="jg-bandeja">'+(jg.cur.c.map(function(v){ var d=DINHEIRO.filter(function(x){return x[0]===v;})[0]; return '<span class="jg-din '+d[2]+'">'+d[1]+'</span>'; }).join('')||'<span class="muted small">Toque no dinheiro abaixo 👇</span>')+'</div>'+(jg.fb?'':'<div class="jg-carteira">'+DINHEIRO.map(function(d){ return '<button class="jg-din '+d[2]+'" data-a="jgMoeda" data-v="'+d[0]+'">'+d[1]+'</button>'; }).join('')+'</div><div class="jg-acoes">'+jgBtn('jgDesfazer',null,'↩️ Desfazer')+jgBtn('jgLimpar',null,'🧹 Limpar')+'</div>'+jgConferirBtn()); },
-  conferir:function(jg){ if(!jg.cur.c.length){ toast('Toque nas notas e moedas para pagar 💵'); return null; } return jg.cur.c.reduce(function(s,v){return s+v;},0)===jg.ronda.valor; },
-  certa:function(R_){ return cents(R_.valor); } };
-MOTOR.relogio={ ini:function(){ return {h:12,m:0}; },
-  render:function(jg){ return '<div class="jg-center">'+svgRelogio(jg.cur.h,jg.cur.m,230)+'</div>'+(jg.fb?'':'<div class="jg-relbt"><div><span class="small muted">Ponteiro pequeno (hora)</span><div class="jg-acoes">'+jgBtn('jgRel','h-1','⬅️ hora')+jgBtn('jgRel','h1','hora ➡️')+'</div></div><div><span class="small muted">Ponteiro grande (minutos)</span><div class="jg-acoes">'+jgBtn('jgRel','m-5','⬅️ 5 min')+jgBtn('jgRel','m5','5 min ➡️')+'</div></div></div>'+jgConferirBtn()); },
-  conferir:function(jg){ return (jg.cur.h%12)===(jg.ronda.h%12)&&jg.cur.m===jg.ronda.m; },
-  certa:function(R_){ return hhmm4(R_.h,R_.m); } };
-MOTOR.pares={ ini:function(R_){ var dir=R_.pares.map(function(p,i){return i;}); return {sel:null,feitos:{},erros:0,dir:R(hashStr(R_.pares[0][0])).sh(dir)}; },
-  render:function(jg){ var P=jg.ronda.pares, c=jg.cur; return '<div class="jg-pares"><div>'+P.map(function(p,i){ return '<button class="jg-par'+(c.feitos[i]?' feito':'')+(c.sel===i?' sel':'')+'" data-a="jgParE" data-v="'+i+'"'+(c.feitos[i]||jg.fb?' disabled':'')+'>'+p[0]+'</button>'; }).join('')+'</div><div>'+c.dir.map(function(i){ return '<button class="jg-par'+(c.feitos[i]?' feito':'')+'" data-a="jgParD" data-v="'+i+'"'+(c.feitos[i]||jg.fb?' disabled':'')+'>'+P[i][1]+'</button>'; }).join('')+'</div></div>'+(c.erros?'<p class="small muted jg-center">Tentativas erradas: '+c.erros+'</p>':''); },
-  certa:function(R_){ return R_.pares.map(function(p){return p[0]+' ↔ '+p[1];}).join(' · '); } };
-MOTOR.palavras={ ini:function(){ return {s:{}}; },
-  render:function(jg){ var R_=jg.ronda, fb=jg.fb; return '<div class="jg-palavras">'+R_.tokens.map(function(t,i){ var on=jg.cur.s[i], cls=on?' on':''; if(fb){ var alvo=R_.alvo.indexOf(i)>=0; cls=alvo?' certo':(on?' errado':''); } return '<button class="jg-pal'+cls+'" data-a="jgPal" data-v="'+i+'"'+(fb?' disabled':'')+'>'+esc(t)+'</button>'; }).join('')+'<span class="jg-pal-ponto">.</span></div>'+(fb?'':jgConferirBtn()); },
-  conferir:function(jg){ var sel=Object.keys(jg.cur.s).map(Number).sort(), a=jg.ronda.alvo.slice().sort(); if(!sel.length){ toast('Toque nas palavras primeiro 👆'); return null; } return sel.join(',')===a.join(','); },
-  certa:function(R_){ return R_.alvo.map(function(i){return R_.tokens[i];}).join(', '); } };
-MOTOR.ordenar={ ini:function(R_){ var idx=R_.palavras.map(function(p,i){return i;}), r_=R(hashStr(R_.palavras.join(' '))); var b; do{ b=r_.sh(idx); }while(b.join()===idx.join()&&idx.length>1); return {usadas:[],banco:b}; },
-  render:function(jg){ var P=jg.ronda.palavras, c=jg.cur; return '<div class="jg-linha'+(jg.fb?(jg.fb.ok?' ok':' bad'):'')+'">'+(c.usadas.map(function(i,k){ return '<button class="jg-pal on" data-a="jgTira" data-v="'+k+'"'+(jg.fb?' disabled':'')+'>'+esc(P[i])+'</button>'; }).join('')||'<span class="muted small">Toque nas palavras abaixo 👇</span>')+'</div><div class="jg-palavras">'+c.banco.filter(function(i){return c.usadas.indexOf(i)<0;}).map(function(i){ return '<button class="jg-pal" data-a="jgPoe" data-v="'+i+'"'+(jg.fb?' disabled':'')+'>'+esc(P[i])+'</button>'; }).join('')+'</div>'+(jg.fb?'':jgConferirBtn()); },
-  conferir:function(jg){ var P=jg.ronda.palavras; if(jg.cur.usadas.length<P.length){ toast('Use todas as palavras 🧩'); return null; } return jg.cur.usadas.map(function(i){return P[i];}).join(' ')===P.join(' '); },
-  certa:function(R_){ return R_.palavras.join(' '); } };
-
 /* ================= TELA DO JOGO ================= */
 function jgEstrelas(jg){ var h=''; for(var i=0;i<JG_R;i++) h+='<span>'+(i<jg.res.length?(jg.res[i]?'⭐':'☁️'):'⚪')+'</span>'; return '<div class="jg-estrelas" aria-label="'+jg.res.filter(Boolean).length+' estrelas">'+h+'</div>'; }
 function jgMelhor(gid){ try{ return +localStorage.getItem('jgbest-'+gid)||0; }catch(e){ return 0; } }
@@ -4983,60 +4197,13 @@ A.jgProxima=async function(){ var jg=ST.jg; if(!jg||!jg.fb) return; jg.k++; wind
     if(!isProf()){ logEv('jogo',jg.tid,{jogo:jg.g.nome,acertos:e,de:JG_R},0); await addXP(jg.xp); } return; }
   jgNovaRonda(); jgPaint(); };
 A.jgEscolhe=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var v=+el.dataset.v; jg.cur.pick=v; jgResolver(v===jg.ronda.certa); };
-A.jgConferir=function(){ var jg=ST.jg; if(!jg||jg.fb) return; jgResolver(MOTOR[jg.g.motor].conferir(jg)); };
-A.jgTecla=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var v=el.dataset.v; if(v==='apagar') jg.cur.v=jg.cur.v.slice(0,-1); else if(jg.cur.v.length<6) jg.cur.v=(jg.cur.v==='0'?'':jg.cur.v)+v; jgPaint(); };
-A.jgBloco=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var i=+el.dataset.c, d=+el.dataset.v, c=jg.cur.c;
-  if(d<0){ if(c[i]>0) c[i]--; } else if(c[i]<9) c[i]++; else if(i>0&&c[i-1]<9){ c[i]=0; c[i-1]++; toast('🔁 10 blocos de '+n(CASAS[i].v)+' viraram 1 bloco de '+n(CASAS[i-1].v)+'!'); } else toast('Essa casa já está cheia 😉');
-  jgPaint(); };
-A.jgPrato=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var c=jg.cur; if(!c.pilha){ toast('Acabaram os doces! Agora confira ✓'); return; } c.pilha--; c.p[+el.dataset.v]++; c.hist.push([+el.dataset.v]); jgPaint(); };
-A.jgRodada=function(){ var jg=ST.jg; if(!jg||jg.fb) return; var c=jg.cur, k=c.p.length; if(c.pilha<k){ toast('Não dá mais para dar 1 para cada 🤔'); return; } var h=[]; for(var i=0;i<k;i++){ c.p[i]++; h.push(i); } c.pilha-=k; c.hist.push(h); jgPaint(); };
-A.jgDesfazer=function(){ var jg=ST.jg; if(!jg||jg.fb) return; var c=jg.cur;
-  if(jg.g.motor==='repartir'){ var h=c.hist.pop(); if(h) h.forEach(function(i){ c.p[i]--; c.pilha++; }); }
-  else if(jg.g.motor==='moedas') c.c.pop(); jgPaint(); };
-A.jgLimpar=function(){ var jg=ST.jg; if(!jg||jg.fb) return; jg.cur.c=[]; jgPaint(); };
-A.jgFatia=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var i=el.dataset?el.dataset.v:el.getAttribute('data-v'); if(jg.cur.s[i]) delete jg.cur.s[i]; else jg.cur.s[i]=1; jgPaint(); };
-A.jgMoeda=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; if(jg.cur.c.length>=30) return; jg.cur.c.push(+el.dataset.v); jgPaint(); };
-A.jgRel=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var v=el.dataset.v, c=jg.cur;
-  if(v==='h1') c.h=c.h%12+1; else if(v==='h-1') c.h=c.h===1?12:c.h-1;
-  else if(v==='m5'){ c.m+=5; if(c.m>=60){ c.m=0; c.h=c.h%12+1; } } else { c.m-=5; if(c.m<0){ c.m=55; c.h=c.h===1?12:c.h-1; } }
-  jgPaint(); };
-A.jgParE=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; jg.cur.sel=+el.dataset.v; jgPaint(); };
-A.jgParD=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var c=jg.cur, i=+el.dataset.v; if(c.sel==null){ toast('Primeiro toque numa palavra da esquerda 👈'); return; }
-  if(c.sel===i){ c.feitos[i]=1; c.sel=null; if(Object.keys(c.feitos).length===jg.ronda.pares.length){ jgResolver(c.erros<=1); return; } } else { c.erros++; c.sel=null; toast('Hmm, esses dois não combinam 🤔'); } jgPaint(); };
-A.jgPal=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; var i=el.dataset.v; if(jg.cur.s[i]) delete jg.cur.s[i]; else jg.cur.s[i]=1; jgPaint(); };
-A.jgPoe=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; jg.cur.usadas.push(+el.dataset.v); jgPaint(); };
-A.jgTira=function(el){ var jg=ST.jg; if(!jg||jg.fb) return; jg.cur.usadas.splice(+el.dataset.v,1); jgPaint(); };
-
 /* ================= PORTUGUÊS: página do assunto ================= */
 var PT_TEORIA={
-'pt4-1':`<h3>O que é interpretar?</h3><p>Interpretar é <b>entender</b> o texto, como um detetive 🕵️. Existem três jeitos de perguntar sobre um texto:</p>
-<div class="ex"><b>1. Localizar 🔎</b> — a resposta está <b>escrita</b> no texto.<ol><li>“Lia levou suco de uva.” Pergunta: que suco Lia levou?</li><li>Volte ao texto e ache: <b>suco de uva</b>.</li></ol></div>
-<div class="ex"><b>2. Inferir 🧠</b> — a resposta <b>não está escrita</b>, mas as pistas mostram.<ol><li>“Ela pegou o guarda-chuva e a capa.”</li><li>Não está escrito “estava chovendo”, mas as pistas mostram que <b>estava chovendo</b>!</li></ol></div>
-<div class="ex"><b>3. Ideia principal 💡</b> — do que o texto fala, no geral?<ol><li>Pense: se fosse contar o texto em <b>uma frase só</b>, o que diria?</li><li>Essa frase é a ideia principal.</li></ol></div>
-<p class="tip"><b>Dica de ouro:</b> leia a pergunta, volte ao texto e sublinhe a parte que responde.</p>`,
 'pt4-2':`<h3>Cada texto tem um jeitinho</h3><p>Os textos servem para coisas diferentes. Olhe as <b>pistas</b> para saber qual é qual:</p>
 <div class="ex"><b>📝 Bilhete</b> — um recado curto para alguém.<ol><li>Tem para quem é: “Pedro,”</li><li>Tem o recado: “fui ao mercado”.</li><li>Tem quem escreveu: “Beijos, mamãe.”</li></ol></div>
 <div class="ex"><b>📰 Notícia</b> — conta um fato que aconteceu de verdade.<ol><li>Diz <b>onde</b> e <b>quando</b>: “Recife, 12 de março”.</li><li>Conta o que aconteceu, quem participou.</li></ol></div>
 <div class="ex"><b>🦊 Fábula</b> — historinha curta com bichos que falam e agem como gente.<ol><li>No final tem uma <b>moral</b>: um ensinamento.</li></ol></div>
-<div class="ex"><b>🔢 Problema matemático</b> — um texto com números e uma <b>pergunta</b> para resolver com conta.<ol><li>“Ana tinha 24 figurinhas e ganhou 15. Quantas tem agora?”</li></ol></div>`,
-'pt4-3':`<h3>Sinônimos 🤝 e antônimos 🔄</h3>
-<div class="ex"><b>Sinônimos</b> são palavras que querem dizer <b>quase a mesma coisa</b>.<ol><li>feliz = alegre</li><li>bonito = lindo</li><li>rápido = veloz</li></ol></div>
-<div class="ex"><b>Antônimos</b> são palavras que querem dizer <b>o contrário</b>.<ol><li>alto ↔ baixo</li><li>quente ↔ frio</li><li>abrir ↔ fechar</li></ol></div>
-<p class="tip"><b>Para que serve?</b> Para não repetir palavras no seu texto: em vez de “feliz, feliz, feliz”, use “alegre” e “contente”.</p>`,
-'pt4-4':`<h3>As palavras têm “profissões”</h3>
-<div class="ex"><b>🏷️ Substantivo</b> dá <b>nome</b>: pessoas, bichos, coisas e lugares.<ol><li>Pedro, gato, bola, escola, Recife.</li></ol></div>
-<div class="ex"><b>🎨 Adjetivo</b> diz <b>como é</b>: cor, tamanho, jeito.<ol><li>gato <b>preto</b>, bola <b>nova</b>, menina <b>alegre</b>.</li></ol></div>
-<div class="ex"><b>🏃 Verbo</b> mostra uma <b>ação</b>: o que alguém faz ou fez.<ol><li>correr, pulou, comeu, canta.</li><li>Truque: dá para colocar “eu” ou “ele” na frente? “Ele <b>pulou</b>.” Então é verbo!</li></ol></div>
-<p class="tip">Na frase “O gato <b>preto</b> <b>dormiu</b> no sofá”: gato e sofá são substantivos, preto é adjetivo, dormiu é verbo.</p>`,
-'pt4-5':`<h3>Os sinais que dão o tom</h3>
-<div class="ex"><b>. Ponto final</b> — termina uma frase que conta algo.<ol><li>Eu moro em Recife.</li></ol></div>
-<div class="ex"><b>? Ponto de interrogação</b> — aparece nas perguntas.<ol><li>Qual é o seu nome?</li></ol></div>
-<div class="ex"><b>! Ponto de exclamação</b> — mostra emoção: alegria, susto, surpresa.<ol><li>Que gol lindo!</li></ol></div>
-<div class="ex"><b>, Vírgula</b> — faz uma pausinha.<ol><li>Separa coisas numa lista: banana, maçã, uva e pera.</li><li>Vem depois do nome de quem chamamos: Mariana, venha jantar!</li></ol></div>`,
-'pt4-6':`<h3>Como montar uma frase bonita</h3>
-<div class="ex"><b>Toda frase tem:</b><ol><li>Letra <b>maiúscula</b> no começo.</li><li>Um <b>sentido</b>: quem fez o quê.</li><li>Um <b>sinal</b> no final: . ? ou !</li></ol></div>
-<div class="ex"><b>Exemplo:</b> as palavras “sofá / O / dormiu / gato / no.”<ol><li>Quem? <b>O gato</b> (começa com maiúscula).</li><li>Fez o quê? <b>dormiu</b>.</li><li>Onde? <b>no sofá.</b> (tem o ponto final).</li><li>Frase: <b>O gato dormiu no sofá.</b></li></ol></div>
-<div class="ex"><b>Deixe a frase mais legal:</b><ol><li>O gato dormiu.</li><li>O gato <b>preto</b> dormiu <b>no sofá macio</b>.</li><li>Use adjetivos e diga onde e quando!</li></ol></div>`
+<div class="ex"><b>🔢 Problema matemático</b> — um texto com números e uma <b>pergunta</b> para resolver com conta.<ol><li>“Ana tinha 24 figurinhas e ganhou 15. Quantas tem agora?”</li></ol></div>`
 };
 function ptTopico(id){ return PORTUGUES_TOPICS.filter(function(t){return t.id===id;})[0]; }
 async function vPt(id,tab){ var t=ptTopico(id); if(!t){ location.hash='#/assuntos'; return; }
@@ -5055,8 +4222,8 @@ async function vPt(id,tab){ var t=ptTopico(id); if(!t){ location.hash='#/assunto
     L.forEach(function(m){ (ST.mats=ST.mats||{})[m.id]=m; }); if(prof) await getAlunos();
     tb.innerHTML=(L.length?'<div class="stack">'+L.map(matItem).join('')+'</div>':'<p class="empty">'+(prof?'Nenhum PDF neste assunto ainda.':'O professor ainda não mandou PDFs deste assunto.')+'</p>')+(prof?'<button class="btn gold block" style="margin-top:10px" data-a="novoMat" data-disc="Português" data-ano="'+t.ano+'" data-assunto="'+esc(t.nome)+'">+ Enviar PDF para este assunto</button>':''); }
 }
-/* Exercícios de Português: banco escrito (PT_EX) + questões dos joguinhos (4º ano), embaralhados por lista */
-var PT_GEN={'pt4-1':[[genLeitor,0],[genDetetive,1]],'pt4-2':[[genGenero,0],[genPista,1]],'pt4-3':[[genMesmoContrario,0],[genMesmoContrario,1]],'pt4-4':[[genQualClasse,0],[genQualClasse,1]],'pt4-5':[[genPonto,0],[genVirgula,1]],'pt4-6':[[genCompletar,0],[genOrdemEsc,1]]};
+/* Exercícios de Português: banco escrito (PT_EX) + questões dos joguinhos, embaralhados por lista */
+var PT_GEN={'pt4-2':[[genGenero,0],[genPista,1]]};
 function ptLista(id,seed){ var r=R(hashStr(id)+(seed||0)*7919), out=[], vistos={};
   function add(g){ var k=stripTxt(g.q+'|'+g.a); if(vistos[k]) return; vistos[k]=1; out.push(g); }
   (PT_EX[id]||[]).forEach(function(e){ add({q:e[0],a:e[1],o:e[2],s:e[3]}); });
@@ -5070,70 +4237,21 @@ function ptProgHTML(a,prog){ var L=PORTUGUES_TOPICS.filter(function(t){return pr
     return '<div class="item"><div class="grow"><b>'+esc(t.nome)+'</b><span class="small muted">'+esc(t.ano)+'</span></div>'+(ks.length?'<span class="badge '+(ok/ks.length>=0.7?'ok':ok/ks.length>=0.4?'gray':'bad')+'">'+ok+' de '+ks.length+' de primeira</span>':'<span class="badge gray">não começou</span>')+'</div>'; }).join('')+'</div>'; }
 A.ptTab=function(el){ ST.tab[el.dataset.id]=el.dataset.v; vPt(el.dataset.id,el.dataset.v); window.scrollTo(0,0); };
 
-/* ================= NIVELAMENTO DE PORTUGUÊS (4º ano) =================
-   2 perguntas por assunto, cada uma olhando uma habilidade diferente. Resultado por assunto:
-   sabe (2/2), parcial (1/2) ou reforçar (0/2). Não entra no progresso. */
-function genOrdemEsc(r,k){ var f=PT_ORDENAR[r.i(0,PT_ORDENAR.length-1)], w=f.replace(/\.$/,'').split(' '), errs=[];
-  for(var t=0;t<12&&errs.length<3;t++){ var s=r.sh(w).join(' ')+'.'; if(s!==f&&errs.indexOf(s)<0) errs.push(s); }
-  return mkEsc(r,{perg:'Qual frase está na <b>ordem certa</b>? 🧩',certa:f,erradas:errs,exp:['A frase começa com letra maiúscula, tem sentido e termina com ponto.','Certo: '+f]}); }
-var PT_DIAG=[['pt4-1',genLeitor,0,'achar a informação no texto'],['pt4-1',genDetetive,1,'deduzir pelas pistas do texto'],['pt4-2',genGenero,0,'reconhecer o tipo de texto'],['pt4-2',genPista,1,'saber as características do texto'],
-  ['pt4-3',genMesmoContrario,0,'sinônimos'],['pt4-3',genMesmoContrario,1,'antônimos'],['pt4-4',genQualClasse,0,'substantivo, adjetivo e verbo'],['pt4-4',genQualClasse,1,'substantivo, adjetivo e verbo'],
-  ['pt4-5',genPonto,0,'ponto final, interrogação e exclamação'],['pt4-5',genVirgula,1,'vírgula'],['pt4-6',genCompletar,0,'completar frases com sentido'],['pt4-6',genOrdemEsc,1,'organizar as palavras na frase']];
-// 5º ano: 2 perguntas sorteadas do banco de cada assunto do 5º ano (texto-base vai na área de cima, a pergunta no balão)
+/* ================= NIVELAMENTO DE PORTUGUÊS (5º ano) =================
+   Resultado por assunto: sabe (2/2), parcial (1/2) ou reforçar (0/2). Não entra no progresso. */
+// 2 perguntas sorteadas do banco de cada assunto do 5º ano (texto-base vai na área de cima, a pergunta no balão)
 var PT5_HAB={'pt4-2':'gêneros: bilhete, notícia, fábula e problema','pt5-1':'interpretar e deduzir','pt5-2':'reconhecer gêneros','pt5-3':'sílaba tônica, acento e ortografia','pt5-4':'artigo, numeral, pronome e advérbio','pt5-5':'tempos verbais e concordância','pt5-6':'pontuação e discurso'};
 function ptDiag5(seed){ var r=R(seed*977+13), out=[];
   PORTUGUES_TOPICS.filter(function(t){return t.ano==='5º ano';}).forEach(function(t){ r.sh((PT_EX[t.id]||[]).slice()).slice(0,2).forEach(function(e,i){
     var m=/^([\s\S]*?)(<div class="jg-texto[\s\S]*?<\/div>)([\s\S]*)$/.exec(e[0]), vis=m?m[2]:'', q=m?(m[3]||m[1]):e[0];
     out.push({key:t.id+'#'+i,disc:'Português',hab:PT5_HAB[t.id]||t.nome,t:{id:t.id,nome:t.nome,ano:t.ano},g:{q:q,a:e[1],visual:vis},opts:r.sh([e[1]].concat(e[2]))}); }); });
   return out; }
-function ptDiagQs(seed,ano){ if(ano==='5º ano') return ptDiag5(seed); var vistos={};
-  return PT_DIAG.map(function(d,i){ var t=ptTopico(d[0]), ro, tent=0;
-    do{ ro=d[1](R(seed*131+i*7919+tent*17),d[2]); tent++; }while(vistos[stripTxt(ro.perg+ro.visual)]&&tent<8); vistos[stripTxt(ro.perg+ro.visual)]=1;
-    return {key:d[0]+'#'+i,disc:'Português',hab:d[3],t:{id:d[0],nome:t?t.nome:d[0],ano:'4º ano'},g:{q:ro.perg,a:ro.certaTxt,visual:ro.visual},opts:ro.opts}; }); }
+function ptDiagQs(seed){ return ptDiag5(seed); }
 function ptDiagResumo(qs,res){ var por={}, ac=0, tot=0;
   qs.forEach(function(q){ if(q.disc!=='Português') return; tot++; var ok=!!res[q.key]; if(ok) ac++; var p=por[q.t.id]=por[q.t.id]||{c:0,n:0,falhou:[]}; p.n++; if(ok) p.c++; else p.falhou.push(q.hab); });
   var topicos={}, falhas={}; Object.keys(por).forEach(function(id){ var p=por[id]; topicos[id]=p.c===p.n?'sabe':p.c?'parcial':'reforcar'; if(p.falhou.length) falhas[id]=p.falhou; });
   return {nota:tot?Math.round(ac/tot*100):0,acertos:ac,total:tot,topicos:topicos,falhas:falhas}; }
 var PT_NIVEL={sabe:['⭐','já sabe','ok'],parcial:['🌤️','mais ou menos','gray'],reforcar:['🌱','vamos reforçar','bad']};
-
-/* ================= NIVELAMENTO EM ESCADA (4º ano) =================
-   20 perguntas fixas, da mais fácil para a mais difícil:
-   2 do 1º ano, 2 do 2º, 2 do 3º, 10 do 4º e 4 do 5º.
-   Para sozinho depois de 3 erros seguidos, para o aluno não passar por um monte de perguntas que não sabe.
-   As do 4º ano apontam para o assunto do app (topic), que entra no plano de reforço. */
-var NIV4_NIVEIS=['1º ano','2º ano','3º ano','4º ano','5º ano'];
-var NIV4_PARA=3; // erros seguidos que encerram o teste
-var NIV4=[
-  {key:'e01',nivel:'1º ano',tit:'Número que vem depois (até 20)',q:'Qual número vem logo depois do 19?',a:'20',o:['18','21','29']},
-  {key:'e02',nivel:'1º ano',tit:'Soma simples',q:'Quanto é 6 + 3?',a:'9',o:['8','10','63']},
-  {key:'e03',nivel:'2º ano',tit:'Comparar números',q:'Qual número é maior: 47 ou 74?',a:'74',o:['47','Os dois são iguais']},
-  {key:'e04',nivel:'2º ano',tit:'Soma sem “vai um”',q:'Quanto é 32 + 15?',a:'47',o:['37','57','46']},
-  {key:'e05',nivel:'3º ano',tit:'Valor do algarismo (centenas)',q:'No número 352, quanto vale o algarismo 5?',a:'50',o:['5','500','352']},
-  {key:'e06',nivel:'3º ano',tit:'Repartir em partes iguais',q:'Repartindo 12 balas igualmente entre 3 amigos, quantas balas cada um ganha?',a:'4',o:['3','6','9']},
-  {key:'e07',nivel:'4º ano',topic:'4-sistema-decimal',tit:'Escrever números até milhar',q:'Como se escreve com algarismos: dois mil, trezentos e cinco?',a:'2.305',o:['2.350','20.305','235']},
-  {key:'e08',nivel:'4º ano',topic:'4-composicao-decomposicao',tit:'Composição de números',q:'4.000 + 600 + 20 + 7 é igual a qual número?',a:'4.627',o:['4.267','46.207','40.627']},
-  {key:'e09',nivel:'4º ano',topic:'4-adicao-subtracao-reagrupamento',tit:'Adição com “vai um”',q:'Quanto é 368 + 257?',a:'625',o:['515','615','525']},
-  {key:'e10',nivel:'4º ano',topic:'4-adicao-subtracao-reagrupamento',tit:'Subtração com reagrupamento',q:'Quanto é 502 − 148?',a:'354',o:['446','364','456']},
-  {key:'e11',nivel:'4º ano',topic:'4-multiplicacao',tit:'Tabuada',q:'Quanto é 6 × 7?',a:'42',o:['36','48','13']},
-  {key:'e12',nivel:'4º ano',topic:'4-divisao',tit:'Divisão',q:'Quanto é 35 ÷ 5?',a:'7',o:['6','8','30']},
-  {key:'e13',nivel:'4º ano',topic:'4-fracoes-unitarias',tit:'Frações',q:'Uma pizza foi cortada em 4 pedaços iguais. Um pedaço é que fração da pizza?',a:'1/4',o:['1/2','4/1','1/3']},
-  {key:'e14',nivel:'4º ano',topic:'4-decimais-dinheiro',tit:'Dinheiro e troco',q:'Um lanche custa R$ 6,50. Pagando com R$ 10,00, qual é o troco?',a:'R$ 3,50',o:['R$ 4,50','R$ 4,00','R$ 16,50']},
-  {key:'e15',nivel:'4º ano',topic:'4-medidas-area',tit:'Medidas de comprimento',q:'Quantos centímetros tem 1 metro?',a:'100 cm',o:['10 cm','1.000 cm','60 cm']},
-  {key:'e16',nivel:'4º ano',topic:'4-horas-duracao',tit:'Horas e duração',q:'Um filme começou às 14h e durou 1 hora e 30 minutos. A que horas terminou?',a:'15h30',o:['15h','16h30','14h30']},
-  {key:'e17',nivel:'5º ano',tit:'Multiplicação por 2 algarismos',q:'Quanto é 24 × 13?',a:'312',o:['72','302','412']},
-  {key:'e18',nivel:'5º ano',tit:'Divisão por 2 algarismos',q:'Quanto é 144 ÷ 12?',a:'12',o:['14','11','132']},
-  {key:'e19',nivel:'5º ano',tit:'Frações equivalentes',q:'Qual fração é igual a 1/2?',a:'2/4',o:['1/4','2/3','3/4']},
-  {key:'e20',nivel:'5º ano',tit:'Soma com vírgula',q:'Quanto é 2,5 + 1,25?',a:'3,75',o:['3,30','2,75','4,75']}
-];
-function niv4Qs(){ return NIV4.map(function(it){ return {key:it.key,disc:'Matemática',escada:1,nivel:it.nivel,topic:it.topic||null,tit:it.tit,g:{q:it.q,a:it.a},opts:R(hashStr('niv4|'+it.key)).sh([it.a].concat(it.o))}; }); }
-// true quando as últimas NIV4_PARA respostas (até a pergunta i) foram todas erradas
-function niv4Parar(qs,res,i){ if(i+1<NIV4_PARA) return false; for(var k=i-NIV4_PARA+1;k<=i;k++){ if(res[qs[k].key]!==false) return false; } return true; }
-// itens: {key: true/false} só das perguntas respondidas
-function niv4Resumo(itens){ var niveis={}, ac=0, firme=null, quebrou=false;
-  NIV4_NIVEIS.forEach(function(nv){ niveis[nv]=[0,0]; });
-  NIV4.forEach(function(it){ var c=niveis[it.nivel]; c[1]++; if(itens[it.key]){ c[0]++; ac++; } });
-  NIV4_NIVEIS.forEach(function(nv){ var c=niveis[nv]; if(!quebrou&&c[0]*2>=c[1]) firme=nv; else quebrou=true; });
-  return {acertos:ac,total:NIV4.length,nota:Math.round(ac/NIV4.length*100),niveis:niveis,firme:firme}; }
 
 /* ================= ABA JOGOS + QUIZ DAS CONTAS (× ÷ + −) =================
    Contra o relógio: passa sozinho para a próxima conta, cada erro soma TAB_PEN segundos.
