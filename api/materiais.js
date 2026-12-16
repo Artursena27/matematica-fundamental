@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
       await garantirBucket();
       const path = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.pdf';
       const s = await storage('object/upload/sign/' + BUCKET + '/' + path, 'POST');
-      if (!s.ok || !s.data || !s.data.url) return json(res, 500, { erro: 'Não consegui preparar o envio do arquivo.' });
+      if (!s.ok || !s.data || !s.data.url) { const det = (s.data && (s.data.message || s.data.error)) || ('HTTP ' + s.status); console.error('materiais preparar', s.status, s.data); return json(res, 500, { erro: 'Não consegui preparar o envio do arquivo (' + String(det).slice(0, 120) + ').' }); }
       return json(res, 200, { path, uploadUrl: URL_() + '/storage/v1' + s.data.url });
     }
 
