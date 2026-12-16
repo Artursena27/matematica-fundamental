@@ -1,4 +1,4 @@
-/* ================= JOGOS (Português do 5º ano: Gêneros curtos) =================
+/* ================= JOGOS (Português do 5º ano: Gêneros curtos; Matemática do 5º ano: Horas) =================
    Rodadas curtas, mascote, estrelas e confete. Em Matemática os acertos contariam no progresso
    do assunto (chaves "j:..." em progress.acertos); em Português dão só XP. */
 var JG_R = 5;
@@ -37,9 +37,45 @@ function genGenero(r,k){ var g=PT_GENEROS[r.i(0,PT_GENEROS.length-1)];
   return mkEsc(r,{visual:'<div class="jg-texto"><p>'+esc(g[0])+'</p></div>',perg:'Que tipo de texto é este? 📚',certa:g[1],erradas:GENEROS,cols:2,exp:['Pista: '+PT_PISTA[g[1]]+'.','É '+(g[1]==='Notícia'||g[1]==='Fábula'?'uma ':'um ')+g[1].toLowerCase()+'.']}); }
 function genPista(r,k){ var g=PT_GENEROS[r.i(0,PT_GENEROS.length-1)];
   return mkEsc(r,{visual:'<div class="jg-texto"><p>'+esc(g[0])+'</p></div>',perg:'Este texto é '+(g[1]==='Notícia'||g[1]==='Fábula'?'uma <b>':'um <b>')+g[1].toLowerCase()+'</b>. Qual é a <b>pista</b>? 🔍',certa:PT_PISTA[g[1]],erradas:GENEROS.map(function(x){return PT_PISTA[x];}),exp:['Cada tipo de texto tem um jeitinho próprio.','Pista do(a) '+g[1].toLowerCase()+': '+PT_PISTA[g[1]].toLowerCase()+'.']}); }
+/* ================= CONTEÚDO — MATEMÁTICA 5º ANO: HORAS ================= */
+function jhP(x){ return (x<10?'0':'')+x; }
+function jhHM(h,m){ return jhP(h)+':'+jhP(m); }
+function jhDur(t){ var h=Math.floor(t/60),m=t%60; if(!h) return m+' min'; return h+' h'+(m?' e '+m+' min':''); }
+function jhPer(h){ return h<12?'da manhã':h<18?'da tarde':'da noite'; }
+function jhFala(h,m){ var x=h%12||12; return x+(m===0?'':m===30?' e meia':' e '+m)+' '+jhPer(h); }
+function jhRel(h,m,w){ w=w||190; var s='<svg class="jg-svg" viewBox="0 0 120 120" width="'+w+'" height="'+w+'" role="img" aria-label="Relógio de ponteiros"><circle cx="60" cy="60" r="56" fill="#FFF6DA" stroke="#0E1B3D" stroke-width="3"/>';
+  for(var k=0;k<60;k++){ var a=k*Math.PI/30,r1=k%5?51:47; s+='<line x1="'+(60+r1*Math.sin(a)).toFixed(1)+'" y1="'+(60-r1*Math.cos(a)).toFixed(1)+'" x2="'+(60+54*Math.sin(a)).toFixed(1)+'" y2="'+(60-54*Math.cos(a)).toFixed(1)+'" stroke="#0E1B3D" stroke-width="'+(k%5?0.8:2)+'"/>'; }
+  for(var q=1;q<=12;q++){ var b=q*Math.PI/6; s+='<text x="'+(60+39*Math.sin(b)).toFixed(1)+'" y="'+(60-39*Math.cos(b)+4.5).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#0E1B3D">'+q+'</text>'; }
+  var ah=((h%12)+m/60)*Math.PI/6, am=m*Math.PI/30;
+  s+='<line x1="60" y1="60" x2="'+(60+22*Math.sin(ah)).toFixed(1)+'" y2="'+(60-22*Math.cos(ah)).toFixed(1)+'" stroke="#C0392B" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="'+(60+33*Math.sin(am)).toFixed(1)+'" y2="'+(60-33*Math.cos(am)).toFixed(1)+'" stroke="#1F6FEB" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#0E1B3D"/></svg>';
+  return '<div class="jg-center">'+s+'</div>'; }
+function jhDig(txt){ return '<div class="jg-center"><span class="jg-big" style="display:inline-block;background:#0E1B3D;color:#7CFC9A;border-radius:14px;padding:6px 16px;font-family:ui-monospace,Menlo,Consolas,monospace">'+txt+'</span></div>'; }
+/* ⏰ ler o relógio de ponteiros */
+function genHoraLer(r,k){ var h=r.i(1,12), n=k<2?r.p([12,6,3,9]):r.i(1,11), m=(n%12)*5, nx=h%12+1, ok=h+':'+jhP(m);
+  return mkEsc(r,{visual:jhRel(h,m),perg:'Que horas o relógio está marcando? ⏰',certa:ok,erradas:[(n%12||12)+':'+jhP((h*5)%60),nx+':'+jhP(m),h+':'+jhP(n%12),h+':'+jhP((m+5)%60)],cols:2,
+   exp:['Ponteiro <b style="color:#C0392B">pequeno</b> (hora): '+(m?'passou do '+h+' → '+h+' horas.':'no '+h+' → '+h+' horas.'),(m?'Ponteiro <b style="color:#1F6FEB">grande</b> (minutos): no '+n+' → '+n+' × 5 = '+m+' minutos.':'Ponteiro <b style="color:#1F6FEB">grande</b> no 12: hora cheia, 00 minutos.'),'São '+ok+'.']}); }
+/* ⏳ quanto falta para a hora cheia */
+function genHoraFalta(r,k){ var h=r.i(7,21), m=r.p([30,45,50,40,15,20,25,35,55,10]), f=60-m;
+  return mkEsc(r,{visual:jhDig(jhHM(h,m)+' → '+jhHM(h+1,0)),perg:'Agora são <b>'+jhHM(h,m)+'</b>. Quanto tempo falta para as <b>'+jhHM(h+1,0)+'</b>? ⏳',certa:f+' min',erradas:[(100-m)+' min',m+' min',(f+10)+' min',(f+5)+' min'],cols:2,
+   exp:['1 hora tem <b>60</b> minutos (não 100!).','Falta = 60 − '+m+' = <b>'+f+' minutos</b>.']}); }
+/* 🌉 ponte do tempo */
+function genHoraPonte(r,k){ var h1=r.i(8,19), m1=r.p([30,40,45,50,15,20]), t=r.p([45,60,70,75,80,90,100,105,120]), T=h1*60+m1+t, h2=Math.floor(T/60), m2=T%60, a=60-m1;
+  var pas=[jhHM(h1,m1)+' → '+jhHM(h1+1,0)+': <b>'+a+' min</b>']; if(h2>h1+1) pas.push(jhHM(h1+1,0)+' → '+jhHM(h2,0)+': <b>'+(h2-h1-1)+' h</b>'); if(m2&&h2>h1) pas.push(jhHM(h2,0)+' → '+jhHM(h2,m2)+': <b>'+m2+' min</b>'); if(h2===h1) pas=[jhHM(h1,m1)+' → '+jhHM(h2,m2)+': <b>'+t+' min</b>'];
+  var ing=(h2-h1)*60+Math.abs(m2-m1);
+  return mkEsc(r,{visual:jhDig(jhHM(h1,m1)+' 🌉 '+jhHM(h2,m2)),perg:'O filme começou às <b>'+jhHM(h1,m1)+'</b> e acabou às <b>'+jhHM(h2,m2)+'</b>. Quanto tempo durou? 🎬',certa:jhDur(t),erradas:[jhDur(ing),jhDur(t+60),jhDur(t+10),t>60?jhDur(t-60):jhDur(t+20)],cols:2,
+   exp:['Faça a ponte, pulando de pedaço em pedaço:'].concat(pas,['Total: <b>'+jhDur(t)+'</b>.'])}); }
+/* 🌙 relógio digital → como falamos */
+function genHoraDigital(r,k){ var h=r.i(13,23), m=r.p([0,30,15,45]), x=h-12, sf=m===0?'':m===30?' e meia':' e '+m, ok=jhFala(h,m);
+  return mkEsc(r,{visual:jhDig(jhHM(h,m)),perg:'O relógio digital mostra <b>'+jhHM(h,m)+'</b>. Como a gente fala? 🌙',certa:ok,erradas:[((h-10)%12||12)+sf+' '+jhPer(h),(x%12+1)+sf+' '+jhPer(h),x+sf+' da manhã',(x%12+2)+sf+' '+jhPer(h)],
+   exp:['Depois do meio-dia, <b>tire 12</b>: '+h+' − 12 = '+x+'.',(h<18?'Até 17:59 é tarde.':'Das 18:00 em diante é noite.'),'Fala-se: <b>'+ok+'</b>.']}); }
+/* 🚀 que horas serão */
+function genHoraSerao(r,k){ var h=r.i(7,20), m=r.p([30,40,45,50,15,20]), d=r.p([30,45,20,90,60,35]), T=h*60+m+d, H=Math.floor(T/60), M=T%60, dh=Math.floor(d/60), soma=m+d%60, ok=jhHM(H,M);
+  return mkEsc(r,{visual:jhDig(jhHM(h,m)+' + '+jhDur(d)),perg:'São <b>'+jhHM(h,m)+'</b>. Que horas serão daqui a <b>'+jhDur(d)+'</b>? 🚀',certa:ok,erradas:[soma>=60?(h+dh)+':'+soma:jhHM(H+1,M),jhHM(H,(M+10)%60),jhHM(H+1,M),jhHM(Math.max(0,H-1),M)],cols:2,
+   exp:['Horas: '+h+' + '+dh+' = '+(h+dh)+'. Minutos: '+m+' + '+(d%60)+' = '+soma+'.',soma>=60?'Passou de 60! Tire 60 ('+soma+' − 60 = '+(soma-60)+') e suba 1 hora.':'Não passou de 60: fica assim mesmo.','Serão <b>'+ok+'</b>.']}); }
 /* ================= CATÁLOGO DE JOGOS ================= */
 function J(id,nome,emoji,motor,gen,desc){ return {id:id,nome:nome,emoji:emoji,motor:motor,gen:gen,desc:desc}; }
 var JOGOS={
+ '5-horas':[J('h-ler','Que horas são?','⏰','escolha',genHoraLer,'Leia o relógio de ponteiros'),J('h-falta','Quanto falta?','⏳','escolha',genHoraFalta,'Quanto falta para a hora cheia?'),J('h-ponte','Ponte do tempo','🌉','escolha',genHoraPonte,'Quanto tempo durou?'),J('h-digital','Dia ou noite?','🌙','escolha',genHoraDigital,'Do relógio digital para o jeito de falar'),J('h-serao','Que horas serão?','🚀','escolha',genHoraSerao,'Some o tempo e descubra a hora')],
  'pt4-2':[J('genero','Que texto é esse?','📚','escolha',genGenero,'Bilhete, notícia, fábula ou problema?'),J('pista','Caça-pistas','🔍','escolha',genPista,'Qual é o jeitinho de cada texto?')]
 };
 function temJogos(id){ return !!JOGOS[id]; }
