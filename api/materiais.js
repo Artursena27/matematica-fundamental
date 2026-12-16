@@ -9,7 +9,7 @@ const PATH_OK = /^[0-9a-z-]+\.pdf$/;
 async function storage(path, method, body) {
   const r = await fetch(URL_() + '/storage/v1/' + path, {
     method, headers: { apikey: SERVICE(), Authorization: 'Bearer ' + SERVICE(), 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
+    body: body ? JSON.stringify(body) : (method === 'POST' ? '{}' : undefined)
   });
   const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
   return { ok: r.ok, status: r.status, data };
