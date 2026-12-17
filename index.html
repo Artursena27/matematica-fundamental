@@ -1333,6 +1333,20 @@ function relogio5(h,m,w){w=w||150;var s='<svg viewBox="0 0 120 120" width="'+w+'
 function erradas5(certa,lista,extra){var out=[],vis={};vis[certa]=1;lista.concat(extra||[]).forEach(function(x){if(x&&!vis[x]&&out.length<3){vis[x]=1;out.push(x);}});return out;}
 var NOMES5=['Ana','Lucas','Bia','Davi','Júlia','Pedro','Lara','Caio'];
 var EVENTOS5=['Um filme','O jogo de futebol','A festa','A viagem de ônibus','A aula de reforço','O desenho animado'];
+/* hora do dia em minutos → texto (passa da meia-noite: volta pro 00) */
+function hmT5(T){T=((T%1440)+1440)%1440;return hm5(Math.floor(T/60),T%60);}
+/* passo a passo da ponte entre dois horários (T em minutos; T2 > T1) */
+function ponte5(T1,T2){var st=[],hc=Math.ceil(T1/60)*60,pz=[];
+ if(T2<=hc||Math.floor(T1/60)===Math.floor(T2/60)){st.push('De '+hmT5(T1)+' até '+hmT5(T2)+': '+(T2%60||60)+' − '+(T1%60)+' = '+(T2-T1)+' minutos.');}
+ else{if(T1%60){st.push('De '+hmT5(T1)+' até '+hmT5(hc)+' (hora cheia): 60 − '+(T1%60)+' = '+(hc-T1)+' minutos.');pz.push((hc-T1)+' min');}
+  var hf=Math.floor(T2/60)*60;if(hf>hc){var nh=(hf-hc)/60;st.push('De '+hmT5(hc)+' até '+hmT5(hf)+': '+nh+' hora'+(nh>1?'s':'')+'.'+((hc<1440&&hf>=1440)?' (Passou da meia-noite: depois de 23:00 vem 00:00.)':''));pz.push(nh+' h');}
+  if(T2%60){st.push('De '+hmT5(hf)+' até '+hmT5(T2)+': '+(T2%60)+' minutos.');pz.push((T2%60)+' min');}
+  if(pz.length>1)st.push('Junte tudo: '+pz.join(' + ')+'.');}
+ st.push('Total: '+dur5(T2-T1)+'.');return st;}
+/* erro comum: subtrair direto como se a hora tivesse 100 minutos */
+function ingenuo5(T1,T2){var h=Math.floor(T2/60)-Math.floor(T1/60),m=T2%60-T1%60;if(m<0){h--;m+=100;}if(h<0)return '';return h?h+' hora'+(h>1?'s':'')+(m?' e '+m+' minutos':''):m+' minutos';}
+function errDur5(t,T1,T2){var a=[ingenuo5(T1,T2),dur5(t+60),t>70?dur5(t-60):dur5(t+30)],b=[dur5(t+10),t>20?dur5(t-10):dur5(t+20),dur5(t+20)];return erradas5(dur5(t),a,b);}
+var LUGARES5=['a aula de reforço','o jogo do Sport','o almoço','o ônibus da escola','o aniversário da prima','a missa','o treino'];
 
 topic5('5-horas','Horas: relógio, quanto falta e quanto tempo passou','Grandezas e medidas','horas minutos relógio ponteiro digital meia hora quarto de hora quanto falta duração intervalo de tempo tempo',
 `<h3>1 hora = 60 minutos (e não 100!)</h3><p>O relógio não conta de 100 em 100 como o dinheiro. Ele conta até <b>60</b>: quando os minutos chegam a 60, vira <b>mais 1 hora</b> e os minutos voltam para 00.</p>
@@ -1345,11 +1359,49 @@ topic5('5-horas','Horas: relógio, quanto falta e quanto tempo passou','Grandeza
 <h3>Quanto falta para a hora cheia?</h3><p>Faça <b>60 − os minutos</b>.</p>
 <div class="ex">São <b>19:30</b>. Quanto falta para as 20:00? → 60 − 30 = <b>30 minutos</b> (meia hora).<br>São 19:45 → 60 − 45 = <b>15 minutos</b>. &nbsp; São 19:50 → 60 − 50 = <b>10 minutos</b>.</div>
 <p>Dica: no relógio de ponteiros, conte de 5 em 5 o caminho do ponteiro grande até o 12.</p>
+<h3>Quanto falta para um horário mais longe?</h3><p>Use a mesma ponte: até a hora cheia, depois as horas inteiras, depois os minutos.</p>
+<div class="ex">São <b>14:20</b>. Quanto falta para as <b>17:00</b>?<br>14:20 → 15:00 = <b>40 min</b><br>15:00 → 17:00 = <b>2 horas</b><br>Falta: <b>2 horas e 40 minutos</b>. (Cuidado: 17:00 − 14:20 “direto” dá errado!)</div>
 <h3>Quanto tempo passou? Use a ponte</h3><p>Não subtraia os números direto! Vá pulando: primeiro até a <b>hora cheia</b>, depois as <b>horas inteiras</b>, depois os <b>minutos que sobram</b>.</p>
 <div class="ex">De <b>18:40</b> até <b>20:15</b>:<br>18:40 → 19:00 = <b>20 min</b><br>19:00 → 20:00 = <b>1 hora</b><br>20:00 → 20:15 = <b>15 min</b><br>Total: 1 hora + 20 + 15 = <b>1 hora e 35 minutos</b>.</div>
 <h3>Que horas serão daqui a pouco?</h3><p>Some as horas com as horas e os minutos com os minutos. Se os minutos passarem de 60, tire 60 e <b>suba 1 hora</b>.</p>
 <div class="ex">São 19:30. Daqui a 1 hora e meia (1 h e 30 min):<br>horas: 19 + 1 = 20 &nbsp; minutos: 30 + 30 = 60 → vira 1 hora<br>Resposta: <b>21:00</b>. É a hora em que termina a aula de 19:30 que dura 1h30!</div>`,
 function(r,i){return mix(i,[
+ /* 12. quanto falta para uma hora cheia mais longe */
+ function(){var h=r.i(7,18),m=r.p([10,15,20,25,35,40,45,50]),H=h+r.i(2,4),T1=h*60+m,T2=H*60,t=T2-T1;
+  return {q:'Agora são '+hm5(h,m)+'. Quanto tempo falta para as '+hm5(H,0)+'?',a:dur5(t),o:errDur5(t,T1,T2),s:ponte5(T1,T2)};},
+ /* 13. quanto falta para um horário que não é hora cheia */
+ function(){var lg=r.p(LUGARES5),h=r.i(7,19),m=r.p([20,25,35,40,45,50,55]),d=r.p([25,35,40,50,55,65,70,85,95,100,115,125,140]),T1=h*60+m,T2=T1+d;if(T2%60===0){T2+=10;d+=10;}
+  return {q:'Agora são '+hm5(h,m)+'. '+lg.charAt(0).toUpperCase()+lg.slice(1)+' começa às '+hmT5(T2)+'. Quanto tempo falta?',a:dur5(d),o:errDur5(d,T1,T2),s:ponte5(T1,T2)};},
+ /* 14. evento em andamento: quanto falta para acabar */
+ function(){var ev=r.p(EVENTOS5),h=r.i(8,19),m=r.p([0,15,30,45]),d=r.p([60,90,120,150]),fim=h*60+m+d,ja=r.p([20,35,40,50,65,70].filter(function(x){return x<=d-15;})),ag=h*60+m+ja,f=fim-ag;
+  var st=['Primeiro, a que horas termina: '+hm5(h,m)+' + '+dur5(d)+' = '+hmT5(fim)+'.'].concat(ponte5(ag,fim));
+  return {q:ev+' começou às '+hm5(h,m)+' e dura '+dur5(d)+'. Agora são '+hmT5(ag)+'. Quanto tempo falta para acabar?',a:dur5(f),o:erradas5(dur5(f),[dur5(ja),dur5(d-ja+60),dur5(f+15)],[dur5(f+10),dur5(f>20?f-10:f+30)]),s:st};},
+ /* 15. há quanto tempo (quanto tempo passou até agora) */
+ function(){var nm=r.p(NOMES5),c=r.p([['acordou','está acordado(a)'],['chegou na escola','está na escola'],['começou a estudar','está estudando'],['saiu de casa','está fora de casa']]),h=r.i(6,15),m=r.p([10,15,20,30,40,45,50]),t=r.p([35,45,55,65,80,95,110,125,145,170]),T1=h*60+m,T2=T1+t;
+  return {q:nm+' '+c[0]+' às '+hm5(h,m)+'. Agora são '+hmT5(T2)+'. Há quanto tempo '+nm+' '+c[1]+'?',a:dur5(t),o:errDur5(t,T1,T2),s:ponte5(T1,T2)};},
+ /* 16. dois relógios de ponteiros */
+ function(){var h1=r.i(1,8),k1=r.i(1,11),m1=k1*5,t=r.p([25,35,40,50,55,65,70,80,95,100,110,130]),T1=h1*60+m1,T2=T1+t,h2=Math.floor(T2/60),m2=T2%60;
+  var st=['Primeiro relógio: '+h1+':'+pad2(m1)+'. Segundo relógio: '+h2+':'+pad2(m2)+'.'].concat(ponte5(T1,T2));
+  return {q:'Lucas começou a ler quando o relógio marcava:'+relogio5(h1,m1,120)+'E parou quando marcava:'+relogio5(h2,m2,120)+'Quanto tempo ele leu?',a:dur5(t),o:errDur5(t,T1,T2),s:st};},
+ /* 17. atrasado ou adiantado */
+ function(){var it=r.p([['O ônibus','deveria passar','passou'],['A aula','deveria começar','começou'],['O pai de Bia','combinou de chegar','chegou'],['O jogo','estava marcado para','começou']]),h=r.i(7,19),m=r.p([0,10,15,20,30,40,45,50]),d=r.p([5,10,12,15,18,20,25,35,40]),T1=h*60+m,T2=T1+d;
+  return {q:it[0]+' '+it[1]+' às '+hm5(h,m)+', mas '+it[2]+' às '+hmT5(T2)+'. Quantos minutos de atraso?',a:d+' minutos',o:erradas5(d+' minutos',[(ingenuo5(T1,T2)),(d+10)+' minutos',(d+40)+' minutos'],[(d+5)+' minutos',(d>5?d-5:d+15)+' minutos']),s:ponte5(T1,T2)};},
+ /* 18. passa da meia-noite (sono) */
+ function(){var nm=r.p(NOMES5),h=r.i(20,23),m=r.p([0,15,30,40,45]),H=r.i(5,7),M=r.p([0,10,15,30,45]),T1=h*60+m,T2=1440+H*60+M,t=T2-T1;
+  return {q:nm+' foi dormir às '+hm5(h,m)+' e acordou às '+hm5(H,M)+' do dia seguinte. Quanto tempo '+nm+' dormiu?',a:dur5(t),o:erradas5(dur5(t),[dur5(Math.abs((h-H)*60+(m-M))),dur5(t+60),dur5(t-60)],[dur5(t+30),dur5(t-30)]),s:ponte5(T1,T2)};},
+ /* 19. quanto falta de uma viagem (subtrair tempo) */
+ function(){var c=r.p([['A viagem de Recife até Caruaru','dura'],['O filme','dura'],['A prova','dura'],['A festa','vai durar']]),d=r.p([120,150,180,90,210]),ja=r.p([40,50,65,75,85,100,25]);if(ja>=d)ja=d-35;var f=d-ja;
+  var st=['Total: '+dur5(d)+' = '+d+' minutos. Já passou: '+(ja<60?ja+' minutos.':dur5(ja)+' = '+ja+' minutos.'),'Falta: '+d+' − '+ja+' = '+f+' minutos.',f>=60?f+' minutos = '+dur5(f)+' (tire 60 para cada hora).':'Resposta: '+f+' minutos.'];
+  var ing=Math.floor(d/60)-Math.floor(ja/60),im=(d%60)-(ja%60);if(im<0){ing--;im+=100;}
+  return {q:c[0]+' '+c[1]+' '+dur5(d)+'. Já se passaram '+dur5(ja)+'. Quanto tempo ainda falta?',a:dur5(f),o:erradas5(dur5(f),[ing>=0?(ing?ing+' hora'+(ing>1?'s':'')+(im?' e '+im+' minutos':''):im+' minutos'):'',dur5(f+60),dur5(f+20)],[dur5(f+10),dur5(f>15?f-10:f+30)]),s:st};},
+ /* 20. quem levou mais tempo (comparar duas durações) */
+ function(){var a1=r.i(13,15)*60+r.p([10,20,40,50]),t1=r.p([35,45,50,70,80]),b1=a1+r.p([15,25,30]),t2=t1+r.p([10,15,20,25]),ex=t2-t1;
+  var st=['Ana: de '+hmT5(a1)+' até '+hmT5(a1+t1)+' = '+dur5(t1)+'.','Pedro: de '+hmT5(b1)+' até '+hmT5(b1+t2)+' = '+dur5(t2)+'.','Pedro estudou mais: '+t2+' − '+t1+' = '+ex+' minutos a mais.'];
+  return {q:'Ana estudou das '+hmT5(a1)+' às '+hmT5(a1+t1)+'. Pedro estudou das '+hmT5(b1)+' às '+hmT5(b1+t2)+'. Quanto tempo Pedro estudou a mais que Ana?',a:ex+' minutos',o:erradas5(ex+' minutos',[(ex+10)+' minutos',(ex+20)+' minutos',(b1-a1)+' minutos'],[(ex+5)+' minutos',(ex>5?ex-5:ex+15)+' minutos']),s:st};},
+ /* 21. relógio de ponteiros: quanto falta para um horário mais à frente */
+ function(){var h=r.i(1,8),k=r.i(1,11),m=k*5,H=h+r.i(1,3),M=r.p([0,0,30]),T1=h*60+m,T2=H*60+M;if(T2<=T1)T2+=60;var t=T2-T1;
+  var st=['O relógio marca '+h+':'+pad2(m)+' (ponteiro grande no '+k+': '+k+' × 5 = '+m+').'].concat(ponte5(T1,T2));
+  return {q:relogio5(h,m)+'Quanto tempo falta para as '+Math.floor(T2/60)+':'+pad2(T2%60)+'?',a:dur5(t),o:errDur5(t,T1,T2),s:st};},
  /* 1. ler o relógio de ponteiros */
  function(){var h=r.i(1,12),mm=r.i(1,11),m=mm*5,nx=h%12+1;
   return {q:relogio5(h,m)+'Que horas o relógio está marcando?',a:h+':'+pad2(m),o:erradas5(h+':'+pad2(m),[mm+':'+pad2((h*5)%60),nx+':'+pad2(m),h+':'+pad2(mm)],[h+':'+pad2((m+5)%60)]),
