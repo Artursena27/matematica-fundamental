@@ -227,6 +227,8 @@ function ingenuo5(T1,T2){var h=Math.floor(T2/60)-Math.floor(T1/60),m=T2%60-T1%60
 function errDur5(t,T1,T2){var a=[ingenuo5(T1,T2),dur5(t+60),t>70?dur5(t-60):dur5(t+30)],b=[dur5(t+10),t>20?dur5(t-10):dur5(t+20),dur5(t+20)];return erradas5(dur5(t),a,b);}
 var LUGARES5=['a aula de reforço','o jogo do Sport','o almoço','o ônibus da escola','o aniversário da prima','a missa','o treino'];
 
+var horasOrdem5=null;
+function mixHoras5(r,i,fns){if(i===0||!horasOrdem5||horasOrdem5.length!==fns.length){horasOrdem5=fns.map(function(_,k){return k;});for(var k=horasOrdem5.length-1;k>0;k--){var j=Math.floor(r.f()*(k+1)),x=horasOrdem5[k];horasOrdem5[k]=horasOrdem5[j];horasOrdem5[j]=x;}}return fns[horasOrdem5[i%fns.length]]();}
 topic5('5-horas','Horas: relógio, quanto falta e quanto tempo passou','Grandezas e medidas','horas minutos relógio ponteiro digital meia hora quarto de hora quanto falta duração intervalo de tempo tempo',
 `<h3>1 hora = 60 minutos (e não 100!)</h3><p>O relógio não conta de 100 em 100 como o dinheiro. Ele conta até <b>60</b>: quando os minutos chegam a 60, vira <b>mais 1 hora</b> e os minutos voltam para 00.</p>
 <div class="ex">19:59 → mais 1 minuto → <b>20:00</b>. Nunca existe 19:60 ou 19:75!</div>
@@ -244,7 +246,7 @@ topic5('5-horas','Horas: relógio, quanto falta e quanto tempo passou','Grandeza
 <div class="ex">De <b>18:40</b> até <b>20:15</b>:<br>18:40 → 19:00 = <b>20 min</b><br>19:00 → 20:00 = <b>1 hora</b><br>20:00 → 20:15 = <b>15 min</b><br>Total: 1 hora + 20 + 15 = <b>1 hora e 35 minutos</b>.</div>
 <h3>Que horas serão daqui a pouco?</h3><p>Some as horas com as horas e os minutos com os minutos. Se os minutos passarem de 60, tire 60 e <b>suba 1 hora</b>.</p>
 <div class="ex">São 19:30. Daqui a 1 hora e meia (1 h e 30 min):<br>horas: 19 + 1 = 20 &nbsp; minutos: 30 + 30 = 60 → vira 1 hora<br>Resposta: <b>21:00</b>. É a hora em que termina a aula de 19:30 que dura 1h30!</div>`,
-function(r,i){return mix(i,[
+function(r,i){return mixHoras5(r,i,[
  /* 12. quanto falta para uma hora cheia mais longe */
  function(){var h=r.i(7,18),m=r.p([10,15,20,25,35,40,45,50]),H=h+r.i(2,4),T1=h*60+m,T2=H*60,t=T2-T1;
   return {q:'Agora são '+hm5(h,m)+'. Quanto tempo falta para as '+hm5(H,0)+'?',a:dur5(t),o:errDur5(t,T1,T2),s:ponte5(T1,T2)};},
@@ -281,6 +283,50 @@ function(r,i){return mix(i,[
  function(){var h=r.i(1,8),k=r.i(1,11),m=k*5,H=h+r.i(1,3),M=r.p([0,0,30]),T1=h*60+m,T2=H*60+M;if(T2<=T1)T2+=60;var t=T2-T1;
   var st=['O relógio marca '+h+':'+pad2(m)+' (ponteiro grande no '+k+': '+k+' × 5 = '+m+').'].concat(ponte5(T1,T2));
   return {q:relogio5(h,m)+'Quanto tempo falta para as '+Math.floor(T2/60)+':'+pad2(T2%60)+'?',a:dur5(t),o:errDur5(t,T1,T2),s:st};},
+ /* 22. a que horas começou (voltar mais de 1 hora) */
+ function(){var ev=r.p(EVENTOS5),h=r.i(10,21),m=r.p([0,5,10,20,25,40]),d=r.p([75,85,95,105,110,130,145]),T2=h*60+m,T1=T2-d,ok=hmT5(T1),dh=Math.floor(d/60),dm=d%60;
+  var st=['Volte primeiro as horas inteiras: '+hm5(h,m)+' − '+dh+' hora'+(dh>1?'s':'')+' = '+hm5(h-dh,m)+'.'];
+  if(dm<=m)st.push('Agora volte '+dm+' minutos: '+m+' − '+dm+' = '+(m-dm)+' → '+ok+'.');else st.push('Agora volte '+dm+' minutos: até '+hm5(h-dh,0)+' são '+m+' min; faltam '+(dm-m)+' min: 60 − '+(dm-m)+' = '+(T1%60)+' → '+ok+'.');
+  st.push('Confira: '+ok+' + '+dur5(d)+' = '+hm5(h,m)+'.');
+  return {q:ev+' terminou às '+hm5(h,m)+' e durou '+dur5(d)+'. A que horas começou?',a:ok,o:erradas5(ok,[hmT5(T2+d),hmT5(T1+60),hmT5(T1-20)],[hmT5(T1+10),hmT5(T1-10)]),s:st};},
+ /* 23. até que horas preciso sair */
+ function(){var nm=r.p(NOMES5),lg=r.p(LUGARES5),h=r.i(8,20),m=r.p([0,10,15,30]),d=r.p([15,20,25,35,40,45,50,55]),T2=h*60+m,T1=T2-d,ok=hmT5(T1);
+  return {q:lg.charAt(0).toUpperCase()+lg.slice(1)+' começa às '+hm5(h,m)+'. '+nm+' leva '+d+' minutos para chegar lá. Até que horas, no máximo, '+nm+' precisa sair de casa?',a:ok,o:erradas5(ok,[hmT5(T2+d),hmT5(T1+10),hmT5(T1-60)],[hmT5(T1-10),hmT5(T1+20)]),
+  s:['Precisamos voltar '+d+' minutos a partir de '+hm5(h,m)+'.',d<=m?'Minutos: '+m+' − '+d+' = '+(m-d)+'.':'Volte até '+hm5(h,0)+' ('+m+' min). Faltam '+(d-m)+' min: 60 − '+(d-m)+' = '+(T1%60)+', na hora anterior.','Tem que sair até '+ok+'. Confira: '+ok+' + '+d+' min = '+hm5(h,m)+'.']};},
+ /* 24. quanto falta para a meia-noite ou o meio-dia */
+ function(){var noite=r.i(0,1),h=noite?r.i(19,23):r.i(8,11),m=r.p([5,15,20,35,40,45,50]),T1=h*60+m,T2=noite?1440:720,t=T2-T1;
+  return {q:'São '+hm5(h,m)+'. Quanto tempo falta para '+(noite?'a meia-noite (00:00)':'o meio-dia (12:00)')+'?',a:dur5(t),o:errDur5(t,T1,T2),s:(noite?['Meia-noite é quando o dia acaba: 24:00, que o relógio mostra como 00:00.']:[]).concat(ponte5(T1,T2))};},
+ /* 25. somar dois tempos */
+ function(){var nm=r.p(NOMES5),c=r.p([['estudou','de manhã','à tarde'],['treinou','no sábado','no domingo'],['jogou videogame','antes do almoço','depois do jantar']]),a=r.p([35,40,45,50,55]),b=r.p([25,30,45,50,80,85,95]),t=a+b,sm=a+b%60;
+  return {q:nm+' '+c[0]+' '+dur5(a)+' '+c[1]+' e '+dur5(b)+' '+c[2]+'. Quanto tempo no total?',a:dur5(t),o:erradas5(dur5(t),[Math.floor(b/60)?Math.floor(b/60)+' hora e '+sm+' minutos':dur5(t+30),dur5(t+10),dur5(t+60)],[dur5(t-10),dur5(t+30)]),
+  s:['Some os minutos: '+a+' + '+b+' = '+t+' minutos.',t>=60?'Passou de 60: '+t+' − 60 = '+(t-60)+' → 1 hora'+(t>=120?'… e mais: '+(t-120)+' depois de 2 horas':' e '+(t-60)+' minutos')+'.':'Não passou de 60.','Total: '+dur5(t)+'.']};},
+ /* 26. horas e minutos → só minutos */
+ function(){var h=r.i(1,3),m=r.p([5,10,15,20,25,40,45,50]),t=h*60+m;
+  return {q:dur5(t)+' são quantos minutos ao todo?',a:t+' minutos',o:erradas5(t+' minutos',[(h*100+m)+' minutos',(h*60)+' minutos',(t+60)+' minutos'],[(t-10)+' minutos',(h*10+m)+' minutos']),
+  s:['Cada hora tem 60 minutos: '+h+' × 60 = '+(h*60)+' minutos.','Some os minutos que sobram: '+(h*60)+' + '+m+' = '+t+' minutos.']};},
+ /* 27. minutos e segundos, dias e horas */
+ function(){var c=r.p([function(){var x=r.i(2,9);return ['Quantos segundos há em '+x+' minutos?',(x*60)+' segundos',[(x*100)+' segundos',(x*10)+' segundos',(x*60+60)+' segundos'],['1 minuto = 60 segundos.',x+' × 60 = '+(x*60)+' segundos.']];},
+  function(){var x=r.i(2,5);return ['Quantas horas há em '+x+' dias?',(x*24)+' horas',[(x*12)+' horas',(x*60)+' horas',(x*24+24)+' horas'],['1 dia = 24 horas.',x+' × 24 = '+(x*24)+' horas.']];},
+  function(){var x=r.p([120,180,240,300,90,150]);return ['Quantos minutos são '+x+' segundos?',(x%60?Math.floor(x/60)+' minutos e 30 segundos':(x/60)+' minutos'),[(x/10)+' minutos',(Math.floor(x/60)+1)+' minutos',(x%60?Math.floor(x/60)+' minutos':(x/60)+' minutos e 30 segundos'),(Math.floor(x/60)+2)+' minutos'],['60 segundos = 1 minuto.',x+' ÷ 60 = '+Math.floor(x/60)+(x%60?' e sobram 30 segundos.':'.')]];},
+  function(){var x=r.p([1,2,3]);return ['Quantas horas há em '+x+' dia'+(x>1?'s':'')+' e meio?',(x*24+12)+' horas',[(x*24+30)+' horas',(x*24+6)+' horas',(x*12+12)+' horas'],['1 dia = 24 horas; meio dia = 12 horas.',x+' × 24 + 12 = '+(x*24+12)+' horas.']];}])();
+  return {q:c[0],a:c[1],o:erradas5(c[1],c[2]),s:c[3]};},
+ /* 28. fração da hora */
+ function(){var c=r.p([['1/4',15,4],['3/4',45,4],['1/2',30,2],['1/3',20,3],['2/3',40,3],['1/6',10,6],['1/5',12,5],['1/10',6,10]]),nu=+c[0][0];
+  return {q:'Quantos minutos tem '+c[0]+' de hora?',a:c[1]+' minutos',o:erradas5(c[1]+' minutos',[(Math.round(100/c[2])*nu)+' minutos',(c[1]+5)+' minutos',(60-c[1])+' minutos'],[(c[2]*nu*5)+' minutos',(c[1]*2)+' minutos']),
+  s:['1 hora = 60 minutos. Divida em '+c[2]+' partes: 60 ÷ '+c[2]+' = '+(60/c[2])+' minutos.',nu>1?'Pegue '+nu+' partes: '+nu+' × '+(60/c[2])+' = '+c[1]+' minutos.':'Resposta: '+c[1]+' minutos.']};},
+ /* 29. horários do ônibus (de tanto em tanto tempo) */
+ function(){var h=r.i(5,7),m=r.p([0,10,15,20,40]),d=r.p([15,20,25,30,35,40]),k=r.i(3,5),T=h*60+m+(k-1)*d,ok=hmT5(T),ord=['','1º','2º','3º','4º','5º'];
+  var st=['Do 1º até o '+ord[k]+' ônibus são '+(k-1)+' intervalos de '+d+' minutos.',(k-1)+' × '+d+' = '+((k-1)*d)+' minutos'+((k-1)*d>=60?' = '+dur5((k-1)*d):'')+'.',hm5(h,m)+' + '+dur5((k-1)*d)+' = '+ok+'.'];
+  return {q:'O primeiro ônibus sai às '+hm5(h,m)+' e depois sai um a cada '+d+' minutos. A que horas sai o '+ord[k]+' ônibus?',a:ok,o:erradas5(ok,[hmT5(T+d),hmT5(T-d),hmT5(h*60+m+k*d+60)],[hmT5(T+10),hmT5(T+60)]),s:st};},
+ /* 30. "faltam X para as Y" → digital */
+ function(){var noite=r.i(0,1),H=noite?r.i(19,23):r.i(14,17),f=r.p([5,10,15,20,25]),T=H*60-f,ok=hmT5(T),hf=H-12;
+  var fr='Faltam '+f+' minutos para as '+hf+' '+(H>=18?'da noite':'da tarde');
+  return {q:'“'+fr+'”. Que horas o relógio digital está mostrando?',a:ok,o:erradas5(ok,[hm5(H,f),hmT5(T-720),hm5(H-1,f)],[hmT5(T+10),hm5(H,60-f-5)]),
+  s:['À '+(H>=18?'noite':'tarde')+', some 12: '+hf+' + 12 = '+H+' → '+hm5(H,0)+'.','Faltam '+f+' minutos: volte para a hora anterior ('+(H-1)+') e faça 60 − '+f+' = '+(60-f)+' minutos.','O relógio mostra '+ok+'.']};},
+ /* 31. dois passos: caminho + atividade */
+ function(){var nm=r.p(NOMES5),h=r.i(7,18),m=r.p([0,10,20,30,40,45,50]),c=r.p([15,20,25,30,35]),d=r.p([45,60,90,120]),T=h*60+m+c+d,ok=hmT5(T);
+  return {q:nm+' saiu de casa às '+hm5(h,m)+', levou '+c+' minutos até a escola de natação e nadou durante '+dur5(d)+'. A que horas terminou a aula de natação?',a:ok,o:erradas5(ok,[hmT5(T-c),hmT5(T+60),hmT5(T-10)],[hmT5(T+10),hmT5(T-30)]),
+  s:['Chegou na natação: '+hm5(h,m)+' + '+c+' min = '+hmT5(h*60+m+c)+'.','Depois nadou '+dur5(d)+': '+hmT5(h*60+m+c)+' + '+dur5(d)+' = '+ok+'.','Ou some tudo: '+c+' + '+d+' = '+(c+d)+' minutos = '+dur5(c+d)+'.']};},
  /* 1. ler o relógio de ponteiros */
  function(){var h=r.i(1,12),mm=r.i(1,11),m=mm*5,nx=h%12+1;
   return {q:relogio5(h,m)+'Que horas o relógio está marcando?',a:h+':'+pad2(m),o:erradas5(h+':'+pad2(m),[mm+':'+pad2((h*5)%60),nx+':'+pad2(m),h+':'+pad2(mm)],[h+':'+pad2((m+5)%60)]),
