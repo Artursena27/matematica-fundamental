@@ -313,12 +313,18 @@ A.lido=async function(el){ var id=el.dataset.id; var cur=ST.prog[id]&&ST.prog[id
 
 function quizState(id){ if(!ST.quiz[id]) ST.quiz[id]={seed:0,idx:0,mode:'quiz',shown:{}}; return ST.quiz[id]; }
 function fullList(id,seed){ return getList(id,seed).concat(seed===0?(ST.exProf[id]||[]):[]); }
+function qNumeroLista(seed){return seed<=-1000000?-seed-999999:seed<0?-seed:seed+1;}
+function qPendentes(id,L,seed){var ac=(ST.prog[id]&&ST.prog[id].acertos)||{};return L.map(function(_,i){return i;}).filter(function(i){return ac[seed+':'+i]===undefined;});}
+function qIniciaPendentes(id){var s=quizState(id),p=qPendentes(id,fullList(id,s.seed),s.seed);s.pending=true;s.pendingDone=!p.length;s.idx=p[0]||0;s.mode='quiz';}
 function renderQuiz(id){
   var s=quizState(id), L=fullList(id,s.seed), prof=isProf(); if(s.idx>=L.length) s.idx=0;
-  if(!prof&&s.mode==='quiz') logEv('questao',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed<0?-s.seed:s.seed+1,revisao:s.seed<0},30);
+  var pendentes=prof?[]:qPendentes(id,L,s.seed);if(s.pending&&!s.pendingDone&&!pendentes.includes(s.idx)&&!(s.shown[s.idx]||(s.erros&&s.erros[s.idx]&&s.erros[s.idx].length))){if(pendentes.length)s.idx=pendentes[0];else s.pendingDone=true;}
+  if(!prof&&s.mode==='quiz'&&!s.pendingDone) logEv('questao',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed<0?-s.seed:s.seed+1,revisao:s.seed<0},30);
   var ac=(!prof&&ST.prog[id]&&ST.prog[id].acertos)||{};
-  var h='<div class="row wrap" style="justify-content:space-between"><div class="seg" role="group" aria-label="Modo"><button class="'+(s.mode==='quiz'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="quiz">Quiz</button><button class="'+(s.mode==='gab'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="gab">Com gabarito</button></div><div class="row"><span class="small muted" style="font-weight:700">Lista '+(s.seed<0?-s.seed:s.seed+1)+'</span>'+((s.seed>0||s.seed<-1)?'<button class="btn sm ghost" data-a="seed" data-id="'+id+'" data-v="-1" aria-label="Lista anterior">←</button>':'')+'<button class="btn sm gold" data-a="seed" data-id="'+id+'" data-v="1">Nova lista ↻</button></div></div>';
-  if(id==='5-horas-basico') h+='<div class="row wrap" style="margin-top:10px"><button class="btn sm '+(s.seed>=0?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="0">Listas originais</button><button class="btn sm '+(s.seed<0?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="-1">Questões novas</button></div>';
+  var h='<div class="row wrap" style="justify-content:space-between"><div class="seg" role="group" aria-label="Modo"><button class="'+(s.mode==='quiz'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="quiz">Quiz</button><button class="'+(s.mode==='gab'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="gab">Com gabarito</button></div><div class="row"><span class="small muted" style="font-weight:700">Lista '+qNumeroLista(s.seed)+'</span>'+((s.seed>0||(s.seed<-1&&s.seed!==-1000000))?'<button class="btn sm ghost" data-a="seed" data-id="'+id+'" data-v="-1" aria-label="Lista anterior">←</button>':'')+'<button class="btn sm gold" data-a="seed" data-id="'+id+'" data-v="1">Nova lista ↻</button></div></div>';
+  if(id==='5-horas-basico') h+='<div class="row wrap" style="margin-top:10px"><button class="btn sm '+(s.seed>=0?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="0">Listas originais</button><button class="btn sm '+(s.seed<=-1000000?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="-1000000">Questões novas</button><button class="btn sm '+(s.seed<0&&s.seed>-1000000?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="-1">Revisão anterior</button></div>';
+  if(!prof&&s.mode==='quiz') h+='<div class="card" style="margin-top:10px"><div class="row wrap"><b>'+pendentes.length+' pendente'+(pendentes.length===1?'':'s')+' nesta lista</b><button class="btn sm '+(s.pending?'ghost':'primary')+'" data-a="qpend" data-id="'+id+'">'+(s.pending?'Ver todas':'Responder pendentes')+'</button></div></div>';
+  if(s.pending&&s.pendingDone&&!prof&&s.mode==='quiz'){document.getElementById('tabBody').innerHTML=h+'<div class="card" style="margin-top:12px"><h2>Lista em dia! ✓</h2><p>Você já respondeu todas as questões desta lista.</p><button class="btn primary block" data-a="seed" data-id="'+id+'" data-v="1">Nova lista</button></div>';return;}
   if(s.mode==='quiz'){
     var g=L[s.idx], key=s.seed+':'+s.idx, shown=!!s.shown[s.idx], st=ac[key];
     h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="qnum">QUESTÃO '+(s.idx+1)+' DE '+L.length+'</span>'+(g.prof?'<span class="badge">do professor</span>':'')+(st===true?'<span class="badge">✓ Já acertou</span>':st===false?'<span class="badge">Já respondeu</span>':'')+'</div><div class="progress"><i style="width:'+((s.idx+1)/L.length*100)+'%"></i></div><div class="qtext">'+g.q+'</div>';
@@ -327,8 +333,8 @@ function renderQuiz(id){
     if(shown){ h+='<div class="'+(acertou?'okmsg':'err')+'" style="margin-top:12px">'+(acertou?(errs.length?(temJogos(id)?MASCOTE+' Isso! Você conseguiu na '+(errs.length+1)+'ª tentativa! 💪':'Isso! Acertou na '+(errs.length+1)+'ª tentativa. 💪'):(temJogos(id)?JG_OK[(s.idx+s.seed)%JG_OK.length]:'Acertou! 🎉')):(temJogos(id)?MASCOTE+' Tudo bem! Vamos ver juntos como faz:':'Veja a resolução:'))+'</div>'+ansHTML(g); }
     else if(errs.length) h+='<div class="err" style="margin-top:12px">'+(temJogos(id)?MASCOTE+' Ops, não é essa! Pense de novo e escolha outra. 🤔':'Não é essa. Pense de novo e escolha outra alternativa.')+'</div><button class="btn sm ghost" style="margin-top:10px" data-a="revela" data-id="'+id+'">Desistir — ver a resolução</button>';
     else h+='<button class="btn sm ghost" style="margin-top:10px" data-a="revela" data-id="'+id+'">Não sei — ver a resolução</button>';
-    h+='<div class="qnav"><button class="btn ghost" data-a="qnav" data-id="'+id+'" data-v="-1" '+(s.idx===0?'disabled':'')+'>← Anterior</button><button class="btn '+(shown?'primary':'ghost')+'" data-a="qnav" data-id="'+id+'" data-v="1" '+(s.idx===L.length-1?'disabled':'')+'>Próxima →</button></div>';
-    h+='<div class="dots" aria-label="Ir para a questão">'+L.map(function(_,k){ var v=ac[s.seed+':'+k]; return '<button data-a="qjump" data-id="'+id+'" data-v="'+k+'" class="'+(k===s.idx?'cur ':'')+(v===true?'ok':v===false?'bad':'')+'" aria-label="Questão '+(k+1)+'">'+(k+1)+'</button>'; }).join('')+'</div>';
+    h+='<div class="qnav"><button class="btn ghost" data-a="qnav" data-id="'+id+'" data-v="-1" '+((s.pending?!pendentes.some(function(i){return i<s.idx;}):s.idx===0)?'disabled':'')+'>← Anterior</button><button class="btn '+(shown?'primary':'ghost')+'" data-a="qnav" data-id="'+id+'" data-v="1" '+((!s.pending&&s.idx===L.length-1)?'disabled':'')+'>Próxima →</button></div>';
+    h+='<div class="dots" aria-label="Ir para a questão">'+L.map(function(_,k){ var v=ac[s.seed+':'+k]; if(s.pending&&v!==undefined&&k!==s.idx)return ''; return '<button data-a="qjump" data-id="'+id+'" data-v="'+k+'" class="'+(k===s.idx?'cur ':'')+(v===true?'ok':v===false?'bad':'')+'" aria-label="Questão '+(k+1)+'">'+(k+1)+'</button>'; }).join('')+'</div>';
     if(!prof&&PT_EX[id]) h+='<p class="small muted" style="margin-top:10px">Escolha uma alternativa. Cada acerto vale XP. Errou? Pense de novo e tente outra!</p>';
     else if(!prof) h+='<p class="small muted" style="margin-top:10px">Escolha uma alternativa. Cada acerto vale 4% do assunto (até 20 acertos); a teoria vale 20%. Errou? Pode tentar de novo, mas para o progresso vale a primeira tentativa.</p>';
     h+='</div>';
@@ -357,12 +363,13 @@ A.escolhe=async function(el){ var id=el.dataset.id, s=quizState(id); var L=fullL
   renderQuiz(id); updHdr(id); if(ok&&temJogos(id)) confete(); };
 function updHdr(id){ if(!ST.prog[id]) return; var hdr=document.querySelector('#main .row b'); if(hdr){ hdr.textContent=ST.prog[id].pct+'%'; hdr.style.color=pctColor(ST.prog[id].pct); var rr=document.querySelector('#main .big-ruler'); if(rr) rr.outerHTML=ruler(ST.prog[id].pct,true); } }
 function ansHTML(g){ var st=steps(g.s); return '<div class="answer"><div class="small muted" style="font-weight:800;letter-spacing:.08em">RESPOSTA</div><div class="ans">'+g.a+'</div>'+(st.length?'<div style="margin-top:8px;font-weight:800">Passo a passo:</div><ol class="steps">'+st.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'')+'</div>'; }
-A.qmode=function(el){ quizState(el.dataset.id).mode=el.dataset.v; renderQuiz(el.dataset.id); };
-A.seed=function(el){ var s=quizState(el.dataset.id); s.seed=s.seed<0?Math.min(-1,s.seed- +el.dataset.v):Math.max(0,s.seed+ +el.dataset.v); s.idx=0; s.shown={}; s.pick={}; s.erros={}; renderQuiz(el.dataset.id); };
-A.horasVersao=function(el){ var id=el.dataset.id;if(id!=='5-horas-basico')return;var s=quizState(id);s.seed=+el.dataset.v;s.idx=0;s.shown={};s.pick={};s.erros={};renderQuiz(id); };
+A.qmode=function(el){ var s=quizState(el.dataset.id);s.mode=el.dataset.v;s.pending=false;s.pendingDone=false;renderQuiz(el.dataset.id); };
+A.qpend=function(el){var id=el.dataset.id,s=quizState(id);if(isProf())return;if(s.pending){s.pending=false;s.pendingDone=false;}else qIniciaPendentes(id);renderQuiz(id);};
+A.seed=function(el){ var s=quizState(el.dataset.id); s.seed=s.seed<=-1000000?Math.min(-1000000,s.seed- +el.dataset.v):s.seed<0?Math.max(-999999,Math.min(-1,s.seed- +el.dataset.v)):Math.max(0,s.seed+ +el.dataset.v); s.idx=0; s.shown={}; s.pick={}; s.erros={}; if(s.pending)qIniciaPendentes(el.dataset.id);renderQuiz(el.dataset.id); };
+A.horasVersao=function(el){ var id=el.dataset.id;if(id!=='5-horas-basico')return;var s=quizState(id);s.seed=+el.dataset.v;s.idx=0;s.shown={};s.pick={};s.erros={};if(s.pending)qIniciaPendentes(id);renderQuiz(id); };
 A.revela=async function(el){ var id=el.dataset.id, s=quizState(id); s.shown[s.idx]=1; logEv('revelou',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed+1},0); if(!isProf()){ var ac=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); var kk=s.seed+':'+s.idx; if(ac[kk]===undefined){ ac[kk]=false; await saveProg(id,{acertos:ac}); } } renderQuiz(id); updHdr(id); };
-A.qnav=function(el){ var s=quizState(el.dataset.id); var L=fullList(el.dataset.id,s.seed); s.idx=Math.max(0,Math.min(L.length-1,s.idx+ +el.dataset.v)); renderQuiz(el.dataset.id); };
-A.qjump=function(el){ quizState(el.dataset.id).idx=+el.dataset.v; renderQuiz(el.dataset.id); };
+A.qnav=function(el){ var id=el.dataset.id,s=quizState(id),L=fullList(id,s.seed),d=+el.dataset.v;if(s.pending){var p=qPendentes(id,L,s.seed);if(!p.length){s.pendingDone=true;}else {var op=d<0?p.filter(function(i){return i<s.idx;}).pop():p.find(function(i){return i>s.idx;});if(op===undefined&&d>0)op=p[0];if(op!==undefined)s.idx=op;}}else s.idx=Math.max(0,Math.min(L.length-1,s.idx+d));renderQuiz(id); };
+A.qjump=function(el){var id=el.dataset.id,s=quizState(id),i=+el.dataset.v;if(s.pending&&!qPendentes(id,fullList(id,s.seed),s.seed).includes(i)&&i!==s.idx)return;s.idx=i;renderQuiz(id);};
 A.imprimir=function(){ try{ window.print(); }catch(e){} };
 A.marca=async function(el){ var id=el.dataset.id, s=quizState(id); var ac=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); ac[s.seed+':'+s.idx]=el.dataset.v==='1'; await saveProg(id,{acertos:ac});
   var L=fullList(id,s.seed); if(el.dataset.v==='1') toast('Boa! '+ST.prog[id].pct+'% concluído'); if(s.idx<L.length-1){ s.idx++; } renderQuiz(id); var hdr=document.querySelector('#main .row b'); if(hdr){ hdr.textContent=ST.prog[id].pct+'%'; hdr.style.color=pctColor(ST.prog[id].pct); var r=document.querySelector('#main .big-ruler'); if(r) r.outerHTML=ruler(ST.prog[id].pct,true); } };
@@ -1230,7 +1237,25 @@ document.addEventListener('change',function(e){ var el=e.target; if(el.dataset&&
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); if(e.key==='Enter'&&!e.shiftKey&&e.target.form&&e.target.form.dataset.form==='ia'&&window.innerWidth>700){ e.preventDefault(); FORMS.ia(e.target.form); } });
 
 /* ---------- início ---------- */
+/* A versão é a impressão digital gerada pelo build; não depende do relógio do aluno. */
+var academyUpdate={checking:false,latest:null,dismissed:null};
+function academyShowUpdate(version){
+ if(academyUpdate.dismissed===version||document.getElementById('academyUpdate'))return;
+ var el=document.createElement('div');el.id='academyUpdate';el.setAttribute('role','alertdialog');el.setAttribute('aria-label','Atualização disponível');
+ el.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(14,27,61,.78);display:flex;align-items:center;justify-content:center;padding:20px';
+ el.innerHTML='<section class="card" style="width:100%;max-width:380px;text-align:center;padding:24px"><div style="font-size:44px">🔄</div><h2>Atualização disponível!</h2><p>Uma nova versão da Matemática Academy está pronta. Atualize para acessar as últimas questões e melhorias.</p><p class="small muted">Seu progresso salvo será mantido. Termine de responder a questão atual antes de atualizar.</p><div class="stack"><button class="btn primary block" id="academyUpdateNow">Atualizar agora</button><button class="btn ghost block" id="academyUpdateLater">Continuar por enquanto</button></div></section>';
+ document.body.appendChild(el);document.getElementById('academyUpdateNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('atualizacao',version);location.replace(u.href);};
+ document.getElementById('academyUpdateLater').onclick=function(){academyUpdate.dismissed=version;el.remove();};
+}
+async function academyCheckUpdate(){
+ if(MOCK||academyUpdate.checking||document.visibilityState==='hidden'||navigator.onLine===false)return;
+ var meta=document.querySelector('meta[name="academy-version"]'),local=meta&&meta.content;if(!local||!/^\w{20}$/.test(local))return;
+ academyUpdate.checking=true;
+ try{var res=await fetch('/version.json?t='+Date.now(),{cache:'no-store',credentials:'same-origin'});if(!res.ok)return;var data=await res.json();if(typeof data.version==='string'&&/^[a-f0-9]{20}$/.test(data.version)&&data.version!==local){academyUpdate.latest=data.version;academyShowUpdate(data.version);}}catch(e){}finally{academyUpdate.checking=false;}
+}
+function academyStartUpdate(){if(MOCK)return;academyCheckUpdate();setInterval(academyCheckUpdate,60000);window.addEventListener('focus',academyCheckUpdate);document.addEventListener('visibilitychange',academyCheckUpdate);if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',academyCheckUpdate);}
 async function boot(){
+  academyStartUpdate();
   try{ if('serviceWorker' in navigator && !MOCK) navigator.serviceWorker.register('/sw.js'); }catch(e){}
   if(MOCK){ ST.cfg={dominio:'alunos.matematica.app'}; ST.me=mockInit(MOCK[1]); return afterLogin(); }
   try{ ST.cfg=await fetch('/api/config').then(function(r){return r.json();}); }catch(e){ return screenMsg('Sem conexão','<p>Não consegui falar com o servidor. Verifique a internet e recarregue a página.</p>'); }
