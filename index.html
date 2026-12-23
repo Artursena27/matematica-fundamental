@@ -1603,6 +1603,101 @@ function(r,i){return mixHoras5(r,i,[
   s:[(d<60?dur5(d)+' = só minutos: a hora fica igual.':dur5(d)+' = '+Math.floor(d/60)+' hora'+(d>=120?'s':'')+' e '+(d%60)+' minutos.'),'Horas: '+h+' + '+Math.floor(d/60)+' = '+(h+Math.floor(d/60))+'. Minutos: '+m+' + '+(d%60)+' = '+soma+(soma>=60?' → passou de 60: tire 60 e suba 1 hora.':'.'),'Termina às '+ok+'.']};}
  ]);});
 
+/* 10c. Horas: treino do básico (assunto separado para não embaralhar os acertos já salvos em 5-horas) */
+var ROTINA5=[['acorda',6,[0,15,30]],['vai para a escola',7,[0,10,20]],['almoça',12,[0,15,30]],['faz a tarefa',14,[0,20,30]],['brinca no parque',16,[0,15,30]],['toma banho',18,[0,10,30]],['janta',19,[0,15,30]],['vai dormir',21,[0,15,30]]];
+topic5('5-horas-basico','Horas: treino do básico','Grandezas e medidas','horas minutos relógio ponteiro hora cheia meia hora básico treino antes depois rotina manhã tarde noite tempo',
+`<h3>Os dois ponteiros</h3>`+relogio5(3,0,170)+`<ul><li>O <b style="color:#C0392B">pequeno</b> mostra a <b>hora</b>.</li><li>O <b style="color:#1F6FEB">grande</b> mostra os <b>minutos</b>.</li></ul><div class="ex">O grande está no 12 → minutos 00. O pequeno está no 3 → <b>3 horas em ponto (3:00)</b>.</div>
+<h3>Os minutos: conte de 5 em 5</h3><p>Do 12 até o 1 são 5 minutos. Até o 2 são 10. Até o 3 são 15… A volta inteira tem <b>60 minutos = 1 hora</b>.</p>
+<div class="ex">Grande no <b>3</b> → 15 minutos<br>Grande no <b>6</b> → 30 minutos (e meia)<br>Grande no <b>9</b> → 45 minutos</div>
+<h3>Meia hora</h3>`+relogio5(4,30,170)+`<div class="ex">O grande está no 6 → 30 minutos. O pequeno já passou do 4 → <b>4 e meia (4:30)</b>.</div>
+<h3>Antes e depois</h3><p>Para andar <b>1 hora</b>, mude só a hora. Os minutos ficam iguais.</p><div class="ex">Agora são 14:20. Daqui a 1 hora: <b>15:20</b>. Há 1 hora: <b>13:20</b>.</div>
+<h3>Manhã, tarde e noite</h3><p>Depois do meio-dia, o relógio digital continua: 13, 14, 15… Para passar para o digital, <b>some 12</b>.</p><div class="ex">3 horas da tarde → 3 + 12 = <b>15:00</b> &nbsp; 8 horas da noite → 8 + 12 = <b>20:00</b></div>`,
+function(r,i){return mixHoras5(r,i,[
+ /* 1. hora em ponto no relógio */
+ function(){var h=r.i(1,11),ok=h+':00';
+  return {q:relogio5(h,0)+'O ponteiro grande está no 12. Que horas são?',a:ok,o:erradas5(ok,['12:'+pad2(h*5),(h+1)+':00',h+':12']),s:['Ponteiro grande no 12: são 00 minutos, hora em ponto.','Ponteiro pequeno no '+h+': '+(h===1?'é 1 hora':'são '+h+' horas')+'.','O relógio marca '+ok+'.']};},
+ /* 2. meia hora no relógio */
+ function(){var h=r.i(1,11),ok=h+' e meia';
+  return {q:relogio5(h,30)+'Como falamos a hora que este relógio marca?',a:ok,o:erradas5(ok,[(h+1)+' e meia',h+' e 6',h+' em ponto']),s:['Ponteiro grande no 6: 6 × 5 = 30 minutos, que é meia hora.','O pequeno já passou do '+h+' e ainda não chegou no '+(h+1)+': a hora é '+h+'.','Falamos: '+ok+' ('+h+':30).']};},
+ /* 3. quartos de hora no relógio */
+ function(){var h=r.i(1,11),k=r.p([3,9]),m=k*5,ok=h+':'+pad2(m);
+  return {q:relogio5(h,m)+'O ponteiro grande está no '+k+'. Que horas são?',a:ok,o:erradas5(ok,[h+':'+pad2(k),(h+1)+':'+pad2(m),h+':'+pad2(60-m)]),s:['Conte de 5 em 5 até o '+k+': '+k+' × 5 = '+m+' minutos.','O pequeno já passou do '+h+' e ainda não chegou no '+(h+1)+': a hora é '+h+'.','O relógio marca '+ok+'.']};},
+ /* 4. minutos → número do ponteiro grande */
+ function(){var k=r.i(1,11),h=r.i(1,11),m=k*5,ok='No '+k;
+  return {q:'O relógio marca '+h+':'+pad2(m)+'. Em qual número está o ponteiro grande (dos minutos)?',a:ok,o:erradas5(ok,['No '+(k%12+1),'No '+(k===1?12:k-1),'No '+((k+5)%12+1)]),s:['Cada número do relógio vale 5 minutos.','Quantos “5” cabem em '+m+'? '+m+' ÷ 5 = '+k+'.','O ponteiro grande está no '+k+'.']};},
+ /* 5. onde fica o ponteiro pequeno */
+ function(){var h=r.i(1,11),ok='No '+h;
+  return {q:(h===1?'É 1 hora':'São '+h+' horas')+' em ponto. Em qual número está o ponteiro pequeno (das horas)?',a:ok,o:erradas5(ok,['No 12','No '+(h+1),'No '+(h===1?6:h-1)],['No 6','No 3']),s:['O ponteiro pequeno mostra a hora.','Hora '+h+' em ponto: ele aponta certinho para o '+h+'. O grande é que fica no 12.']};},
+ /* 6. para que serve cada ponteiro / quantos cabem */
+ function(){var c=r.p([['O que o ponteiro pequeno do relógio mostra?','As horas',['Os minutos','Os segundos','Os dias'],'O ponteiro pequeno anda devagar: ele mostra as horas.'],['O que o ponteiro grande do relógio mostra?','Os minutos',['As horas','Os dias','As semanas'],'O ponteiro grande mostra os minutos: cada número vale 5.'],['Quantos minutos tem 1 hora?','60 minutos',['100 minutos','30 minutos','12 minutos'],'O ponteiro grande dá uma volta inteira: 12 números × 5 = 60 minutos.'],['Quantas horas tem 1 dia inteiro?','24 horas',['12 horas','60 horas','10 horas'],'O relógio de ponteiros dá 2 voltas por dia: 12 + 12 = 24 horas.'],['Quantos minutos tem meia hora?','30 minutos',['50 minutos','15 minutos','60 minutos'],'Meia hora é a metade de 60: 60 ÷ 2 = 30 minutos.']]);
+  return {q:c[0],a:c[1],o:c[2],s:[c[3],'Resposta: '+c[1]+'.']};},
+ /* 7. sequência de 5 em 5 */
+ function(){var a=r.i(1,8)*5,k=r.i(1,3),L=[0,1,2,3,4].map(function(x){return a+5*x;}),v=L[k],ok=String(v);
+  return {q:'Conte os minutos de 5 em 5 e complete: '+L.map(function(x,j){return j===k?'<b>?</b>':x;}).join(', ')+'.',a:ok,o:erradas5(ok,[String(v+1),String(v-1),String(v+10)]),s:['De um número para o outro, some 5.',L[k-1]+' + 5 = '+v+'.']};},
+ /* 8. completar 1 hora */
+ function(){var m=r.p([10,15,20,25,30,35,40,45,50,55]),f=60-m,ok=f+' minutos',nm=r.p(NOMES5);
+  return {q:nm+' vai estudar 1 hora. Já estudou '+m+' minutos. Quantos minutos faltam?',a:ok,o:erradas5(ok,[(100-m)+' minutos',(f+10)+' minutos',(f+5)+' minutos'],[(f+15)+' minutos']),s:['1 hora = 60 minutos.','60 − '+m+' = '+f+' minutos.']};},
+ /* 9. daqui a 1, 2 ou 3 horas inteiras */
+ function(){var h=r.i(7,19),m=r.p([0,10,15,20,30,40,45,50]),d=r.i(1,3),ok=hm5(h+d,m);
+  return {q:'Agora são '+hm5(h,m)+'. Que horas serão daqui a '+dur5(d*60)+'?',a:ok,o:erradas5(ok,[hm5(h-d,m),hm5(h+d+1,m),hm5(h,(m+d*10)%60)],[hm5(h+d,(m+5)%60)]),s:['São horas inteiras: os minutos não mudam ('+pad2(m)+').','Some só a hora: '+h+' + '+d+' = '+(h+d)+'.','Serão '+ok+'.']};},
+ /* 10. há 1 ou 2 horas */
+ function(){var h=r.i(9,21),m=r.p([0,10,15,20,30,40,45,50]),d=r.i(1,2),ok=hm5(h-d,m);
+  return {q:'Agora são '+hm5(h,m)+'. Que horas eram há '+dur5(d*60)+'?',a:ok,o:erradas5(ok,[hm5(h+d,m),hm5(h-d-1,m),hm5(h,(m+30)%60)],[hm5(h-d,(m+5)%60)]),s:['“Há '+dur5(d*60)+'” é voltar no tempo. Os minutos não mudam ('+pad2(m)+').','Tire só da hora: '+h+' − '+d+' = '+(h-d)+'.','Eram '+ok+'.']};},
+ /* 11. meia hora depois */
+ function(){var h=r.i(7,20),m=r.p([0,30]),T=h*60+m+30,ok=hmT5(T);
+  return {q:'O desenho começou às '+hm5(h,m)+' e durou meia hora. A que horas acabou?',a:ok,o:erradas5(ok,[m?hm5(h,60):hm5(h+1,0),hmT5(T+30),hm5(h,m?0:50)],[hmT5(T+60),hmT5(T-10)]),s:['Meia hora = 30 minutos.',m?'30 + 30 = 60 minutos, que é 1 hora inteira: a hora sobe para '+(h+1)+' e os minutos voltam para 00.':'00 + 30 = 30 minutos. A hora continua '+h+'.','Acabou às '+ok+'.']};},
+ /* 12. qual é o mais cedo / mais tarde */
+ function(){var h=r.i(7,17),L=[h*60+r.p([5,10,15]),h*60+r.p([40,45,50]),(h+1)*60+r.p([0,20,30]),(h+3)*60+r.p([5,10,25])],cedo=r.f()<0.5,x=cedo?L[0]:L[3],ok=hmT5(x);
+  return {q:'Qual destes horários do mesmo dia vem '+(cedo?'primeiro (é o mais cedo)':'por último (é o mais tarde)')+'? '+r.sh(L).map(hmT5).join(' · '),a:ok,o:erradas5(ok,L.map(hmT5)),s:['Compare primeiro as horas. Se forem iguais, compare os minutos.','Em ordem: '+L.map(hmT5).join(' → ')+'.','Resposta: '+ok+'.']};},
+ /* 13. manhã, tarde, noite ou madrugada */
+ function(){var h=r.p([2,3,4,7,8,9,10,14,15,16,17,19,20,21,22]),P={'da madrugada':'Madrugada','da manhã':'Manhã','da tarde':'Tarde','da noite':'Noite'},ok=P[per5(h)];
+  return {q:'O relógio digital mostra '+hm5(h,r.p([0,10,30]))+'. Que parte do dia é?',a:ok,o:erradas5(ok,['Madrugada','Manhã','Tarde','Noite']),s:['00:00 às 4:59 madrugada · 5:00 às 11:59 manhã · 12:00 às 17:59 tarde · 18:00 às 23:59 noite.','A hora é '+h+': '+ok.toLowerCase()+'.']};},
+ /* 14. some 12 */
+ function(){var x=r.i(1,10),h=x+12,ok=hm5(h,0);
+  return {q:'Como o relógio digital mostra “'+x+' hora'+(x>1?'s':'')+' '+per5(h)+'”?',a:ok,o:erradas5(ok,[hm5(x,0),hm5(x+10,0),hm5(h+1,0)]),s:['À tarde e à noite, some 12.',x+' + 12 = '+h+'.','No digital: '+ok+'.']};},
+ /* 15. minutos que passaram dentro da mesma hora */
+ function(){var h=r.i(7,20),a=r.p([5,10,15,20]),d=r.p([10,15,20,25,30]),ok=d+' minutos',nm=r.p(NOMES5);
+  return {q:nm+' começou o lanche às '+hm5(h,a)+' e terminou às '+hm5(h,a+d)+'. Quantos minutos demorou?',a:ok,o:erradas5(ok,[(a+d)+' minutos',(d+10)+' minutos',(d+5)+' minutos'],[(d+15)+' minutos']),s:['A hora é a mesma ('+h+'), então olhe só os minutos.',(a+d)+' − '+a+' = '+d+' minutos.']};},
+ /* 16. quanto dura de verdade */
+ function(){var c=r.p([['escovar os dentes','2 minutos',['2 horas','2 dias','2 semanas']],['assistir a um filme no cinema','2 horas',['2 minutos','2 segundos','2 dias']],['dormir a noite inteira','9 horas',['9 minutos','9 segundos','9 dias']],['dar um espirro','1 segundo',['1 hora','1 dia','30 minutos']],['jogar uma partida de futebol inteira','90 minutos',['90 segundos','90 horas','90 dias']],['tomar banho','10 minutos',['10 horas','10 dias','10 semanas']]]);
+  return {q:'Quanto tempo, mais ou menos, leva para '+c[0]+'?',a:c[1],o:c[2],s:['Segundo é bem rapidinho, minuto é curto, hora é mais longa e dia é muito mais.','O que faz sentido é '+c[1]+'.']};},
+ /* 17. ler a rotina */
+ function(){var nm=r.p(NOMES5),k=r.i(0,5),L=[0,1,2].map(function(j){var x=ROTINA5[k+j];return [x[0],hm5(x[1],r.p(x[2]))];}),j=r.i(0,1),ok=L[j+1][0],out=ROTINA5.map(function(x){return x[0];}).filter(function(x){return x!==L[j][0]&&x!==L[j+1][0]&&x!==L[2][0];});
+  function M(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  return {q:'Rotina de '+nm+':<br>'+L.map(function(x){return '<b>'+x[1]+'</b> '+x[0];}).join('<br>')+'<br>O que '+nm+' faz logo depois das '+L[j][1]+'?',a:M(ok),o:erradas5(M(ok),(j===0?[M(L[2][0])]:[M(L[0][0])]).concat(r.sh(out.filter(function(x){return x!==L[0][0];})).map(M))),s:['Ache '+L[j][1]+' na rotina: nessa hora '+nm+' '+L[j][0]+'.','O próximo horário é '+L[j+1][1]+': '+ok+'.']};},
+ /* 18. quem demorou mais: 1 hora x minutos */
+ function(){var N=r.sh(NOMES5),m=r.p([40,45,50,55,70,75,80,90]),mais=m>60,ok=mais?N[1]:N[0];
+  return {q:N[0]+' leu durante 1 hora. '+N[1]+' leu durante '+m+' minutos. Quem leu por mais tempo?',a:ok,o:[mais?N[0]:N[1],'Os dois leram o mesmo tempo'],s:['Deixe tudo em minutos: 1 hora = 60 minutos.','Compare 60 e '+m+': o maior é '+Math.max(60,m)+'.',ok+' leu por mais tempo.']};},
+ /* 19. relógio + 1 hora */
+ function(){var h=r.i(1,10),k=r.i(1,11),m=k*5,ok=(h+1)+':'+pad2(m);
+  return {q:relogio5(h,m)+'Que horas este relógio vai marcar daqui a 1 hora?',a:ok,o:erradas5(ok,[h+':'+pad2(m),(h+2)+':'+pad2(m),(h+1)+':'+pad2((m+5)%60)]),s:['Primeiro leia: agora são '+h+':'+pad2(m)+' (ponteiro grande no '+k+': '+k+' × 5 = '+m+').','Mais 1 hora: só a hora muda. '+h+' + 1 = '+(h+1)+'.','Vai marcar '+ok+'.']};},
+ /* 20. poucos minutos depois, sem passar da hora */
+ function(){var h=r.i(7,20),m=r.p([0,5,10,15,20,25,30]),d=r.p([5,10,15,20]),ok=hm5(h,m+d);
+  return {q:'O ônibus passa às '+hm5(h,m)+', mas hoje atrasou '+d+' minutos. A que horas ele passou?',a:ok,o:erradas5(ok,[hmT5(h*60+m-d),hm5(h+1,m),hm5(h,m+d+5)],[hm5(h+1,m+d)]),s:['Atrasou: passou mais tarde. Some os minutos.',m+' + '+d+' = '+(m+d)+' minutos. Não chegou a 60, então a hora continua '+h+'.','Passou às '+ok+'.']};}
+ ]);});
+
+/* Revisão de horas: versão separada para manter as chaves das listas antigas. */
+function listaHorasBasicoNova(seed){
+ var r=R(hashStr('5-horas-basico/revisao1')+Math.abs(seed)*7919), vistos={}, out=[];
+ var tipos=[
+  function(){var h=r.i(8,19), k=r.i(0,3),m=r.i(5,24), a=['Desenho','Documentário','Notícias','Filme'], nomes=r.sh(a), inicio=h*60;
+   return {q:'Programação:<br>'+nomes.map(function(x,j){return hmT5(inicio+30*j)+'–'+hmT5(inicio+30*(j+1))+': '+x;}).join('<br>')+'<br>O que passa às '+hmT5(inicio+30*k+m)+'?',a:nomes[k],o:nomes.filter(function(_,i){return i!==k;}),s:['Ache o intervalo que contém '+hmT5(inicio+30*k+m)+'.','Ele vai de '+hmT5(inicio+30*k)+' a '+hmT5(inicio+30*(k+1))+'.','O programa é '+nomes[k]+'.']};},
+  function(){var a=r.sh(['Ler','Brincar','Pintar','Estudar']), h=r.i(7,10), t=[h*60,h*60+45,h*60+180,h*60+330], ordem=r.sh([0,1,2,3]), f=function(ix){return ix.map(function(i){return a[i];}).join(' → ');}, ok=f([0,1,2,3]);
+   return {q:'Coloque as atividades em ordem, da primeira à última:<br>'+ordem.map(function(i){return a[i]+': '+hmT5(t[i]);}).join('<br>'),a:ok,o:[f([1,0,2,3]),f([0,2,1,3]),f([3,2,1,0])],s:['Compare horas e minutos de cada atividade.','Os horários em ordem são '+t.map(hmT5).join(', ')+'.',ok+'.']};},
+  function(){var t=r.i(8,19)*60+r.p([0,10,20,30,40,50]),d=r.p([5,10,15,20]), ad=r.i(0,1),mostra=t+(ad?d:-d),ok=hmT5(t);
+   return {q:'Um relógio está '+d+' minutos '+(ad?'adiantado':'atrasado')+' e marca '+hmT5(mostra)+'. Qual é a hora verdadeira?',a:ok,o:[hmT5(mostra),hmT5(mostra+(ad?d:-d)),hmT5(t+60)],s:['O relógio '+(ad?'mostra mais do que a hora real. Volte':'mostra menos do que a hora real. Avance')+' '+d+' minutos.',hmT5(mostra)+(ad?' − ':' + ')+d+' min = '+ok+'.']};},
+  function(){var h=r.i(0,23),m=r.i(60,89),invalido=hm5(h,m),L=r.sh([invalido,hm5(h,r.i(0,19)),hm5(h,r.i(20,39)),hm5(h,r.i(40,59))]),nomes=['Relógio A','Relógio B','Relógio C','Relógio D'],ok=nomes[L.indexOf(invalido)];return {q:'Qual destes relógios digitais de 24 horas está com a hora escrita errada?<br>'+L.map(function(x,i){return nomes[i]+': '+x;}).join('<br>'),a:ok,o:nomes.filter(function(x){return x!==ok;}),s:['Os minutos de um relógio digital vão de 00 a 59.','Ao chegar a 60, começa outra hora.',ok+' mostra '+invalido+', com '+m+' minutos. Esse é o erro.']};},
+  function(){var n=r.i(2,5),d=r.p([10,15,20]),total=n*d;return {q:'Uma oficina tem '+total+' minutos livres. Cada atividade ocupa '+d+' minutos. Quantas atividades completas cabem, sem pausa?',a:String(n),o:[String(n+1),String(n-1),String(total)],s:['Divida o tempo disponível pelo tempo de cada atividade.',total+' ÷ '+d+' = '+n+'.','Cabem '+n+' atividades.']};},
+  function(){var h=r.i(8,15),d=r.p([60,75,90,105]),pausa=r.p([5,10,15,20]),ok=d-pausa;return {q:'Uma aula das '+hmT5(h*60)+' às '+hmT5(h*60+d)+' tem '+pausa+' minutos de recreio. Quantos minutos são de estudo?',a:ok+' minutos',o:[d+' minutos',(d+pausa)+' minutos',pausa+' minutos'],s:['Do início ao fim passam '+d+' minutos.','Retire o recreio: '+d+' − '+pausa+' = '+ok+' minutos.']};},
+  function(){var t=r.i(8,19)*60+r.p([0,10,20,30]),d=r.p([20,30,40,50,60,80]),ok=hmT5(t+d/2);return {q:'Qual horário fica exatamente no meio entre '+hmT5(t)+' e '+hmT5(t+d)+'?',a:ok,o:[hmT5(t),hmT5(t+d),hmT5(t+d/2+5)],s:['Entre os dois horários há '+d+' minutos.','Metade de '+d+' é '+(d/2)+' minutos.','Avance '+(d/2)+' minutos desde '+hmT5(t)+': '+ok+'.']};},
+  function(){var dias=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'],i=r.i(0,6),m=r.p([40,45,50,55]),d=60-m+r.p([5,10,15,20]),ok=dias[(i+1)%7];return {q:'São 23:'+pad2(m)+' de '+dias[i]+'. Daqui a '+d+' minutos, em que dia da semana estaremos?',a:ok,o:[dias[i],dias[(i+2)%7],dias[(i+6)%7]],s:['Faltam '+(60-m)+' minutos para a meia-noite.','O tempo avança '+d+' minutos, então passa da meia-noite.','Começa '+ok+'.']};},
+  function(){var n=r.p([2,3,4,5]),d=r.p([10,15,20]),total=n*d,ok='1/'+n;return {q:'Um jogo dura '+total+' minutos e já passaram '+d+' minutos. Que fração do tempo total passou?',a:ok,o:['1/'+(n+1),'1/'+(n+2),n+'/1'],s:['Divida o tempo em '+n+' partes iguais de '+d+' minutos.','Já passou uma dessas partes.','A fração é '+ok+'.']};},
+  function(){var a=r.sh(['Piano','Natação','Futebol','Leitura']),h=r.i(13,17),k=r.i(0,3),dias=['Segunda','Terça'],horas=[hm5(h,0),hm5(h+1,0)];return {q:'Agenda da semana:<br>'+dias.map(function(x,j){return x+': '+horas[0]+' '+a[j*2]+' · '+horas[1]+' '+a[j*2+1];}).join('<br>')+'<br>Qual atividade está marcada para '+dias[Math.floor(k/2)].toLowerCase()+' às '+horas[k%2]+'?',a:a[k],o:a.filter(function(_,i){return i!==k;}),s:['Ache o dia: '+dias[Math.floor(k/2)]+'.','Nessa linha, procure '+horas[k%2]+'.','A atividade é '+a[k]+'.']};}
+ ];
+ for(var rodada=0;rodada<2;rodada++) r.sh(tipos).forEach(function(gen){var g, tent=0;do{g=gen();tent++;}while(vistos[g.q]&&tent<100);vistos[g.q]=1;out.push(g);});
+ return out;
+}
+
 /* 11. Estatística e probabilidade */
 topic5('5-estatistica-probabilidade','Tabelas de dupla entrada, gráficos e probabilidade','Estatística e probabilidade','tabela de dupla entrada gráfico barras pesquisa probabilidade chance fração espaço amostral possibilidades',
 `<h3>Tabela de dupla entrada</h3><p>Cruza duas informações: linhas e colunas. Para achar um valor, encontre a linha e a coluna certas.</p><div class="ex">Turma A: 12 meninas e 10 meninos. Turma B: 14 meninas e 11 meninos. Total de meninas: 12 + 14 = <b>26</b>.</div>
@@ -2905,6 +3000,7 @@ var INTRO={
 ,'5-plano-cartesiano':{i:'Coordenada é o <b>endereço</b> do ponto: primeiro quantas casas para a direita, depois quantas para cima. Como num jogo de batalha naval.',r:['(x, y) → x é a direita, y é para cima.','Andou para a direita/esquerda → mexe só no x.','Andou para cima/baixo → mexe só no y.']}
 ,'5-medidas':{i:'Converter unidades é como trocar dinheiro: o valor é o mesmo, muda só a “moeda”. Perímetro é o contorno (cerca); área é o chão (piso); volume é quanto cabe dentro (caixa).',r:['Unidade maior → menor: multiplique. Menor → maior: divida.','“Contorno”, “cerca”, “moldura” → perímetro (some os lados).','“Piso”, “quadradinhos” → área; “cubinhos”, “caixa” → volume.']}
 ,'5-horas':{i:'O relógio é como um contador que vai até 60 e depois volta para o zero, passando 1 hora para frente. Por isso <b>1 hora = 60 minutos</b>, e não 100. Para medir tempo, pense numa ponte: pule até a hora cheia, depois as horas inteiras, depois os minutos que sobram.',r:['“Quanto falta para as … em ponto?” → 60 − os minutos.','“Quanto tempo durou / passou?” → use a ponte (até a hora cheia, horas, minutos).','“Que horas serão daqui a …?” → some; se os minutos passarem de 60, tire 60 e suba 1 hora.','Horário com 13 a 23 no digital → tire 12 para falar (19:30 = 7 e meia da noite).']}
+,'5-horas-basico':{i:'O relógio tem dois ponteiros: o <b>pequeno</b> diz a hora e o <b>grande</b> diz os minutos. Cada número vale 5 minutos para o ponteiro grande, e a volta inteira dá <b>60 minutos = 1 hora</b>.',r:['Ponteiro grande no 12 → hora em ponto. No 6 → “e meia”.','“Daqui a 1 hora” → mude só a hora; os minutos ficam iguais.','“Da tarde” ou “da noite” no digital → some 12.']}
 ,'5-estatistica-probabilidade':{i:'Tabelas e gráficos organizam informações para a gente comparar de um olhar. Probabilidade é a <b>chance</b>: quantos casos servem dentre todos os possíveis.',r:['“Quantos ao todo” → some os valores da tabela.','“Qual a chance” → casos que eu quero sobre o total, em fração.','“Quantas combinações” → multiplique as opções.']}
 
 };
@@ -3220,7 +3316,7 @@ var AREAS = ['Números','Álgebra','Geometria','Grandezas e medidas','Estatísti
 var PORTUGUES_TOPICS = [{id:'pt4-2',nome:'Gêneros curtos: bilhete, notícia, fábula e problema matemático',ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'}].concat(PT5.map(function(nome,i){return {id:'pt5-'+(i+1),nome:nome,ano:'5º ano',disciplina:'Português',area:'Língua Portuguesa'};}));
 var ANOS = ['5º ano','6º ano','7º ano','8º ano','9º ano'];
 var listCache = {};
-function getList(id,seed){ var k=id+'|'+seed; if(!listCache[k]) listCache[k]=PT_EX[id]?ptLista(id,seed):lista(TBY[id],seed); return listCache[k]; }
+function getList(id,seed){ var k=id+'|'+seed; if(!listCache[k]) listCache[k]=id==='5-horas-basico'&&seed<0?listaHorasBasicoNova(seed):PT_EX[id]?ptLista(id,seed):lista(TBY[id],seed); return listCache[k]; }
 function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 
 /* ---------- acesso a dados (Supabase ou modo demonstração) ---------- */
@@ -3481,12 +3577,13 @@ function quizState(id){ if(!ST.quiz[id]) ST.quiz[id]={seed:0,idx:0,mode:'quiz',s
 function fullList(id,seed){ return getList(id,seed).concat(seed===0?(ST.exProf[id]||[]):[]); }
 function renderQuiz(id){
   var s=quizState(id), L=fullList(id,s.seed), prof=isProf(); if(s.idx>=L.length) s.idx=0;
-  if(!prof&&s.mode==='quiz') logEv('questao',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed+1},30);
+  if(!prof&&s.mode==='quiz') logEv('questao',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed<0?-s.seed:s.seed+1,revisao:s.seed<0},30);
   var ac=(!prof&&ST.prog[id]&&ST.prog[id].acertos)||{};
-  var h='<div class="row wrap" style="justify-content:space-between"><div class="seg" role="group" aria-label="Modo"><button class="'+(s.mode==='quiz'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="quiz">Quiz</button><button class="'+(s.mode==='gab'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="gab">Com gabarito</button></div><div class="row"><span class="small muted" style="font-weight:700">Lista '+(s.seed+1)+'</span>'+(s.seed>0?'<button class="btn sm ghost" data-a="seed" data-id="'+id+'" data-v="-1" aria-label="Lista anterior">←</button>':'')+'<button class="btn sm gold" data-a="seed" data-id="'+id+'" data-v="1">Nova lista ↻</button></div></div>';
+  var h='<div class="row wrap" style="justify-content:space-between"><div class="seg" role="group" aria-label="Modo"><button class="'+(s.mode==='quiz'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="quiz">Quiz</button><button class="'+(s.mode==='gab'?'on':'')+'" data-a="qmode" data-id="'+id+'" data-v="gab">Com gabarito</button></div><div class="row"><span class="small muted" style="font-weight:700">Lista '+(s.seed<0?-s.seed:s.seed+1)+'</span>'+((s.seed>0||s.seed<-1)?'<button class="btn sm ghost" data-a="seed" data-id="'+id+'" data-v="-1" aria-label="Lista anterior">←</button>':'')+'<button class="btn sm gold" data-a="seed" data-id="'+id+'" data-v="1">Nova lista ↻</button></div></div>';
+  if(id==='5-horas-basico') h+='<div class="row wrap" style="margin-top:10px"><button class="btn sm '+(s.seed>=0?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="0">Listas originais</button><button class="btn sm '+(s.seed<0?'primary':'ghost')+'" data-a="horasVersao" data-id="'+id+'" data-v="-1">Questões novas</button></div>';
   if(s.mode==='quiz'){
     var g=L[s.idx], key=s.seed+':'+s.idx, shown=!!s.shown[s.idx], st=ac[key];
-    h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="qnum">QUESTÃO '+(s.idx+1)+' DE '+L.length+'</span>'+(g.prof?'<span class="badge">do professor</span>':'')+'</div><div class="progress"><i style="width:'+((s.idx+1)/L.length*100)+'%"></i></div><div class="qtext">'+g.q+'</div>';
+    h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="qnum">QUESTÃO '+(s.idx+1)+' DE '+L.length+'</span>'+(g.prof?'<span class="badge">do professor</span>':'')+(st===true?'<span class="badge">✓ Já acertou</span>':st===false?'<span class="badge">Já respondeu</span>':'')+'</div><div class="progress"><i style="width:'+((s.idx+1)/L.length*100)+'%"></i></div><div class="qtext">'+g.q+'</div>';
     var opts=quizOpts(id,s.seed,s.idx,g); var esc_=s.pick&&s.pick[s.idx], errs=(s.erros&&s.erros[s.idx])||[], acertou=esc_!=null&&opts[esc_]===g.a;
     h+='<div class="stack" style="margin-top:14px" role="group" aria-label="Alternativas">'+opts.map(function(o,k){ var cls='btn ghost block opt', off=shown; if(shown){ if(o===g.a) cls='btn block opt on-ok'; else if(esc_===k||errs.indexOf(k)>=0) cls='btn block opt on-bad'; } else if(errs.indexOf(k)>=0){ cls='btn block opt on-bad'; off=true; } return '<button class="'+cls+'" style="justify-content:flex-start;text-align:left" data-a="escolhe" data-id="'+id+'" data-v="'+k+'"'+(off?' disabled':'')+'><b style="margin-right:6px">'+'ABCD'[k]+')</b> <span>'+o+'</span></button>'; }).join('')+'</div>';
     if(shown){ h+='<div class="'+(acertou?'okmsg':'err')+'" style="margin-top:12px">'+(acertou?(errs.length?(temJogos(id)?MASCOTE+' Isso! Você conseguiu na '+(errs.length+1)+'ª tentativa! 💪':'Isso! Acertou na '+(errs.length+1)+'ª tentativa. 💪'):(temJogos(id)?JG_OK[(s.idx+s.seed)%JG_OK.length]:'Acertou! 🎉')):(temJogos(id)?MASCOTE+' Tudo bem! Vamos ver juntos como faz:':'Veja a resolução:'))+'</div>'+ansHTML(g); }
@@ -3523,7 +3620,8 @@ A.escolhe=async function(el){ var id=el.dataset.id, s=quizState(id); var L=fullL
 function updHdr(id){ if(!ST.prog[id]) return; var hdr=document.querySelector('#main .row b'); if(hdr){ hdr.textContent=ST.prog[id].pct+'%'; hdr.style.color=pctColor(ST.prog[id].pct); var rr=document.querySelector('#main .big-ruler'); if(rr) rr.outerHTML=ruler(ST.prog[id].pct,true); } }
 function ansHTML(g){ var st=steps(g.s); return '<div class="answer"><div class="small muted" style="font-weight:800;letter-spacing:.08em">RESPOSTA</div><div class="ans">'+g.a+'</div>'+(st.length?'<div style="margin-top:8px;font-weight:800">Passo a passo:</div><ol class="steps">'+st.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'')+'</div>'; }
 A.qmode=function(el){ quizState(el.dataset.id).mode=el.dataset.v; renderQuiz(el.dataset.id); };
-A.seed=function(el){ var s=quizState(el.dataset.id); s.seed=Math.max(0,s.seed+ +el.dataset.v); s.idx=0; s.shown={}; s.pick={}; s.erros={}; renderQuiz(el.dataset.id); };
+A.seed=function(el){ var s=quizState(el.dataset.id); s.seed=s.seed<0?Math.min(-1,s.seed- +el.dataset.v):Math.max(0,s.seed+ +el.dataset.v); s.idx=0; s.shown={}; s.pick={}; s.erros={}; renderQuiz(el.dataset.id); };
+A.horasVersao=function(el){ var id=el.dataset.id;if(id!=='5-horas-basico')return;var s=quizState(id);s.seed=+el.dataset.v;s.idx=0;s.shown={};s.pick={};s.erros={};renderQuiz(id); };
 A.revela=async function(el){ var id=el.dataset.id, s=quizState(id); s.shown[s.idx]=1; logEv('revelou',id+':'+s.seed+':'+s.idx,{n:s.idx+1,lista:s.seed+1},0); if(!isProf()){ var ac=Object.assign({},(ST.prog[id]&&ST.prog[id].acertos)||{}); var kk=s.seed+':'+s.idx; if(ac[kk]===undefined){ ac[kk]=false; await saveProg(id,{acertos:ac}); } } renderQuiz(id); updHdr(id); };
 A.qnav=function(el){ var s=quizState(el.dataset.id); var L=fullList(el.dataset.id,s.seed); s.idx=Math.max(0,Math.min(L.length-1,s.idx+ +el.dataset.v)); renderQuiz(el.dataset.id); };
 A.qjump=function(el){ quizState(el.dataset.id).idx=+el.dataset.v; renderQuiz(el.dataset.id); };
@@ -4479,6 +4577,15 @@ function genHoraDigital(r,k){ var h=r.i(13,23), m=r.p([0,30,15,45]), x=h-12, sf=
 function genHoraSerao(r,k){ var h=r.i(7,20), m=r.p([30,40,45,50,15,20]), d=r.p([30,45,20,90,60,35]), T=h*60+m+d, H=Math.floor(T/60), M=T%60, dh=Math.floor(d/60), soma=m+d%60, ok=jhHM(H,M);
   return mkEsc(r,{visual:jhDig(jhHM(h,m)+' + '+jhDur(d)),perg:'São <b>'+jhHM(h,m)+'</b>. Que horas serão daqui a <b>'+jhDur(d)+'</b>? 🚀',certa:ok,erradas:[soma>=60?(h+dh)+':'+soma:jhHM(H+1,M),jhHM(H,(M+10)%60),jhHM(H+1,M),jhHM(Math.max(0,H-1),M)],cols:2,
    exp:['Horas: '+h+' + '+dh+' = '+(h+dh)+'. Minutos: '+m+' + '+(d%60)+' = '+soma+'.',soma>=60?'Passou de 60! Tire 60 ('+soma+' − 60 = '+(soma-60)+') e suba 1 hora.':'Não passou de 60: fica assim mesmo.','Serão <b>'+ok+'</b>.']}); }
+/* Rodadas adicionais dos mesmos cinco jogos. Sementes negativas são revisão;
+   sementes positivas continuam representando exatamente as rodadas anteriores. */
+function jhTempo(t){t=((t%1440)+1440)%1440;return jhHM(Math.floor(t/60),t%60);}
+function genHoraLerNovo(r,k){var h=r.i(1,12),m=r.i(1,59),ok=h+':'+jhP(m),base=Math.floor(m/5)*5;
+ return mkEsc(r,{visual:jhRel(h,m),perg:'Leia também os risquinhos pequenos: que horário aparece neste relógio?',certa:ok,erradas:[(h%12+1)+':'+jhP(m),h+':'+jhP((m+1)%60),h+':'+jhP((base===m?m+5:base)%60)],cols:2,exp:['O ponteiro curto indica '+h+'.','Conte de 5 em 5 e depois os risquinhos de 1 em 1: '+base+' + '+(m-base)+' = '+m+' minutos.','Hora: '+ok+'.']});}
+function genHoraFaltaNovo(r,k){var h=r.i(8,21),m=r.i(1,59),f=60-m,ok=f+' min';return mkEsc(r,{visual:jhDig(jhHM(h,m)),perg:'O sinal toca na próxima hora em ponto. Quantos minutos ainda faltam?',certa:ok,erradas:[(100-m)+' min',(f+5)+' min',(f===m?f-1:m)+' min',(f+10)+' min'],cols:2,exp:['A hora cheia seguinte é '+jhHM(h+1,0)+'.','60 − '+m+' = '+f+' minutos.']});}
+function genHoraPonteNovo(r,k){var t=r.i(8,17)*60+r.i(0,59),d=r.i(8,95),ok=jhDur(d);return mkEsc(r,{visual:jhDig(jhTempo(t)+' → '+jhTempo(t+d)),perg:'Uma leitura começou no primeiro horário e terminou no segundo. Qual foi a duração?',certa:ok,erradas:[jhDur(d+60),jhDur(d+5),jhDur(d-5)],cols:2,exp:['Converta os horários em minutos: '+t+' e '+(t+d)+'.','Subtraia: '+(t+d)+' − '+t+' = '+d+' minutos.','Total: '+ok+'.']});}
+function genHoraDigitalNovo(r,k){var h=r.i(0,12),m=r.p([0,5,10,15,20,25,30,35,40,45,50,55]),x=h%12||12,p=h<5?'da madrugada':h<12?'da manhã':'da tarde',sf=m===0?'':m===30?' e meia':' e '+m,ok=h===0&&m===0?'meia-noite':h===12&&m===0?'meio-dia':x+sf+' '+p;return mkEsc(r,{visual:jhDig(jhHM(h,m)),perg:'Que horário você diria em voz alta ao ver o visor?',certa:ok,erradas:[x+sf+' da noite',(x%12+1)+sf+' '+p,(x%12+2)+sf+' '+p],exp:[h===0?'00 é meia-noite e início do dia.':h===12?'12 marca o meio-dia.':'O horário ainda é antes do meio-dia.', 'O visor mostra '+jhHM(h,m)+': '+ok+'.']});}
+function genHoraSeraoNovo(r,k){var t=(k%2===0?23:r.i(6,20))*60+r.i(30,59),d=r.i(35,85),ok=jhTempo(t+d),err=[jhTempo(t-d),jhTempo(t+d+60),jhTempo(t+d+5)];return mkEsc(r,{visual:jhDig(jhTempo(t)+' + '+d+' min'),perg:'A contagem começou agora. Que horário o visor mostrará ao acabar?',certa:ok,erradas:err,cols:2,exp:['Some os minutos: '+(t%60)+' + '+d+' = '+(t%60+d)+'.','A cada 60 minutos avance uma hora.'+(t+d>=1440?' Depois de 23:59, começa outro dia às 00:00.':''),'Resultado: '+ok+'.']});}
 /* ================= CATÁLOGO DE JOGOS ================= */
 function J(id,nome,emoji,motor,gen,desc){ return {id:id,nome:nome,emoji:emoji,motor:motor,gen:gen,desc:desc}; }
 var JOGOS={
@@ -4486,6 +4593,10 @@ var JOGOS={
  'pt4-2':[J('genero','Que texto é esse?','📚','escolha',genGenero,'Bilhete, notícia, fábula ou problema?'),J('pista','Caça-pistas','🔍','escolha',genPista,'Qual é o jeitinho de cada texto?')]
 };
 function temJogos(id){ return !!JOGOS[id]; }
+var HORA_JOGO_NOVO={'h-ler':genHoraLerNovo,'h-falta':genHoraFaltaNovo,'h-ponte':genHoraPonteNovo,'h-digital':genHoraDigitalNovo,'h-serao':genHoraSeraoNovo};
+function jgChave(jg){return 'j:'+jg.g.id+':'+jg.seed+':'+jg.k;}
+function jgAcertos(tid){return (ST.prog&&ST.prog[tid]&&ST.prog[tid].acertos)||{};}
+function jgRespondidas(tid,gid){var prefix='j:'+gid+':';return Object.keys(jgAcertos(tid)).filter(function(k){return k.indexOf(prefix)===0;}).length;}
 
 /* ================= MOTORES ================= */
 var MOTOR={};
@@ -4495,29 +4606,44 @@ MOTOR.escolha={ ini:function(){ return {}; },
 /* ================= TELA DO JOGO ================= */
 function jgEstrelas(jg){ var h=''; for(var i=0;i<JG_R;i++) h+='<span>'+(i<jg.res.length?(jg.res[i]?'⭐':'☁️'):'⚪')+'</span>'; return '<div class="jg-estrelas" aria-label="'+jg.res.filter(Boolean).length+' estrelas">'+h+'</div>'; }
 function jgMelhor(gid){ try{ return +localStorage.getItem('jgbest-'+gid)||0; }catch(e){ return 0; } }
+function jgHoraRonda(g,seed,k){
+ var vistos={},ro;
+ for(var i=0;i<=k;i++){var tent=0,ch;
+   do{var r=R(hashStr(g.id)+seed*7919+i*104729+tent*31);ro=HORA_JOGO_NOVO[g.id](r,i);ch=ro.perg+'|'+ro.visual;tent++;}while(vistos[ch]&&tent<100);
+   vistos[ch]=1;
+ }return ro;
+}
 function jgListaHTML(tid){ var L=JOGOS[tid]||[]; if(!L.length) return '';
-  return '<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi'+(ST.me&&!isProf()?', '+esc(primeiroNome(ST.me.nome)):'')+'! Escolha um jogo para brincar 👇</div></div><div class="stack">'+L.map(function(g){ var b=jgMelhor(g.id); return '<button class="jg-card" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'"><span class="jg-card-emoji">'+g.emoji+'</span><span class="grow"><b>'+g.nome+'</b><span class="small muted" style="display:block">'+g.desc+'</span>'+(b?'<span class="small">Recorde: '+emojiRep('⭐',b)+'</span>':'')+'</span><span class="jg-play">▶</span></button>'; }).join('')+'</div>'; }
+  return '<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi'+(ST.me&&!isProf()?', '+esc(primeiroNome(ST.me.nome)):'')+'! Escolha um jogo para brincar 👇</div></div><div class="stack">'+L.map(function(g){ var b=jgMelhor(g.id), feitas=jgRespondidas(tid,g.id); return '<button class="jg-card" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'"><span class="jg-card-emoji">'+g.emoji+'</span><span class="grow"><b>'+g.nome+'</b><span class="small muted" style="display:block">'+g.desc+'</span>'+(b?'<span class="small">Recorde: '+emojiRep('⭐',b)+'</span>':'')+(feitas?'<span class="small" style="display:block">✓ '+feitas+' respondidas</span>':'')+'</span><span class="jg-play">▶</span></button>'+(HORA_JOGO_NOVO[g.id]?'<button class="btn sm ghost block" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'" data-classico="1">Jogar questões originais</button>':'')+(feitas&&HORA_JOGO_NOVO[g.id]?'<button class="btn sm ghost block" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'">Ver questões respondidas</button>':''); }).join('')+'</div>'; }
 function jgTela(tid){ var jg=ST.jg; if(!jg||jg.tid!==tid) return jgListaHTML(tid);
   var h='<div class="jg"><div class="jg-topo"><button class="btn sm ghost" data-a="jgSair" aria-label="Sair do jogo">✕</button><b class="grow">'+jg.g.emoji+' '+jg.g.nome+'</b>'+jgEstrelas(jg)+'</div>';
   if(jg.fim){ var e=jg.res.filter(Boolean).length; return h+'<div class="jg-fim"><div class="jg-trofeu">'+(e===JG_R?'🏆':e>=3?'🥇':'💪')+'</div><h2>'+(e===JG_R?'Perfeito! Você é craque!':e>=3?'Muito bem!':'Bora treinar mais um pouco!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',e)+emojiRep('☁️',JG_R-e)+'</div><p>Você acertou <b>'+e+' de '+JG_R+'</b>'+(isProf()?'':' e ganhou <b>+'+jg.xp+' XP</b> 🔥')+'</p><div class="stack">'+jgBtn('jgDeNovo',null,'🔁 Jogar de novo','primary block')+jgBtn('jgSair',null,'🎮 Escolher outro jogo','ghost block')+'</div></div></div>'; }
+  var feito=jgAcertos(tid)[jgChave(jg)];if(jg.fb||feito!==undefined)h+='<div class="small muted" role="status">✓ '+((jg.fb?jg.fb.ok:feito)?'Questão acertada':'Questão respondida')+'</div>';
   h+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">'+jg.ronda.perg+'</div></div>';
   h+='<div class="jg-area">'+MOTOR[jg.g.motor].render(jg)+'</div>';
   if(jg.fb){ var M=MOTOR[jg.g.motor], certa=M.certa?M.certa(jg.ronda):jg.ronda.certaTxt;
     h+='<div class="jg-fb '+(jg.fb.ok?'ok':'bad')+'" id="jgFb"><div class="jg-fb-tit">'+jg.fb.msg+'</div>'+(jg.fb.ok?'':'<p style="margin:6px 0"><b>Resposta certa:</b> '+certa+'</p>')+(jg.ronda.exp&&jg.ronda.exp.length?'<ol>'+jg.ronda.exp.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>':'')+jgBtn('jgProxima',null,jg.k>=JG_R-1?'Ver resultado 🏆':'Próxima ➜','primary block')+'</div>'; }
   return h+'</div>'; }
 function jgPaint(){ var jg=ST.jg; if(!jg) return; var tb=document.getElementById('tabBody'); if(tb) tb.innerHTML=jgTela(jg.tid); }
-function jgNovaRonda(){ var jg=ST.jg, r=R(hashStr(jg.g.id)+jg.seed*7919+jg.k*104729+jg.tent*31); jg.ronda=jg.g.gen(r,jg.k); jg.cur=MOTOR[jg.g.motor].ini(jg.ronda); jg.fb=null; }
+function jgNovaRonda(){ var jg=ST.jg, r=R(hashStr(jg.g.id)+jg.seed*7919+jg.k*104729+jg.tent*31); jg.ronda=jg.seed<0&&HORA_JOGO_NOVO[jg.g.id]?jgHoraRonda(jg.g,jg.seed,jg.k):jg.g.gen(r,jg.k); jg.cur=MOTOR[jg.g.motor].ini(jg.ronda); jg.fb=null; }
 function confete(){ var c=document.createElement('div'); c.className='confete'; c.setAttribute('aria-hidden','true'); var cores=['#FFC93C','#E53935','#1E88E5','#43A047','#7E57C2','#FB8C00'];
   for(var i=0;i<32;i++){ var s=document.createElement('i'); s.style.left=Math.random()*100+'%'; s.style.background=cores[i%cores.length]; s.style.animationDelay=(Math.random()*.4)+'s'; s.style.transform='rotate('+(Math.random()*360)+'deg)'; c.appendChild(s); }
   document.body.appendChild(c); setTimeout(function(){ c.remove(); },2200); try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){} }
 async function jgResolver(ok){ var jg=ST.jg; if(!jg||jg.fb||ok==null) return;
   jg.fb={ok:ok,msg:(ok?JG_OK:JG_ERR)[Math.floor(Math.random()*(ok?JG_OK:JG_ERR).length)]}; jg.res.push(ok);
   if(ok) confete(); jgPaint(); var f=document.getElementById('jgFb'); if(f) f.scrollIntoView({behavior:'smooth',block:'center'});
-  if(ok&&!isProf()&&TBY[jg.tid]){ var ac=Object.assign({},(ST.prog[jg.tid]&&ST.prog[jg.tid].acertos)||{}); var kk='j:'+jg.g.id+':'+jg.seed+':'+jg.k; if(ac[kk]===undefined){ ac[kk]=true; await saveProg(jg.tid,{acertos:ac}); updHdr(jg.tid); } } }
+  if(!isProf()&&TBY[jg.tid]&&(ok||HORA_JOGO_NOVO[jg.g.id])){ var ac=Object.assign({},jgAcertos(jg.tid)); var kk=jgChave(jg); if(ac[kk]===undefined){ ac[kk]=ok; await saveProg(jg.tid,{acertos:ac}); updHdr(jg.tid); } } }
 A.jgAbrir=function(el){ var tid=el.dataset.t, g=(JOGOS[tid]||[]).filter(function(x){return x.id===el.dataset.g;})[0]; if(!g) return; var seed=0; try{ seed=(+localStorage.getItem('jgseed-'+g.id)||0)+1; localStorage.setItem('jgseed-'+g.id,seed); }catch(e){ seed=Date.now()%100000; }
+  if(HORA_JOGO_NOVO[g.id]&&!el.dataset.classico){var maior=0,prefix='j:'+g.id+':';Object.keys(jgAcertos(tid)).forEach(function(key){if(key.indexOf(prefix)===0){var n=Number(key.slice(prefix.length).split(':')[0]);if(n<0)maior=Math.max(maior,-n);}});seed=-Math.max(seed,maior+1);}
   ST.jg={tid:tid,g:g,seed:seed,k:0,tent:0,res:[]}; jgNovaRonda(); jgPaint(); window.scrollTo(0,0); };
+A.jgHistorico=function(el){var tid=el.dataset.t,g=(JOGOS[tid]||[]).filter(function(x){return x.id===el.dataset.g;})[0],tb=document.getElementById('tabBody');if(!g||!tb)return;var ac=jgAcertos(tid),prefix='j:'+g.id+':',ks=Object.keys(ac).filter(function(k){return k.indexOf(prefix)===0;});
+ var pg=Math.max(0,Number(el.dataset.p)||0),ini=pg*20;
+ var h='<button class="btn sm ghost" data-a="jgVoltar" data-t="'+tid+'">← Voltar aos jogos</button><h2>Questões respondidas · '+g.nome+'</h2><p class="small muted">'+ks.length+' registradas. As respostas erradas das partidas antigas não eram gravadas.</p>';
+ ks.slice(ini,ini+20).forEach(function(key){var p=key.slice(prefix.length).split(':'),seed=+p[0],k=+p[1];if(!Number.isFinite(seed)||k<0||k>=JG_R)return;var ro=seed<0?jgHoraRonda(g,seed,k):g.gen(R(hashStr(g.id)+seed*7919+k*104729),k);h+='<div class="card"><span class="badge">✓ '+(ac[key]?'Acertada':'Respondida')+'</span>'+(ro.visual||'')+'<p>'+ro.perg+'</p><p class="small">Resposta certa: '+ro.certaTxt+'</p></div>';});
+ h+='<div class="row wrap">'+(pg>0?'<button class="btn sm ghost" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'" data-p="'+(pg-1)+'">Anterior</button>':'')+(ini+20<ks.length?'<button class="btn sm primary" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'" data-p="'+(pg+1)+'">Mais questões</button>':'')+'</div>';tb.innerHTML=h;window.scrollTo(0,0);};
+A.jgVoltar=function(el){ST.jg=null;var tb=document.getElementById('tabBody');if(tb)tb.innerHTML=jgListaHTML(el.dataset.t);};
 A.jgSair=function(){ var tid=ST.jg&&ST.jg.tid; ST.jg=null; var tb=document.getElementById('tabBody'); if(tb&&tid) tb.innerHTML=jgListaHTML(tid); window.scrollTo(0,0); };
-A.jgDeNovo=function(){ var jg=ST.jg; if(!jg) return; A.jgAbrir({dataset:{t:jg.tid,g:jg.g.id}}); };
+A.jgDeNovo=function(){ var jg=ST.jg; if(!jg) return; A.jgAbrir({dataset:{t:jg.tid,g:jg.g.id,classico:jg.seed>=0&&HORA_JOGO_NOVO[jg.g.id]?'1':''}}); };
 A.jgProxima=async function(){ var jg=ST.jg; if(!jg||!jg.fb) return; jg.k++; window.scrollTo(0,0);
   if(jg.k>=JG_R){ var e=jg.res.filter(Boolean).length; jg.fim=true; jg.xp=e*3+2; try{ if(e>jgMelhor(jg.g.id)) localStorage.setItem('jgbest-'+jg.g.id,e); }catch(x){} jgPaint(); if(e>=4) confete();
     if(!isProf()){ logEv('jogo',jg.tid,{jogo:jg.g.nome,acertos:e,de:JG_R},0); await addXP(jg.xp); } return; }

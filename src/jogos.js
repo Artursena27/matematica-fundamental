@@ -72,6 +72,15 @@ function genHoraDigital(r,k){ var h=r.i(13,23), m=r.p([0,30,15,45]), x=h-12, sf=
 function genHoraSerao(r,k){ var h=r.i(7,20), m=r.p([30,40,45,50,15,20]), d=r.p([30,45,20,90,60,35]), T=h*60+m+d, H=Math.floor(T/60), M=T%60, dh=Math.floor(d/60), soma=m+d%60, ok=jhHM(H,M);
   return mkEsc(r,{visual:jhDig(jhHM(h,m)+' + '+jhDur(d)),perg:'São <b>'+jhHM(h,m)+'</b>. Que horas serão daqui a <b>'+jhDur(d)+'</b>? 🚀',certa:ok,erradas:[soma>=60?(h+dh)+':'+soma:jhHM(H+1,M),jhHM(H,(M+10)%60),jhHM(H+1,M),jhHM(Math.max(0,H-1),M)],cols:2,
    exp:['Horas: '+h+' + '+dh+' = '+(h+dh)+'. Minutos: '+m+' + '+(d%60)+' = '+soma+'.',soma>=60?'Passou de 60! Tire 60 ('+soma+' − 60 = '+(soma-60)+') e suba 1 hora.':'Não passou de 60: fica assim mesmo.','Serão <b>'+ok+'</b>.']}); }
+/* Rodadas adicionais dos mesmos cinco jogos. Sementes negativas são revisão;
+   sementes positivas continuam representando exatamente as rodadas anteriores. */
+function jhTempo(t){t=((t%1440)+1440)%1440;return jhHM(Math.floor(t/60),t%60);}
+function genHoraLerNovo(r,k){var h=r.i(1,12),m=r.i(1,59),ok=h+':'+jhP(m),base=Math.floor(m/5)*5;
+ return mkEsc(r,{visual:jhRel(h,m),perg:'Leia também os risquinhos pequenos: que horário aparece neste relógio?',certa:ok,erradas:[(h%12+1)+':'+jhP(m),h+':'+jhP((m+1)%60),h+':'+jhP((base===m?m+5:base)%60)],cols:2,exp:['O ponteiro curto indica '+h+'.','Conte de 5 em 5 e depois os risquinhos de 1 em 1: '+base+' + '+(m-base)+' = '+m+' minutos.','Hora: '+ok+'.']});}
+function genHoraFaltaNovo(r,k){var h=r.i(8,21),m=r.i(1,59),f=60-m,ok=f+' min';return mkEsc(r,{visual:jhDig(jhHM(h,m)),perg:'O sinal toca na próxima hora em ponto. Quantos minutos ainda faltam?',certa:ok,erradas:[(100-m)+' min',(f+5)+' min',(f===m?f-1:m)+' min',(f+10)+' min'],cols:2,exp:['A hora cheia seguinte é '+jhHM(h+1,0)+'.','60 − '+m+' = '+f+' minutos.']});}
+function genHoraPonteNovo(r,k){var t=r.i(8,17)*60+r.i(0,59),d=r.i(8,95),ok=jhDur(d);return mkEsc(r,{visual:jhDig(jhTempo(t)+' → '+jhTempo(t+d)),perg:'Uma leitura começou no primeiro horário e terminou no segundo. Qual foi a duração?',certa:ok,erradas:[jhDur(d+60),jhDur(d+5),jhDur(d-5)],cols:2,exp:['Converta os horários em minutos: '+t+' e '+(t+d)+'.','Subtraia: '+(t+d)+' − '+t+' = '+d+' minutos.','Total: '+ok+'.']});}
+function genHoraDigitalNovo(r,k){var h=r.i(0,12),m=r.p([0,5,10,15,20,25,30,35,40,45,50,55]),x=h%12||12,p=h<5?'da madrugada':h<12?'da manhã':'da tarde',sf=m===0?'':m===30?' e meia':' e '+m,ok=h===0&&m===0?'meia-noite':h===12&&m===0?'meio-dia':x+sf+' '+p;return mkEsc(r,{visual:jhDig(jhHM(h,m)),perg:'Que horário você diria em voz alta ao ver o visor?',certa:ok,erradas:[x+sf+' da noite',(x%12+1)+sf+' '+p,(x%12+2)+sf+' '+p],exp:[h===0?'00 é meia-noite e início do dia.':h===12?'12 marca o meio-dia.':'O horário ainda é antes do meio-dia.', 'O visor mostra '+jhHM(h,m)+': '+ok+'.']});}
+function genHoraSeraoNovo(r,k){var t=(k%2===0?23:r.i(6,20))*60+r.i(30,59),d=r.i(35,85),ok=jhTempo(t+d),err=[jhTempo(t-d),jhTempo(t+d+60),jhTempo(t+d+5)];return mkEsc(r,{visual:jhDig(jhTempo(t)+' + '+d+' min'),perg:'A contagem começou agora. Que horário o visor mostrará ao acabar?',certa:ok,erradas:err,cols:2,exp:['Some os minutos: '+(t%60)+' + '+d+' = '+(t%60+d)+'.','A cada 60 minutos avance uma hora.'+(t+d>=1440?' Depois de 23:59, começa outro dia às 00:00.':''),'Resultado: '+ok+'.']});}
 /* ================= CATÁLOGO DE JOGOS ================= */
 function J(id,nome,emoji,motor,gen,desc){ return {id:id,nome:nome,emoji:emoji,motor:motor,gen:gen,desc:desc}; }
 var JOGOS={
@@ -79,6 +88,10 @@ var JOGOS={
  'pt4-2':[J('genero','Que texto é esse?','📚','escolha',genGenero,'Bilhete, notícia, fábula ou problema?'),J('pista','Caça-pistas','🔍','escolha',genPista,'Qual é o jeitinho de cada texto?')]
 };
 function temJogos(id){ return !!JOGOS[id]; }
+var HORA_JOGO_NOVO={'h-ler':genHoraLerNovo,'h-falta':genHoraFaltaNovo,'h-ponte':genHoraPonteNovo,'h-digital':genHoraDigitalNovo,'h-serao':genHoraSeraoNovo};
+function jgChave(jg){return 'j:'+jg.g.id+':'+jg.seed+':'+jg.k;}
+function jgAcertos(tid){return (ST.prog&&ST.prog[tid]&&ST.prog[tid].acertos)||{};}
+function jgRespondidas(tid,gid){var prefix='j:'+gid+':';return Object.keys(jgAcertos(tid)).filter(function(k){return k.indexOf(prefix)===0;}).length;}
 
 /* ================= MOTORES ================= */
 var MOTOR={};
@@ -88,29 +101,44 @@ MOTOR.escolha={ ini:function(){ return {}; },
 /* ================= TELA DO JOGO ================= */
 function jgEstrelas(jg){ var h=''; for(var i=0;i<JG_R;i++) h+='<span>'+(i<jg.res.length?(jg.res[i]?'⭐':'☁️'):'⚪')+'</span>'; return '<div class="jg-estrelas" aria-label="'+jg.res.filter(Boolean).length+' estrelas">'+h+'</div>'; }
 function jgMelhor(gid){ try{ return +localStorage.getItem('jgbest-'+gid)||0; }catch(e){ return 0; } }
+function jgHoraRonda(g,seed,k){
+ var vistos={},ro;
+ for(var i=0;i<=k;i++){var tent=0,ch;
+   do{var r=R(hashStr(g.id)+seed*7919+i*104729+tent*31);ro=HORA_JOGO_NOVO[g.id](r,i);ch=ro.perg+'|'+ro.visual;tent++;}while(vistos[ch]&&tent<100);
+   vistos[ch]=1;
+ }return ro;
+}
 function jgListaHTML(tid){ var L=JOGOS[tid]||[]; if(!L.length) return '';
-  return '<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi'+(ST.me&&!isProf()?', '+esc(primeiroNome(ST.me.nome)):'')+'! Escolha um jogo para brincar 👇</div></div><div class="stack">'+L.map(function(g){ var b=jgMelhor(g.id); return '<button class="jg-card" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'"><span class="jg-card-emoji">'+g.emoji+'</span><span class="grow"><b>'+g.nome+'</b><span class="small muted" style="display:block">'+g.desc+'</span>'+(b?'<span class="small">Recorde: '+emojiRep('⭐',b)+'</span>':'')+'</span><span class="jg-play">▶</span></button>'; }).join('')+'</div>'; }
+  return '<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">Oi'+(ST.me&&!isProf()?', '+esc(primeiroNome(ST.me.nome)):'')+'! Escolha um jogo para brincar 👇</div></div><div class="stack">'+L.map(function(g){ var b=jgMelhor(g.id), feitas=jgRespondidas(tid,g.id); return '<button class="jg-card" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'"><span class="jg-card-emoji">'+g.emoji+'</span><span class="grow"><b>'+g.nome+'</b><span class="small muted" style="display:block">'+g.desc+'</span>'+(b?'<span class="small">Recorde: '+emojiRep('⭐',b)+'</span>':'')+(feitas?'<span class="small" style="display:block">✓ '+feitas+' respondidas</span>':'')+'</span><span class="jg-play">▶</span></button>'+(HORA_JOGO_NOVO[g.id]?'<button class="btn sm ghost block" data-a="jgAbrir" data-t="'+tid+'" data-g="'+g.id+'" data-classico="1">Jogar questões originais</button>':'')+(feitas&&HORA_JOGO_NOVO[g.id]?'<button class="btn sm ghost block" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'">Ver questões respondidas</button>':''); }).join('')+'</div>'; }
 function jgTela(tid){ var jg=ST.jg; if(!jg||jg.tid!==tid) return jgListaHTML(tid);
   var h='<div class="jg"><div class="jg-topo"><button class="btn sm ghost" data-a="jgSair" aria-label="Sair do jogo">✕</button><b class="grow">'+jg.g.emoji+' '+jg.g.nome+'</b>'+jgEstrelas(jg)+'</div>';
   if(jg.fim){ var e=jg.res.filter(Boolean).length; return h+'<div class="jg-fim"><div class="jg-trofeu">'+(e===JG_R?'🏆':e>=3?'🥇':'💪')+'</div><h2>'+(e===JG_R?'Perfeito! Você é craque!':e>=3?'Muito bem!':'Bora treinar mais um pouco!')+'</h2><div class="jg-fim-est">'+emojiRep('⭐',e)+emojiRep('☁️',JG_R-e)+'</div><p>Você acertou <b>'+e+' de '+JG_R+'</b>'+(isProf()?'':' e ganhou <b>+'+jg.xp+' XP</b> 🔥')+'</p><div class="stack">'+jgBtn('jgDeNovo',null,'🔁 Jogar de novo','primary block')+jgBtn('jgSair',null,'🎮 Escolher outro jogo','ghost block')+'</div></div></div>'; }
+  var feito=jgAcertos(tid)[jgChave(jg)];if(jg.fb||feito!==undefined)h+='<div class="small muted" role="status">✓ '+((jg.fb?jg.fb.ok:feito)?'Questão acertada':'Questão respondida')+'</div>';
   h+='<div class="jg-masc"><span class="jg-coruja">'+MASCOTE+'</span><div class="jg-balao">'+jg.ronda.perg+'</div></div>';
   h+='<div class="jg-area">'+MOTOR[jg.g.motor].render(jg)+'</div>';
   if(jg.fb){ var M=MOTOR[jg.g.motor], certa=M.certa?M.certa(jg.ronda):jg.ronda.certaTxt;
     h+='<div class="jg-fb '+(jg.fb.ok?'ok':'bad')+'" id="jgFb"><div class="jg-fb-tit">'+jg.fb.msg+'</div>'+(jg.fb.ok?'':'<p style="margin:6px 0"><b>Resposta certa:</b> '+certa+'</p>')+(jg.ronda.exp&&jg.ronda.exp.length?'<ol>'+jg.ronda.exp.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>':'')+jgBtn('jgProxima',null,jg.k>=JG_R-1?'Ver resultado 🏆':'Próxima ➜','primary block')+'</div>'; }
   return h+'</div>'; }
 function jgPaint(){ var jg=ST.jg; if(!jg) return; var tb=document.getElementById('tabBody'); if(tb) tb.innerHTML=jgTela(jg.tid); }
-function jgNovaRonda(){ var jg=ST.jg, r=R(hashStr(jg.g.id)+jg.seed*7919+jg.k*104729+jg.tent*31); jg.ronda=jg.g.gen(r,jg.k); jg.cur=MOTOR[jg.g.motor].ini(jg.ronda); jg.fb=null; }
+function jgNovaRonda(){ var jg=ST.jg, r=R(hashStr(jg.g.id)+jg.seed*7919+jg.k*104729+jg.tent*31); jg.ronda=jg.seed<0&&HORA_JOGO_NOVO[jg.g.id]?jgHoraRonda(jg.g,jg.seed,jg.k):jg.g.gen(r,jg.k); jg.cur=MOTOR[jg.g.motor].ini(jg.ronda); jg.fb=null; }
 function confete(){ var c=document.createElement('div'); c.className='confete'; c.setAttribute('aria-hidden','true'); var cores=['#FFC93C','#E53935','#1E88E5','#43A047','#7E57C2','#FB8C00'];
   for(var i=0;i<32;i++){ var s=document.createElement('i'); s.style.left=Math.random()*100+'%'; s.style.background=cores[i%cores.length]; s.style.animationDelay=(Math.random()*.4)+'s'; s.style.transform='rotate('+(Math.random()*360)+'deg)'; c.appendChild(s); }
   document.body.appendChild(c); setTimeout(function(){ c.remove(); },2200); try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){} }
 async function jgResolver(ok){ var jg=ST.jg; if(!jg||jg.fb||ok==null) return;
   jg.fb={ok:ok,msg:(ok?JG_OK:JG_ERR)[Math.floor(Math.random()*(ok?JG_OK:JG_ERR).length)]}; jg.res.push(ok);
   if(ok) confete(); jgPaint(); var f=document.getElementById('jgFb'); if(f) f.scrollIntoView({behavior:'smooth',block:'center'});
-  if(ok&&!isProf()&&TBY[jg.tid]){ var ac=Object.assign({},(ST.prog[jg.tid]&&ST.prog[jg.tid].acertos)||{}); var kk='j:'+jg.g.id+':'+jg.seed+':'+jg.k; if(ac[kk]===undefined){ ac[kk]=true; await saveProg(jg.tid,{acertos:ac}); updHdr(jg.tid); } } }
+  if(!isProf()&&TBY[jg.tid]&&(ok||HORA_JOGO_NOVO[jg.g.id])){ var ac=Object.assign({},jgAcertos(jg.tid)); var kk=jgChave(jg); if(ac[kk]===undefined){ ac[kk]=ok; await saveProg(jg.tid,{acertos:ac}); updHdr(jg.tid); } } }
 A.jgAbrir=function(el){ var tid=el.dataset.t, g=(JOGOS[tid]||[]).filter(function(x){return x.id===el.dataset.g;})[0]; if(!g) return; var seed=0; try{ seed=(+localStorage.getItem('jgseed-'+g.id)||0)+1; localStorage.setItem('jgseed-'+g.id,seed); }catch(e){ seed=Date.now()%100000; }
+  if(HORA_JOGO_NOVO[g.id]&&!el.dataset.classico){var maior=0,prefix='j:'+g.id+':';Object.keys(jgAcertos(tid)).forEach(function(key){if(key.indexOf(prefix)===0){var n=Number(key.slice(prefix.length).split(':')[0]);if(n<0)maior=Math.max(maior,-n);}});seed=-Math.max(seed,maior+1);}
   ST.jg={tid:tid,g:g,seed:seed,k:0,tent:0,res:[]}; jgNovaRonda(); jgPaint(); window.scrollTo(0,0); };
+A.jgHistorico=function(el){var tid=el.dataset.t,g=(JOGOS[tid]||[]).filter(function(x){return x.id===el.dataset.g;})[0],tb=document.getElementById('tabBody');if(!g||!tb)return;var ac=jgAcertos(tid),prefix='j:'+g.id+':',ks=Object.keys(ac).filter(function(k){return k.indexOf(prefix)===0;});
+ var pg=Math.max(0,Number(el.dataset.p)||0),ini=pg*20;
+ var h='<button class="btn sm ghost" data-a="jgVoltar" data-t="'+tid+'">← Voltar aos jogos</button><h2>Questões respondidas · '+g.nome+'</h2><p class="small muted">'+ks.length+' registradas. As respostas erradas das partidas antigas não eram gravadas.</p>';
+ ks.slice(ini,ini+20).forEach(function(key){var p=key.slice(prefix.length).split(':'),seed=+p[0],k=+p[1];if(!Number.isFinite(seed)||k<0||k>=JG_R)return;var ro=seed<0?jgHoraRonda(g,seed,k):g.gen(R(hashStr(g.id)+seed*7919+k*104729),k);h+='<div class="card"><span class="badge">✓ '+(ac[key]?'Acertada':'Respondida')+'</span>'+(ro.visual||'')+'<p>'+ro.perg+'</p><p class="small">Resposta certa: '+ro.certaTxt+'</p></div>';});
+ h+='<div class="row wrap">'+(pg>0?'<button class="btn sm ghost" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'" data-p="'+(pg-1)+'">Anterior</button>':'')+(ini+20<ks.length?'<button class="btn sm primary" data-a="jgHistorico" data-t="'+tid+'" data-g="'+g.id+'" data-p="'+(pg+1)+'">Mais questões</button>':'')+'</div>';tb.innerHTML=h;window.scrollTo(0,0);};
+A.jgVoltar=function(el){ST.jg=null;var tb=document.getElementById('tabBody');if(tb)tb.innerHTML=jgListaHTML(el.dataset.t);};
 A.jgSair=function(){ var tid=ST.jg&&ST.jg.tid; ST.jg=null; var tb=document.getElementById('tabBody'); if(tb&&tid) tb.innerHTML=jgListaHTML(tid); window.scrollTo(0,0); };
-A.jgDeNovo=function(){ var jg=ST.jg; if(!jg) return; A.jgAbrir({dataset:{t:jg.tid,g:jg.g.id}}); };
+A.jgDeNovo=function(){ var jg=ST.jg; if(!jg) return; A.jgAbrir({dataset:{t:jg.tid,g:jg.g.id,classico:jg.seed>=0&&HORA_JOGO_NOVO[jg.g.id]?'1':''}}); };
 A.jgProxima=async function(){ var jg=ST.jg; if(!jg||!jg.fb) return; jg.k++; window.scrollTo(0,0);
   if(jg.k>=JG_R){ var e=jg.res.filter(Boolean).length; jg.fim=true; jg.xp=e*3+2; try{ if(e>jgMelhor(jg.g.id)) localStorage.setItem('jgbest-'+jg.g.id,e); }catch(x){} jgPaint(); if(e>=4) confete();
     if(!isProf()){ logEv('jogo',jg.tid,{jogo:jg.g.nome,acertos:e,de:JG_R},0); await addXP(jg.xp); } return; }
