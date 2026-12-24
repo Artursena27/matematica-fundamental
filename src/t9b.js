@@ -1,0 +1,202 @@
+/* ===== 9º ANO — CAPÍTULO 28: VOLUME DE SÓLIDOS GEOMÉTRICOS ===== */
+var G9_BASE={3:['triangular','triângulo'],4:['quadrangular','quadrilátero'],5:['pentagonal','pentágono'],6:['hexagonal','hexágono'],7:['heptagonal','heptágono'],8:['octogonal','octógono'],10:['decagonal','decágono']};
+function g9u3(u){return function(x){return n(x,6)+' '+u+'³';};}
+var g9cm3=g9u3('cm'),g9m3=g9u3('m');
+function g9un(u){return function(x){return n(x,6)+' '+u;};}
+function g9mai(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+
+topic({id:'c28-solidos',nome:'Prismas e pirâmides: bases, faces, vértices, arestas e classificação',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos poliedros prisma reto prisma oblíquo pirâmide regular bases faces laterais vértices arestas classificação tetraedro altura',
+gen:function(r,i){
+  var NS=[3,4,5,6,8],dado=function(q,a,c,s){return {q:q,a:n(a),o:g9Er(a,c,function(x){return n(x);},1),s:s};};
+  return mix(i,[
+/* contar no prisma */
+function(){var N=r.p(NS),w=r.i(0,2),b=G9_BASE[N],nm=['faces','vértices','arestas'][w],v=[N+2,2*N,3*N][w];
+  return dado('Um prisma tem bases em forma de '+b[1]+'. '+(w===1?'Quantos ':'Quantas ')+nm+' ele tem ao todo?'+(N<7?g9Solido(N,'prisma',0,''):''),v,w===0?[N,N+1,2*N,N+3]:w===1?[N,N+1,3*N,N+2]:[2*N,N,2*N+1,N+2],
+  [w===0?'Faces: 2 bases + '+N+' faces laterais (uma para cada lado da base).':w===1?'Vértices: '+N+' na base de baixo + '+N+' na base de cima.':'Arestas: '+N+' na base de baixo + '+N+' na de cima + '+N+' laterais.',w===0?'2 + '+N+' = '+v+' faces.':w===1?'2 × '+N+' = '+v+' vértices.':'3 × '+N+' = '+v+' arestas.']);},
+/* contar na pirâmide */
+function(){var N=r.p(NS),w=r.i(0,2),b=G9_BASE[N],nm=['faces','vértices','arestas'][w],v=[N+1,N+1,2*N][w];
+  return dado('Uma pirâmide tem base em forma de '+b[1]+'. '+(w===1?'Quantos ':'Quantas ')+nm+' ela tem ao todo?'+(N<7?g9Solido(N,'piramide',0,''):''),v,w===2?[3*N,N,N+1,N+2]:[N,N+2,2*N,3*N],
+  [w===0?'Faces: 1 base + '+N+' faces laterais.':w===1?'Vértices: '+N+' na base + 1 no topo.':'Arestas: '+N+' na base + '+N+' laterais, que sobem até o vértice.',w===0?'1 + '+N+' = '+v+' faces.':w===1?N+' + 1 = '+v+' vértices.':'2 × '+N+' = '+v+' arestas.']);},
+/* parte destacada */
+function(){var pir=r.f()<.5,N=r.p([4,5,6]),L=[['aresta-base','Aresta da base'],['aresta-lateral','Aresta lateral'],['vertice','Vértice'],['base','Base'],['face','Face lateral'],['altura','Altura']],k=r.i(0,5),ex=['É um lado do polígono da base.',pir?'Ela liga um vértice da base ao vértice da pirâmide (o topo).':'Ela liga um vértice de uma base ao vértice correspondente da outra base.',pir?'É a ponta onde todas as faces laterais se encontram.':'É o canto onde as arestas se encontram.',pir?'É o polígono em que a pirâmide se apoia. A pirâmide tem só uma base.':'É um dos dois polígonos iguais e paralelos do prisma.',pir?'Na pirâmide, toda face lateral é um triângulo.':'No prisma reto, toda face lateral é um retângulo.',pir?'É a distância do vértice até o plano da base, medida em ângulo de 90°.':'É a distância entre as duas bases, medida em ângulo de 90°.'][k];
+  return {q:'Como se chama a parte destacada em laranja '+(pir?'na pirâmide':'no prisma')+'?'+g9Solido(N,pir?'piramide':'prisma',0,L[k][0],' com uma parte destacada'),a:L[k][1],o:r.sh(L.filter(function(_,j){return j!==k&&!(k===5&&j===1)&&!(k===1&&j===5);})).slice(0,3).map(function(x){return x[1];}),s:[ex,'Resposta: '+L[k][1].toLowerCase()+'.']};},
+/* reto ou oblíquo, com figura */
+function(){var N=r.p([3,4,5,6]),ob=r.f()<.5?r.p([-34,34]):0,b=G9_BASE[N][0],T=['Prisma '+b+' reto','Prisma '+b+' oblíquo','Pirâmide '+b+' reta','Pirâmide '+b+' oblíqua'],pir=r.f()<.35,k=(pir?2:0)+(ob?1:0);
+  return {q:'Observe o sólido. Como ele é classificado?'+g9Solido(N,pir?'piramide':'prisma',ob,''),a:T[k],o:T.filter(function(_,j){return j!==k;}),s:[pir?'Tem uma só base e as faces laterais se encontram em um ponto: é pirâmide.':'Tem duas bases iguais e paralelas: é prisma.','A base tem '+N+' lados: '+b+'.',pir?(ob?'O vértice não fica acima do centro da base: é oblíqua.':'O vértice fica exatamente acima do centro da base: é reta.'):(ob?'As arestas laterais estão inclinadas em relação à base: é oblíquo.':'As arestas laterais fazem 90° com a base: é reto.')]};},
+/* faces laterais */
+function(){var N=r.p([3,4,5,6,8]),pir=r.f()<.5,b=G9_BASE[N],a=N+(pir?' triângulos':' retângulos');return {q:(pir?'Quais são as faces laterais de uma pirâmide ':'Quais são as faces laterais de um prisma reto ')+b[0]+'?',a:a,o:g9Et(a,[N+(pir?' retângulos':' triângulos'),(pir?'1 ':'2 ')+b[1]+(pir?'':'s'),(N+1)+(pir?' triângulos':' retângulos'),(N+2)+(pir?' triângulos':' retângulos')]),s:['Cada lado da base dá origem a uma face lateral: são '+N+'.',pir?'Na pirâmide, cada face lateral vai de um lado da base até o vértice: é um triângulo.':'No prisma reto, cada face lateral é um retângulo que liga as duas bases.']};},
+/* descobrir a base do prisma */
+function(){var N=r.p(NS),w=r.i(0,2),v=[N+2,2*N,3*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Um prisma tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[w===0?'Total de faces = 2 bases + lados da base. '+v+' − 2 = '+N+'.':w===1?'Os vértices se dividem nas duas bases: '+v+' ÷ 2 = '+N+'.':'São 3 arestas para cada lado da base: '+v+' ÷ 3 = '+N+'.','Base com '+N+' lados: '+G9_BASE[N][1]+'.']};},
+/* descobrir a base da pirâmide */
+function(){var N=r.p(NS),w=r.i(0,2),v=[N+1,N+1,2*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Uma pirâmide tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[w===0?'Total de faces = 1 base + lados da base. '+v+' − 1 = '+N+'.':w===1?'Um dos vértices é o topo: '+v+' − 1 = '+N+'.':'São 2 arestas para cada lado da base: '+v+' ÷ 2 = '+N+'.','Base com '+N+' lados: '+G9_BASE[N][1]+'.']};},
+/* classificação pelo texto */
+function(){var L=[['Um prisma tem as arestas laterais perpendiculares às bases, e a base é um polígono regular. Como ele se chama?','Prisma regular',['Prisma oblíquo','Pirâmide regular','Tetraedro regular'],'Reto + base regular = prisma regular.'],
+  ['Um prisma tem as arestas laterais inclinadas em relação às bases. Como ele se chama?','Prisma oblíquo',['Prisma reto','Prisma regular','Pirâmide oblíqua'],'Aresta lateral inclinada → oblíquo. Aresta lateral a 90° → reto.'],
+  ['Uma pirâmide tem base quadrada e o vértice fica exatamente acima do centro da base. Como ela se chama?','Pirâmide quadrangular regular',['Pirâmide triangular regular','Pirâmide quadrangular oblíqua','Prisma quadrangular regular'],'Base regular (quadrado) e vértice acima do centro → pirâmide regular.'],
+  ['Uma pirâmide tem 4 faces, e todas são triângulos equiláteros. Como ela se chama?','Tetraedro regular',['Cubo','Pirâmide quadrangular regular','Prisma triangular regular'],'Tetra = 4. Quatro faces iguais e regulares: tetraedro regular. É uma pirâmide de base triangular.'],
+  ['Um prisma tem 6 faces, e todas são quadrados. Como ele se chama?','Cubo',['Tetraedro regular','Paralelepípedo oblíquo','Pirâmide quadrangular'],'Seis faces quadradas → cubo, que é um caso especial de paralelepípedo.'],
+  ['Um prisma reto tem todas as faces retangulares, inclusive as bases. Como ele se chama?','Paralelepípedo reto-retângulo',['Pirâmide quadrangular','Prisma hexagonal','Tetraedro regular'],'É a “caixa de sapato”: seis faces retangulares.'],
+  ['Uma pirâmide tem o vértice fora da linha que passa pelo centro da base. Como ela se chama?','Pirâmide oblíqua',['Pirâmide reta','Pirâmide regular','Prisma oblíquo'],'Vértice “torto”, fora do centro → oblíqua.']],x=r.p(L);return {q:x[0],a:x[1],o:x[2],s:[x[3]]};},
+/* comparar prisma e pirâmide */
+function(){var N=r.p([3,4,5,6]),b=G9_BASE[N][0],w=r.i(0,1);return w?dado('Quantas arestas um prisma '+b+' tem a mais que uma pirâmide '+b+'?',N,[2*N,N+1,N-1,1],['Prisma: 3 × '+N+' = '+3*N+' arestas.','Pirâmide: 2 × '+N+' = '+2*N+' arestas.','Diferença: '+3*N+' − '+2*N+' = '+N+'.'])
+  :dado('Somando os vértices de um prisma '+b+' e de uma pirâmide '+b+', quantos vértices são ao todo?',3*N+1,[3*N,4*N,2*N+1,3*N+2],['Prisma: 2 × '+N+' = '+2*N+' vértices.','Pirâmide: '+N+' + 1 = '+(N+1)+' vértices.','Total: '+2*N+' + '+(N+1)+' = '+(3*N+1)+'.']);},
+/* arame */
+function(){var c=r.f()<.5,f=function(x){return n(x)+' cm';};if(c){var a=r.i(3,15);return {q:'Quantos centímetros de arame são necessários para montar só as arestas de um cubo de aresta '+a+' cm?',a:f(12*a),o:g9Er(12*a,[6*a,8*a,4*a],f,a),s:['O cubo tem 12 arestas iguais: 4 embaixo, 4 em cima e 4 laterais.','12 × '+a+' = '+12*a+' cm.']};}
+  var N=r.p([3,5,6]),l=r.i(3,9),h=r.i(6,15);return {q:'Um prisma reto '+G9_BASE[N][0]+' tem todas as arestas da base com '+l+' cm e altura '+h+' cm. Quantos centímetros de arame são necessários para montar todas as arestas dele?',a:f(2*N*l+N*h),o:g9Er(2*N*l+N*h,[N*l+N*h,2*N*l+h,N*l*h],f,l),s:['Arestas das duas bases: 2 × '+N+' × '+l+' = '+2*N*l+' cm.','Arestas laterais: '+N+' × '+h+' = '+N*h+' cm.','Total: '+2*N*l+' + '+N*h+' = '+(2*N*l+N*h)+' cm.']};}
+]);}});
+
+topic({id:'c28-unidades-volume',nome:'Unidades de volume e capacidade: conversões',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos unidades de medida de volume mm³ cm³ dm³ m³ litro mililitro capacidade conversão',
+gen:function(r,i){
+  var L=g9un('L'),mL=g9un('mL'),mil=function(certa,f){return g9Er(certa,r.sh([certa*10,certa/10,certa*100,certa/100,certa*1000]).filter(function(x){return rnd(x,6)>=.0001;}),f,1);};
+  return mix(i,[
+/* m³ → L */
+function(){var x=r.p([.5,1.5,2,2.5,3,4,5,.8,1.2,7,10,12]);return {q:'Quantos litros cabem em '+g9m3(x)+'?',a:L(x*1000),o:mil(x*1000,L),s:['1 m³ = 1.000 dm³ e 1 dm³ = 1 L. Então 1 m³ = 1.000 L.',n(x)+' × 1.000 = '+L(x*1000)+'.']};},
+/* um degrau */
+function(){var U=['m','dm','cm','mm'],k=r.i(0,2),desce=r.f()<.5,x=desce?r.p([2,3,5,8,.5,1.2,.25,4.5,.06,12]):r.p([2000,5000,3500,700,450,12000,80,900,6000]),de=U[desce?k:k+1],pa=U[desce?k+1:k],v=desce?x*1000:x/1000,f=g9u3(pa);return {q:'Converta '+g9u3(de)(x)+' em '+pa+'³.',a:f(v),o:mil(v,f),s:['Em volume, cada degrau da escada m³ → dm³ → cm³ → mm³ vale 1.000.',desce?'De '+de+'³ para '+pa+'³ a unidade fica menor: multiplique por 1.000.':'De '+de+'³ para '+pa+'³ a unidade fica maior: divida por 1.000.',n(x)+(desce?' × ':' ÷ ')+'1.000 = '+f(v)+'.']};},
+/* cm³ → L */
+function(){var x=r.p([250,500,750,1500,2000,3500,4000,350,600,12000,1200,18000]);return {q:'Um recipiente tem volume interno de '+g9cm3(x)+'. Quantos litros cabem nele?',a:L(x/1000),o:mil(x/1000,L),s:['1 cm³ = 1 mL, então '+g9cm3(x)+' = '+mL(x)+'.','1 L = 1.000 mL: '+n(x)+' ÷ 1.000 = '+L(x/1000)+'.']};},
+/* dois degraus */
+function(){var d=r.f()<.5,x=d?r.p([1,2,3,.5,.2,.04,1.5,.006]):r.p([1000000,2000000,500000,250000,3000000,40000]),v=d?x*1e6:x/1e6,f=d?g9cm3:g9m3;return {q:'Converta '+(d?g9m3(x):g9cm3(x))+' em '+(d?'cm³':'m³')+'.',a:f(v),o:g9Er(v,[d?x*100:x/100,d?x*1000:x/1000,d?x*10000:x/10000].filter(function(z){return z>=.0001;}).concat([v*10,v/10]),f,1),s:['De m³ até cm³ são dois degraus: m³ → dm³ → cm³.','Cada degrau vale 1.000, então são 1.000 × 1.000 = 1.000.000.',n(x)+(d?' × ':' ÷ ')+'1.000.000 = '+f(v)+'.']};},
+/* L → m³ / dm³ / cm³ */
+function(){var k=r.i(0,2),x=[r.p([500,1500,2000,8000,12000,250]),r.p([3,7.5,12,20,45]),r.p([2,.5,1.5,.25,3])][k],v=[x/1000,x,x*1000][k],f=g9u3(['m','dm','cm'][k]);return {q:L(x)+' correspondem a quantos '+['m³','dm³','cm³'][k]+'?',a:f(v),o:mil(v,f),s:[['1 m³ = 1.000 L: divida por 1.000.','1 dm³ = 1 L: o número não muda.','1 L = 1.000 mL = 1.000 cm³: multiplique por 1.000.'][k],L(x)+' = '+f(v)+'.']};},
+/* igualdade certa */
+function(){var P=[['1 m³ = 1.000 L',['1 m³ = 100 L','1 m³ = 10 L','1 m³ = 1 L']],['1 dm³ = 1 L',['1 dm³ = 10 L','1 dm³ = 100 L','1 dm³ = 1 mL']],['1 cm³ = 1 mL',['1 cm³ = 1 L','1 cm³ = 10 mL','1 cm³ = 1.000 mL']],['1 m³ = 1.000.000 cm³',['1 m³ = 100 cm³','1 m³ = 1.000 cm³','1 m³ = 10.000 cm³']],['1 cm³ = 1.000 mm³',['1 cm³ = 10 mm³','1 cm³ = 100 mm³','1 cm³ = 10.000 mm³']]],x=r.p(P),T=r.sh([x[0]].concat(x[1]));return {q:'Qual destas igualdades está certa: '+T.slice(0,3).join('; ')+' ou '+T[3]+'?',a:x[0],o:x[1],s:['Grave as três pontes: 1 m³ = 1.000 L, 1 dm³ = 1 L e 1 cm³ = 1 mL.','Entre unidades de volume vizinhas, o fator é sempre 1.000.','A certa é '+x[0]+'.']};},
+/* aquário */
+function(){var a=10*r.i(3,8),b=10*r.i(2,4),c=10*r.i(2,5),V=a*b*c;return {q:'Um aquário tem '+a+' cm de comprimento, '+b+' cm de largura e '+c+' cm de altura. Quantos litros de água cabem nele?'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:L(V/1000),o:mil(V/1000,L),s:['V = '+a+' × '+b+' × '+c+' = '+g9cm3(V)+'.','1 L = 1.000 cm³: '+n(V)+' ÷ 1.000 = '+L(V/1000)+'.','Atalho: passe para dm antes: '+a/10+' × '+b/10+' × '+c/10+' = '+V/1000+' dm³ = '+L(V/1000)+'.']};},
+/* copos */
+function(){var c=r.p([200,250,300,500]),k=r.p([4,6,8,10,12,20]),t=c*k/1000,f=function(x){return n(x)+' copos';};return {q:'Uma jarra tem '+L(t)+' de suco. Quantos copos de '+c+' mL dá para encher?',a:f(k),o:g9Er(k,[k*2,k*10,k+2,k-2],f,1),s:[L(t)+' = '+n(t)+' × 1.000 = '+mL(t*1000)+'.',n(t*1000)+' ÷ '+c+' = '+k+' copos.']};},
+/* caixa-d'água e consumo */
+function(){var d=r.p([250,400,500,800]),k=r.i(3,12),V=d*k/1000,f=function(x){return n(x)+' dias';};return {q:'Uma caixa-d’água cheia tem '+g9m3(V)+'. Uma família gasta '+d+' L por dia. A água dura quantos dias?',a:f(k),o:g9Er(k,[k*10,k+1,k*2,k-1],f,1),s:[g9m3(V)+' = '+n(V)+' × 1.000 = '+L(V*1000)+'.',n(V*1000)+' ÷ '+d+' = '+k+' dias.']};},
+/* maior volume */
+function(){var b;for(;;){b=[[r.p([1,2,3,1.5]),'m³',1000],[100*r.i(5,29),'L',1],[100*r.i(5,29)+50,'dm³',1],[1000*r.p([90,150,400,700,900]),'cm³',.001]];var w=b.map(function(x){return x[0]*x[2];});if(new Set(w).size===4)break;}
+  var S=r.sh(b),nm=S.map(function(x){return n(x[0])+' '+x[1];}),v=S.map(function(x){return x[0]*x[2];}),k=v.indexOf(Math.max.apply(0,v));return {q:'Qual é a maior quantidade: '+nm.slice(0,3).join('; ')+' ou '+nm[3]+'?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:['Passe tudo para litros.',nm.map(function(t,j){return t+' = '+L(v[j]);}).join('; ')+'.','A maior é '+nm[k]+'.']};}
+]);}});
+
+topic({id:'c28-volume-prismas',nome:'Volume do cubo, do paralelepípedo e dos prismas',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos volume cubo paralelepípedo prisma triangular prisma hexagonal área da base altura',
+gen:function(r,i){
+  var cm=g9un('cm');
+  return mix(i,[
+/* paralelepípedo */
+function(){var a=r.i(4,12),b=r.i(2,8),c=r.i(2,10);return {q:'Calcule o volume do paralelepípedo da figura.'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:g9cm3(a*b*c),o:g9Er(a*b*c,[a+b+c,2*(a*b+a*c+b*c),a*b+c],g9cm3,a),s:['V = comprimento × largura × altura.','V = '+a+' × '+b+' × '+c+' = '+a*b+' × '+c+' = '+g9cm3(a*b*c)+'.']};},
+/* cubo */
+function(){var a=r.i(2,12);return {q:'Calcule o volume do cubo da figura.'+g9Caixa(5,5,5,a+' cm',a+' cm',a+' cm'),a:g9cm3(a*a*a),o:g9Er(a*a*a,[3*a,a*a,6*a*a,12*a],g9cm3,a),s:['No cubo, as três medidas são iguais: V = a³.','V = '+a+' × '+a+' × '+a+' = '+a*a+' × '+a+' = '+g9cm3(a*a*a)+'.']};},
+/* prisma triangular */
+function(){var b=r.i(3,12),h=r.i(2,9),H=r.i(5,20);if(b*h%2)b++;var A=b*h/2;return {q:'Calcule o volume do prisma triangular da figura. A base do prisma é o triângulo da frente.'+g9PrismaTri(b+' cm',h+' cm',H+' cm'),a:g9cm3(A*H),o:g9Er(A*H,[b*h*H,A+H,b*h+H],g9cm3,H),s:['Área da base (triângulo): '+b+' × '+h+' ÷ 2 = '+A+' cm².','A altura do prisma é a distância entre as duas bases: '+H+' cm.','V = área da base × altura = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+/* área da base dada */
+function(){var A=r.i(8,60),H=r.i(3,15),N=r.p(['pentagonal','hexagonal','octogonal','triangular','quadrangular']);return {q:'Um prisma '+N+' tem área da base igual a '+A+' cm² e altura '+H+' cm. Qual é o seu volume?',a:g9cm3(A*H),o:g9Er(A*H,[A+H,A*H/3,A*H/2,2*A*H],g9cm3,H),s:['Para qualquer prisma: V = área da base × altura.','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+/* achar a altura */
+function(){var a=r.i(3,12),b=r.i(2,9),c=r.i(3,15);return {q:'Uma caixa em forma de paralelepípedo tem volume de '+g9cm3(a*b*c)+'. A base mede '+a+' cm por '+b+' cm. Qual é a altura?',a:cm(c),o:g9Er(c,[a*b*c/(a+b),b*c,a*c,c+2],function(x){return n(x,1)+' cm';},1),s:['Área da base: '+a+' × '+b+' = '+a*b+' cm².','V = área da base × altura → '+n(a*b*c)+' = '+a*b+' × h.','h = '+n(a*b*c)+' ÷ '+a*b+' = '+c+' cm.']};},
+/* achar a aresta do cubo */
+function(){var a=r.i(2,12);return {q:'Um cubo tem volume de '+g9cm3(a*a*a)+'. Quanto mede a aresta dele?',a:cm(a),o:g9Er(a,[a*a,a+1,a-1,a+2],cm,1),s:['V = a³ → a³ = '+n(a*a*a)+'.','Que número, vezes ele mesmo, vezes ele mesmo, dá '+n(a*a*a)+'? '+a+' × '+a+' × '+a+' = '+n(a*a*a)+'.','a = ∛'+n(a*a*a)+' = '+a+' cm. (Não divida por 3!)']};},
+/* prisma de base triângulo retângulo */
+function(){var t=g9Terno(r,12),H=r.i(4,15),A=t[0]*t[1]/2;return {q:'A base de um prisma reto é um triângulo retângulo de lados '+t.slice().sort(function(x,y){return x-y;}).join(' cm, ').replace(/, (\d+)$/,' e $1')+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[t[0]*t[1]*H,t[0]*t[2]/2*H,(t[0]+t[1]+t[2])*H],g9cm3,H),s:['O maior lado ('+t[2]+' cm) é a hipotenusa. Base e altura do triângulo são os catetos: '+Math.min(t[0],t[1])+' e '+Math.max(t[0],t[1])+'.','Área da base: '+t[0]+' × '+t[1]+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+/* litros */
+function(){var a=r.p([2,3,4,5]),b=r.p([1,2,3]),c=r.p([.5,1,1.5,2]),V=a*b*c,f=g9un('L');return {q:'Uma piscina em forma de paralelepípedo tem '+a+' m de comprimento, '+b+' m de largura e '+n(c)+' m de profundidade. Quantos litros de água cabem nela?',a:f(V*1000),o:g9Er(V*1000,[V*100,V,V*10,V*10000],f,1000),s:['V = '+a+' × '+b+' × '+n(c)+' = '+g9m3(V)+'.','1 m³ = 1.000 L: '+n(V)+' × 1.000 = '+f(V*1000)+'.']};},
+/* cubinhos na caixa */
+function(){var e=r.i(2,5),x=r.i(2,5),y=r.i(2,4),z=r.i(2,4),f=function(v){return n(v)+' cubos';};return {q:'Quantos cubos de aresta '+e+' cm cabem, sem sobrar espaço, numa caixa de '+x*e+' cm × '+y*e+' cm × '+z*e+' cm?',a:f(x*y*z),o:g9Er(x*y*z,[x*y*z*e,x+y+z,x*y*z*e*e],f,x),s:['Quantos cabem em cada direção: '+x*e+' ÷ '+e+' = '+x+'; '+y*e+' ÷ '+e+' = '+y+'; '+z*e+' ÷ '+e+' = '+z+'.','Total: '+x+' × '+y+' × '+z+' = '+x*y*z+' cubos.','Confira pelo volume: '+n(x*y*z*e*e*e)+' ÷ '+e*e*e+' = '+x*y*z+'.']};},
+/* nível da água */
+function(){var a=10*r.i(2,5),b=10*r.i(1,4),h=r.i(2,6),V=a*b*h;return {q:'Um aquário tem base de '+a+' cm por '+b+' cm. Quando uma pedra é colocada dentro dele e fica toda coberta, o nível da água sobe '+h+' cm. Qual é o volume da pedra?',a:g9cm3(V),o:g9Er(V,[a*b,a*b+h,V/10,(a+b)*h],g9cm3,a),s:['A água que subiu ocupa o mesmo volume da pedra.','É um paralelepípedo de '+a+' cm × '+b+' cm × '+h+' cm.','V = '+a*b+' × '+h+' = '+g9cm3(V)+'.']};},
+/* prisma hexagonal regular */
+function(){var l=2*r.i(1,5),H=r.p([5,10,20]),A=3*l*l/2*1.7;return {q:'Um prisma hexagonal regular tem aresta da base de '+l+' cm e altura '+H+' cm. Qual é o volume? (use √3 = 1,7)',a:g9cm3(rnd(A*H,2)),o:g9Er(rnd(A*H,2),[A*H/6,l*l*6*H,A*H*2,A*H/3].map(function(x){return rnd(x,2);}),g9cm3,H),s:['O hexágono regular é formado por 6 triângulos equiláteros de lado '+l+' cm.','Cada um tem área '+F('L²√3','4')+' = '+l*l+' × 1,7 ÷ 4 = '+n(rnd(l*l*1.7/4,2))+' cm².','Área da base: 6 × '+n(rnd(l*l*1.7/4,2))+' = '+n(rnd(A,2))+' cm².','V = '+n(rnd(A,2))+' × '+H+' = '+g9cm3(rnd(A*H,2))+'.']};},
+/* prisma de base trapézio */
+function(){var B=r.i(5,10),b=r.i(2,B-2),h=r.i(2,6),H=r.p([5,10,12,20]);if((B+b)*h%2)h++;var A=(B+b)*h/2;return {q:'A base de um prisma reto é um trapézio de bases '+B+' cm e '+b+' cm e altura '+h+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[2*A*H,B*h*H,A+H],g9cm3,H),s:['Área da base (trapézio): ('+B+' + '+b+') × '+h+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};}
+]);}});
+
+topic({id:'c28-apotema',nome:'Polígonos regulares: apótema e área',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos polígono regular apótema área do hexágono triângulo equilátero quadrado semiperímetro raio ângulo central',
+gen:function(r,i){
+  var cm=g9un('cm'),c2=g9un('cm²'),r3=function(k){return rad(k,3)+' cm';},r32=function(k){return rad(k,3)+' cm²';};
+  return mix(i,[
+/* área pela fórmula */
+function(){var N=r.p([5,6,8,10]),l=r.i(4,12),ap=rnd(l/2/Math.tan(Math.PI/N),1),P=N*l,A=rnd(P*ap/2,2);return {q:'Um '+G9_BASE[N][1]+' regular tem lado de '+l+' cm e apótema de aproximadamente '+cm(ap)+'. Qual é a sua área, aproximadamente?'+g9Reg(N,l+' cm',cm(ap)),a:c2(A),o:g9Er(A,[rnd(P*ap,2),rnd(l*ap/2,2),rnd(l*ap,2)],c2,l),s:['Perímetro: '+N+' × '+l+' = '+P+' cm.','Área = '+F('perímetro × apótema','2')+' = '+P+' × '+n(ap)+' ÷ 2.','Área ≈ '+c2(A)+'.']};},
+/* o que é cada segmento */
+function(){var N=r.p([4,5,6,8]),L=['Apótema','Raio','Lado','Diagonal'],w=r.i(0,1);return {q:'No '+(N===4?'quadrado':G9_BASE[N][1]+' regular')+' da figura, como se chama o segmento '+(w?'verde, que vai do centro até um vértice':'laranja, que vai do centro até o meio de um lado')+'?'+g9Reg(N,'',w?'':' ',w?' ':''),a:L[w],o:L.filter(function(_,j){return j!==w;}),s:[w?'Do centro até o vértice → raio (é o raio da circunferência que passa pelos vértices).':'Do centro até o meio do lado, formando 90° → apótema.',w?'O apótema é outro: vai do centro até o meio do lado.':'O raio é outro: vai do centro até um vértice.']};},
+/* apótema do quadrado */
+function(){var l=r.i(3,20),v=r.f()<.5;return v?{q:'Qual é o apótema de um quadrado de lado '+l+' cm?',a:cm(l/2),o:g9Er(l/2,[l,l*2,l/4],cm,1),s:['No quadrado, o centro fica bem no meio: a distância até um lado é metade do lado.','Apótema = '+l+' ÷ 2 = '+cm(l/2)+'.']}
+  :{q:'O apótema de um quadrado mede '+l+' cm. Qual é a área desse quadrado?',a:c2(4*l*l),o:g9Er(4*l*l,[l*l,2*l*l,8*l],c2,l),s:['Lado = 2 × apótema = 2 × '+l+' = '+2*l+' cm.','Área = lado² = '+2*l+'² = '+c2(4*l*l)+'.']};},
+/* apótema do hexágono */
+function(){var l=2*r.i(1,10);return {q:'Qual é o apótema de um hexágono regular de lado '+l+' cm?'+g9Reg(6,l+' cm','a','',1),a:r3(l/2),o:g9Et(r3(l/2),[r3(l),cm(l/2),r3(l/2+1),r3(l*2)]),s:['O hexágono regular é formado por 6 triângulos equiláteros de lado '+l+' cm. O apótema é a altura de um deles.','Altura do triângulo equilátero: '+F('L√3','2')+' = '+F(l+'√3','2')+'.','Apótema = '+r3(l/2)+' (≈ '+n(rnd(l/2*1.73,2))+' cm).']};},
+/* área do hexágono, exata */
+function(){var l=2*r.i(1,8),k=3*l*l/2;return {q:'Qual é a área de um hexágono regular de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(l*l/4),r32(6*l*l),r32(k*2),c2(k)]),s:['São 6 triângulos equiláteros de lado '+l+' cm.','Área de cada um: '+F('L²√3','4')+' = '+F(l*l+'√3','4')+' = '+r32(l*l/4)+'.','6 × '+rad(l*l/4,3)+' = '+r32(k)+'.']};},
+/* área do triângulo equilátero */
+function(){var l=2*r.i(1,10),k=l*l/4;return {q:'Qual é a área de um triângulo equilátero de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(k*2),r32(l*l),r32(l/2),c2(k)]),s:['Área = '+F('L²√3','4')+', em que L é o lado.','L² = '+l+'² = '+l*l+'.','Área = '+F(l*l+'√3','4')+' = '+r32(k)+'.']};},
+/* apótema do triângulo equilátero */
+function(){var k=r.i(1,8),l=6*k;return {q:'Qual é o apótema de um triângulo equilátero de lado '+l+' cm?',a:r3(k),o:g9Et(r3(k),[r3(3*k),r3(2*k),cm(3*k),r3(k+1)]),s:['A altura do triângulo equilátero é '+F('L√3','2')+' = '+rad(3*k,3)+' cm.','O centro divide a altura em 3 partes: o apótema é 1 dessas partes.','Apótema = '+rad(3*k,3)+' ÷ 3 = '+r3(k)+'.']};},
+/* hexágono com valor aproximado */
+function(){var l=2*r.i(1,6),A=rnd(3*l*l/2*1.7,2);return {q:'Um piso tem a forma de um hexágono regular de lado '+l+' cm. Qual é a área dele? (use √3 = 1,7)'+g9Reg(6,l+' cm','','',1),a:c2(A),o:g9Er(A,[rnd(A/6,2),6*l*l,rnd(A*2,2),rnd(A/2,2)],c2,l),s:['Área do hexágono regular = 6 × '+F('L²√3','4')+'.','6 × '+l*l+' × 1,7 ÷ 4 = '+n(rnd(6*l*l*1.7,2))+' ÷ 4.','Área = '+c2(A)+'.']};},
+/* ângulo central */
+function(){var N=r.p([3,4,5,6,8,9,10,12]),v=360/N,nm={3:'triângulo',4:'quadrado',5:'pentágono',6:'hexágono',8:'octógono',9:'eneágono',10:'decágono',12:'dodecágono'}[N];return {q:'Ligando o centro de um '+nm+(N===3?' equilátero':N===4?'':' regular')+' a todos os vértices, formam-se triângulos iguais. Quanto mede o ângulo de cada triângulo no centro?',a:grau(v),o:g9Er(v,[180-v,180/N,v+10,v*2],grau,5),s:['Uma volta completa mede 360°, dividida em '+N+' partes iguais.','360° ÷ '+N+' = '+grau(v)+'.']};},
+/* raio do hexágono */
+function(){var l=r.i(3,25),p=r.f()<.5,f=cm;return p?{q:'Um hexágono regular está dentro de uma circunferência de raio '+l+' cm, com os vértices sobre ela. Qual é o perímetro do hexágono?',a:f(6*l),o:g9Er(6*l,[3*l,12*l,l*l],f,l),s:['No hexágono regular, os 6 triângulos são equiláteros: o lado é igual ao raio.','Lado = '+l+' cm → perímetro = 6 × '+l+' = '+6*l+' cm.']}
+  :{q:'Um hexágono regular tem perímetro de '+6*l+' cm. Quanto mede o raio da circunferência que passa pelos seus vértices?',a:f(l),o:g9Er(l,[2*l,3*l,l/2],f,1),s:['Lado = '+6*l+' ÷ 6 = '+l+' cm.','No hexágono regular, o raio é igual ao lado: '+l+' cm.']};},
+/* achar o apótema pela área */
+function(){var N=r.p([5,6,8]),l=2*r.i(2,6),ap=r.i(3,12),P=N*l,A=P*ap/2;return {q:'Um polígono regular tem perímetro de '+P+' cm e área de '+c2(A)+'. Quanto mede o apótema?',a:cm(ap),o:g9Er(ap,[ap/2,ap*2,ap+1,ap-1],cm,1),s:['Área = perímetro × apótema ÷ 2.',n(A)+' = '+P+' × a ÷ 2 → '+n(A)+' = '+P/2+' × a.','a = '+n(A)+' ÷ '+P/2+' = '+ap+' cm.']};}
+]);}});
+
+topic({id:'c28-cilindro-cone-piramide',nome:'Volume do cilindro, do cone e da pirâmide',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos volume cilindro cone pirâmide um terço raio diâmetro geratriz apótema da pirâmide pi',
+gen:function(r,i){
+  var cm=g9un('cm'),pc=function(k){return n(k)+'π cm³';},v2=function(x){return rnd(x,2);};
+  /* raio e altura com r²·h divisível por 3 */
+  var rh3=function(a,b){var x,h;do{x=r.i(2,a);h=r.i(3,b);}while(x*x*h%3);return [x,h];};
+  return mix(i,[
+/* cilindro */
+function(){var x=r.i(2,8),h=r.i(4,15),V=v2(3.14*x*x*h);return {q:'Calcule o volume do cilindro da figura. (use π = 3,14)'+g9Cil(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(2*3.14*x*h),v2(V/3),v2(3.14*4*x*x*h)],g9cm3,10),s:['V = π × r² × h.','r² = '+x+' × '+x+' = '+x*x+'.','V = 3,14 × '+x*x+' × '+h+' = 3,14 × '+x*x*h+' = '+g9cm3(V)+'.']};},
+/* cone */
+function(){var z=rh3(8,15),x=z[0],h=z[1],V=v2(3.14*x*x*h/3);return {q:'Calcule o volume do cone da figura. (use π = 3,14)'+g9Cone(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(V*3),v2(3.14*x*h/3),v2(V*3/2)],g9cm3,10),s:['V = '+F('π × r² × h','3')+'.','r² × h = '+x*x+' × '+h+' = '+x*x*h+'.','V = 3,14 × '+x*x*h+' ÷ 3 = 3,14 × '+x*x*h/3+' = '+g9cm3(V)+'.']};},
+/* pirâmide de base quadrada */
+function(){var z=rh3(12,15),l=z[0],h=z[1],V=l*l*h/3;return {q:'Calcule o volume da pirâmide de base quadrada da figura.'+g9Pir(l+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,4*l*h/3],g9cm3,l),s:['Área da base (quadrado): '+l+' × '+l+' = '+l*l+' cm².','V = '+F('área da base × altura','3')+' = '+l*l+' × '+h+' ÷ 3 = '+n(l*l*h)+' ÷ 3.','V = '+g9cm3(V)+'.']};},
+/* cilindro em função de π, com diâmetro */
+function(){var x=r.i(2,10),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem diâmetro da base de '+2*x+' cm e altura '+h+' cm. Qual é o volume? Deixe em função de π.'+g9Cil(x,h,2*x+' cm',h+' cm',1),a:pc(k),o:g9Er(k,[4*k,2*x*h,x*h],pc,x),s:['Raio = metade do diâmetro: '+2*x+' ÷ 2 = '+x+' cm.','V = π × '+x+'² × '+h+' = π × '+x*x+' × '+h+'.','V = '+pc(k)+'.']};},
+/* cone com geratriz */
+function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[9,12,15],[12,9,15]]),k=t[0]*t[0]*t[1]/3;return {q:'Um cone tem raio da base '+t[0]+' cm e geratriz '+t[2]+' cm. Qual é o volume? Deixe em função de π.'+g9Cone(t[0],t[1],t[0]+' cm','h',t[2]+' cm'),a:pc(k),o:g9Er(k,[t[0]*t[0]*t[2]/3,3*k,t[0]*t[1]],function(x){return n(x,1)+'π cm³';},t[0]),s:['A geratriz é inclinada. A altura vem de Pitágoras: '+t[2]+'² = '+t[0]+'² + h².','h² = '+t[2]*t[2]+' − '+t[0]*t[0]+' = '+t[1]*t[1]+' → h = '+t[1]+' cm.','V = π × '+t[0]*t[0]+' × '+t[1]+' ÷ 3 = '+pc(k)+'.']};},
+/* pirâmide: base retangular */
+function(){var a,b,h;do{a=r.i(3,12);b=r.i(2,10);h=r.i(3,15);}while(a*b*h%3||a===b);var V=a*b*h/3;return {q:'Uma pirâmide tem base retangular de '+a+' cm por '+b+' cm e altura '+h+' cm. Qual é o seu volume?',a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,(a+b)*h],g9cm3,a),s:['Área da base: '+a+' × '+b+' = '+a*b+' cm².','V = '+a*b+' × '+h+' ÷ 3 = '+n(a*b*h)+' ÷ 3 = '+g9cm3(V)+'.']};},
+/* cone × cilindro, pirâmide × prisma */
+function(){var V=30*r.i(1,20)/r.p([1,2]),c=r.f()<.5,ida=r.f()<.5,A=c?'cilindro':'prisma',B=c?'cone':'pirâmide',um=c?'Um cone':'Uma pirâmide';return ida?{q:'Um '+A+' tem volume de '+g9cm3(3*V)+'. '+um+' tem a mesma base e a mesma altura desse '+A+'. Qual é o volume '+(c?'do cone':'da pirâmide')+'?',a:g9cm3(V),o:g9Er(V,[3*V,V*3/2,V*9],g9cm3,V),s:['Com a mesma base e a mesma altura, '+(c?'o cone':'a pirâmide')+' vale um terço do '+A+'.',n(3*V)+' ÷ 3 = '+g9cm3(V)+'.']}
+  :{q:um+' tem volume de '+g9cm3(V)+'. Um '+A+' tem a mesma base e a mesma altura. Qual é o volume do '+A+'?',a:g9cm3(3*V),o:g9Er(3*V,[V/3,V*2,V],g9cm3,V),s:['Com a mesma base e a mesma altura, o '+A+' vale 3 vezes '+(c?'o cone':'a pirâmide')+'.','3 × '+n(V)+' = '+g9cm3(3*V)+'.']};},
+/* achar a altura do cilindro */
+function(){var x=r.i(2,8),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem volume de '+pc(k)+' e raio da base '+x+' cm. Qual é a altura?',a:cm(h),o:g9Er(h,[x*h,h+2,h-1,3*h],cm,1),s:['V = π × r² × h → '+n(k)+'π = π × '+x*x+' × h.','Corte o π dos dois lados: '+n(k)+' = '+x*x+' × h.','h = '+n(k)+' ÷ '+x*x+' = '+h+' cm.']};},
+/* achar a altura da pirâmide */
+function(){var A=3*r.i(3,25),h=r.i(3,15),V=A*h/3;return {q:'Uma pirâmide tem volume de '+g9cm3(V)+' e área da base de '+A+' cm². Qual é a altura?',a:cm(h),o:g9Er(h,[h/3,3*h,h+1,h-1],function(x){return n(x,1)+' cm';},1),s:['V = área da base × altura ÷ 3 → '+n(V)+' = '+A+' × h ÷ 3.','Multiplique por 3: '+n(3*V)+' = '+A+' × h.','h = '+n(3*V)+' ÷ '+A+' = '+h+' cm. Não esqueça o 3!']};},
+/* pirâmide com apótema */
+function(){var t=r.p([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[12,9,15],[8,15,17]]),l=2*t[0],V=l*l*t[1]/3;return {q:'Uma pirâmide regular de base quadrada tem lado da base '+l+' cm. A altura de cada face lateral (o apótema da pirâmide) mede '+t[2]+' cm. Qual é o volume?'+g9Pir(l+' cm','h',t[2]+' cm'),a:g9cm3(V),o:g9Er(V,[l*l*t[2]/3,3*V,V/2].map(v2),g9cm3,l),s:['O triângulo pintado de laranja é retângulo: a hipotenusa é '+t[2]+' e um cateto é metade do lado da base, '+l+' ÷ 2 = '+t[0]+'.','h² = '+t[2]*t[2]+' − '+t[0]*t[0]+' = '+t[1]*t[1]+' → h = '+t[1]+' cm.','V = '+l+'² × '+t[1]+' ÷ 3 = '+l*l+' × '+t[1]+' ÷ 3 = '+g9cm3(V)+'.']};},
+/* pirâmide de base triangular */
+function(){var b,hb,H;do{b=r.i(3,12);hb=r.i(2,10);H=r.i(3,15);}while(b*hb*H%6||b*hb%2);var A=b*hb/2,V=A*H/3;return {q:'A base de uma pirâmide é um triângulo de base '+b+' cm e altura '+hb+' cm. A altura da pirâmide é '+H+' cm. Qual é o volume?',a:g9cm3(V),o:g9Er(V,[A*H,b*hb*H/3,b*hb*H],g9cm3,2),s:['Área da base (triângulo): '+b+' × '+hb+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' ÷ 3 = '+A*H+' ÷ 3 = '+g9cm3(V)+'.']};},
+/* capacidade do cilindro em litros */
+function(){var R_=r.p([10,20,30,50]),h=r.p([10,20,30,40,50,100]),V=3.14*R_*R_*h/1000,f=function(x){return n(rnd(x,3))+' L';};return {q:'Um balde cilíndrico tem raio de '+R_+' cm e altura de '+h+' cm. Quantos litros cabem nele? (use π = 3,14)',a:f(V),o:g9Er(V,[V*10,V/10,V*100],f,1),s:['V = 3,14 × '+R_*R_+' × '+h+' = '+g9cm3(rnd(V*1000,2))+'.','1.000 cm³ = 1 L: '+n(rnd(V*1000,2))+' ÷ 1.000 = '+f(V)+'.']};},
+/* silo: cilindro + cone */
+function(){var x=r.i(2,6),h=r.i(4,10),c=3*r.i(1,3),a=x*x*h,b=x*x*c/3,f=function(k){return n(k)+'π m³';};return {q:'Um silo é formado por um cilindro de raio '+x+' m e altura '+h+' m, com um cone em cima, de mesmo raio e altura '+c+' m. Qual é o volume total? Deixe em função de π.',a:f(a+b),o:g9Er(a+b,[a+3*b,a,a-b],f,x),s:['Cilindro: π × '+x*x+' × '+h+' = '+a+'π m³.','Cone: π × '+x*x+' × '+c+' ÷ 3 = '+b+'π m³.','Total: '+a+'π + '+b+'π = '+f(a+b)+'.']};}
+]);}});
+
+topic({id:'c28-semelhanca-solidos',nome:'Semelhança de sólidos e proporção entre volumes',ano:'9º ano',area:'Geometria',
+tags:'capítulo 28 volume de sólidos geométricos semelhança de sólidos semelhantes razão de semelhança proporcionalidade de volumes cubo da razão maquete tronco',
+gen:function(r,i){
+  var cm=g9un('cm'),vz=function(x){return n(x)+' vezes';},FR=[[1,2],[1,3],[2,3],[3,4],[2,5],[3,5],[1,4]];
+  return mix(i,[
+/* volume do maior */
+function(){var k=r.i(2,5),V=r.i(2,30),t=r.p([['Dois cones','o'],['Dois cilindros','o'],['Dois prismas','o'],['Duas pirâmides','a']]),d='d'+t[1];return {q:t[0]+' são semelhantes. As medidas '+d+' maior são '+k+' vezes as '+d+' menor. Se o volume '+d+' menor é '+g9cm3(V)+', qual é o volume '+d+' maior?',a:g9cm3(V*k*k*k),o:g9Er(V*k*k*k,[V*k,V*k*k,V*k*3],g9cm3,V),s:['Se as medidas ficam '+k+' vezes maiores, o volume fica '+k+'³ vezes maior.',k+'³ = '+k+' × '+k+' × '+k+' = '+k*k*k+'.',V+' × '+k*k*k+' = '+g9cm3(V*k*k*k)+'.']};},
+/* aresta multiplicada */
+function(){var k=r.p([2,3,4,5,10]),nm={2:'dobrada',3:'triplicada',4:'multiplicada por 4',5:'multiplicada por 5',10:'multiplicada por 10'}[k],a=r.i(2,9);return {q:'A aresta de um cubo de '+a+' cm é '+nm+'. O volume do cubo fica quantas vezes maior?'+g9Semelhantes('cubo',Math.min(k,2.6),a+' cm',a*k+' cm'),a:vz(k*k*k),o:g9Er(k*k*k,[k,k*k,3*k],vz,1),s:['Antes: '+a+'³ = '+g9cm3(a*a*a)+'. Depois: '+a*k+'³ = '+g9cm3(a*a*a*k*k*k)+'.',n(a*a*a*k*k*k)+' ÷ '+n(a*a*a)+' = '+n(k*k*k)+' vezes.','Atalho: razão ao cubo, '+k+'³ = '+n(k*k*k)+'. A figura é só um esquema.']};},
+/* volume do menor */
+function(){var k=r.i(2,5),V=r.i(2,20),W=V*k*k*k;return {q:'Dois cilindros são semelhantes, e a razão entre as medidas do maior e do menor é '+k+'. O maior tem volume de '+g9cm3(W)+'. Qual é o volume do menor?',a:g9cm3(V),o:g9Er(V,[W/k,W/k/k,W/3/k].map(function(x){return rnd(x,1);}),g9cm3,1),s:['A razão entre os volumes é '+k+'³ = '+k*k*k+'.','Do maior para o menor, divida: '+n(W)+' ÷ '+k*k*k+' = '+g9cm3(V)+'.']};},
+/* razão dos volumes */
+function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'A razão de semelhança entre dois sólidos é '+F(a,b)+'. Qual é a razão entre os volumes deles, na mesma ordem?',a:t(a*a*a,b*b*b),o:g9Et(t(a*a*a,b*b*b),[t(a*a,b*b),t(a,b),t(3*a,3*b+1),t(a*a*a,b*b),t(a,b*b*b)]),s:['A razão entre os volumes é o cubo da razão de semelhança.',F(a,b)+' ao cubo = '+F(a+'³',b+'³')+' = '+t(a*a*a,b*b*b)+'.']};},
+/* razão das arestas a partir dos volumes */
+function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'Dois cubos têm volumes de '+g9cm3(a*a*a)+' e '+g9cm3(b*b*b)+'. Qual é a razão entre a aresta do menor e a do maior?',a:t(a,b),o:g9Et(t(a,b),[t(a*a*a,b*b*b),t(a*a,b*b),t(a,b+1),t(a+1,b+3)]),s:['Aresta do menor: ∛'+a*a*a+' = '+a+' cm.','Aresta do maior: ∛'+b*b*b+' = '+b+' cm.','Razão: '+t(a,b)+'. Dos volumes para as medidas, tire a raiz cúbica.']};},
+/* medida que falta */
+function(){var x=r.i(2,8),h=r.i(3,12),k=r.i(2,4),cone=r.f()<.5,t=cone?'cones':'cilindros';if(x===h)h++;return {q:'Dois '+t+' são semelhantes. O menor tem raio '+x+' cm e altura '+h+' cm. O maior tem raio '+x*k+' cm. Qual é a altura do maior?'+g9Semelhantes(cone?'cone':'cil',Math.min(k,2.4),x+' cm',x*k+' cm',h+' cm','?'),a:cm(h*k),o:g9Er(h*k,[h+x*k-x,h*k*k,h+k],cm,1),s:['Razão de semelhança: '+x*k+' ÷ '+x+' = '+k+'.','Todas as medidas de comprimento são multiplicadas por '+k+': '+h+' × '+k+' = '+h*k+' cm.']};},
+/* são semelhantes? */
+function(){var a=r.i(2,5),b=r.i(3,7),c=r.i(4,9),k=r.i(2,4),sim=r.f()<.5,d=[a*k,b*k,c*k];if(!sim)d[r.i(0,2)]+=r.p([1,2]);return {q:'Uma caixa mede '+a+' cm × '+b+' cm × '+c+' cm e outra mede '+d.join(' cm × ')+' cm. Comparando as medidas nessa ordem, as duas caixas são semelhantes?',a:sim?'Sim':'Não',s:['Divida cada medida da segunda pela correspondente da primeira.',d[0]+' ÷ '+a+' = '+n(d[0]/a,2)+'; '+d[1]+' ÷ '+b+' = '+n(d[1]/b,2)+'; '+d[2]+' ÷ '+c+' = '+n(d[2]/c,2)+'.',sim?'Deu sempre '+k+': todas as medidas cresceram na mesma proporção. São semelhantes.':'Os resultados não são todos iguais: não são semelhantes.']};},
+/* miniatura */
+function(){var k=r.p([2,5,10]),V=r.p([1,2,3,4])*k*k*k,o=r.p(['garrafa','caixa de leite','lata']),f=function(x){return n(x)+' mL';};return {q:'Uma miniatura de '+o+' foi feita na escala 1 : '+k+'. A original tem capacidade de '+f(V)+'. Qual é a capacidade da miniatura?',a:f(V/k/k/k),o:g9Er(V/k/k/k,[V/k,V/k/k,V/3].map(function(x){return rnd(x,2);}),f,1),s:['Na escala 1 : '+k+', cada medida é dividida por '+k+'.','O volume é dividido por '+k+'³ = '+n(k*k*k)+'.',n(V)+' ÷ '+n(k*k*k)+' = '+f(V/k/k/k)+'.']};},
+/* cone cortado: cone menor */
+function(){var d=r.p([2,3,4,5]),h=d*r.i(2,5),v=r.i(1,6),V=v*d*d*d;return {q:'Um cone de altura '+h+' cm e volume '+g9cm3(V)+' foi cortado por um plano paralelo à base, a '+h/d+' cm do vértice. Qual é o volume do cone menor, que ficou em cima?'+g9ConeCorte(1/d<.3?.32:1/d,h/d+' cm',h+' cm'),a:g9cm3(v),o:g9Er(v,[V/d,V/d/d,V-v],g9cm3,1),s:['O cone de cima é semelhante ao cone inteiro. Razão: '+h/d+' ÷ '+h+' = '+F(1,d)+'.','Razão entre os volumes: ('+F(1,d)+')³ = '+F(1,d*d*d)+'.','Volume do menor: '+n(V)+' ÷ '+d*d*d+' = '+g9cm3(v)+'.']};},
+/* tronco */
+function(){var d=r.p([2,3]),v=r.i(1,12),V=v*d*d*d,nm=d===2?'na metade da altura':'a um terço da altura, contando do vértice';return {q:'Uma pirâmide de volume '+g9cm3(V)+' foi cortada por um plano paralelo à base, '+nm+'. A parte de cima foi retirada. Qual é o volume da parte que sobrou (o tronco)?',a:g9cm3(V-v),o:g9Er(V-v,[V-V/d,v,V-V/d/d],g9cm3,1),s:['A parte retirada é uma pirâmide semelhante, com razão '+F(1,d)+'.','Volume retirado: '+n(V)+' ÷ '+d+'³ = '+n(V)+' ÷ '+d*d*d+' = '+g9cm3(v)+'.','Sobrou: '+n(V)+' − '+n(v)+' = '+g9cm3(V-v)+'.']};},
+/* área × volume */
+function(){var k=r.p([2,3,4,5]),A=r.i(2,20)*10;return {q:'Dois sólidos são semelhantes com razão '+k+' entre as medidas do maior e do menor. A área total do menor é '+A+' cm². Qual é a área total do maior?',a:n(A*k*k)+' cm²',o:g9Er(A*k*k,[A*k,A*k*k*k,A*2*k],g9un('cm²'),A),s:['Cuidado: área não é volume. A razão entre as áreas é o quadrado da razão de semelhança.',k+'² = '+k*k+'.',A+' × '+k*k+' = '+n(A*k*k)+' cm². (Para o volume seria '+k+'³ = '+k*k*k+'.)']};}
+]);}});

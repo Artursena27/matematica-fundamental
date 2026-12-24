@@ -84,7 +84,7 @@ function(){var R_=r.p([10,20,25,30,35,40]),v=r.p([10,50,100,500,1000]);var C=2*3
 
 var TRIPLES=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41]];
 topic({id:'pitagoras',nome:'Teorema de Pitágoras',ano:'9º ano',area:'Geometria',
-tags:'teorema de pitágoras triângulo retângulo hipotenusa catetos diagonal escada',
+tags:'teorema de pitágoras triângulo retângulo hipotenusa catetos diagonal escada capítulo 27',
 teoria:'<p>Em todo <b>triângulo retângulo</b> (que tem um ângulo de 90°):</p><p class="big"><b>a² = b² + c²</b></p><p>“O quadrado da <b>hipotenusa</b> é igual à soma dos quadrados dos <b>catetos</b>.”</p><ul><li><b>Hipotenusa (a)</b>: o maior lado, fica de frente para o ângulo de 90°.</li><li><b>Catetos (b e c)</b>: os dois lados que formam o ângulo de 90°.</li><li>Achar a hipotenusa: some os quadrados e tire a raiz.</li><li>Achar um cateto: <b>subtraia</b> (hipotenusa² − cateto²) e tire a raiz.</li></ul><div class="ex"><b>Exemplo:</b> catetos 6 e 8: a² = 36 + 64 = 100 → a = 10.</div><p class="tip">Ternos famosos: 3-4-5, 5-12-13, 8-15-17 (e seus múltiplos: 6-8-10, 9-12-15…).</p>',
 gen:function(r,i){function tr(){var t=r.p(TRIPLES),k=t[2]>30?1:r.i(1,t[2]>15?2:4);return [t[0]*k,t[1]*k,t[2]*k];}return mix(i,[
 function(){var t=tr();return {q:'Os catetos de um triângulo retângulo medem '+t[0]+' cm e '+t[1]+' cm. Quanto mede a hipotenusa?',a:t[2]+' cm',s:['a² = b² + c² = '+t[0]+'² + '+t[1]+'².','a² = '+(t[0]*t[0])+' + '+(t[1]*t[1])+' = '+(t[2]*t[2])+'.','a = '+raiz(t[2]*t[2])+' = '+t[2]+' cm.']};},
@@ -154,7 +154,7 @@ function(){var t=r.i(61,400);return {q:'Escreva '+t+' minutos em horas e minutos
 ]);}});
 
 topic({id:'plano-cartesiano',nome:'Plano cartesiano: quadrantes, distância e ponto médio',ano:'9º ano',area:'Geometria',
-tags:'plano cartesiano coordenadas par ordenado quadrante distância entre pontos ponto médio eixo x eixo y',
+tags:'plano cartesiano coordenadas par ordenado quadrante distância entre pontos ponto médio eixo x eixo y capítulo 27',
 teoria:'<ul><li>Um ponto é dado por um <b>par ordenado (x, y)</b>: primeiro anda no eixo horizontal (x), depois no vertical (y).</li><li><b>Quadrantes</b> (no sentido anti-horário a partir do canto superior direito): 1º (+, +); 2º (−, +); 3º (−, −); 4º (+, −). Pontos sobre os eixos não estão em quadrante.</li><li><b>Ponto médio</b> de A(x₁, y₁) e B(x₂, y₂): M = (<span class="fr"><span>x₁ + x₂</span><span>2</span></span>, <span class="fr"><span>y₁ + y₂</span><span>2</span></span>).</li><li><b>Distância</b> entre A e B (vem de Pitágoras): d = √[(x₂ − x₁)² + (y₂ − y₁)²].</li></ul><div class="ex"><b>Exemplo:</b> A(1, 2) e B(4, 6): d = √(3² + 4²) = √25 = 5.</div>',
 gen:function(r,i){return mix(i,[
 function(){var x=r.nz(-9,9),y=r.nz(-9,9);var q=x>0&&y>0?'1º':x<0&&y>0?'2º':x<0&&y<0?'3º':'4º';return {q:'Em que quadrante está o ponto ('+n(x)+', '+n(y)+')?',a:q+' quadrante',s:['x é '+(x>0?'positivo':'negativo')+' e y é '+(y>0?'positivo':'negativo')+'.','('+(x>0?'+':'−')+', '+(y>0?'+':'−')+') → '+q+' quadrante.']};},

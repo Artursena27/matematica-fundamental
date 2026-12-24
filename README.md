@@ -3,9 +3,15 @@
 Plataforma de apoio às aulas de Matemática Academy, com painel do professor e do aluno, conteúdo por ano escolar, listas, progresso, materiais em PDF e financeiro.
 
 - `index.html` é o site pronto (gerado).
-- `src/` tem o conteúdo: `t1.js`/`t1b.js` (números), `t2.js` (álgebra), `t3.js` (geometria, medidas, estatística) e `t5.js` (Matemática do 5º ano, teoria no próprio arquivo).
+- `src/` tem o conteúdo: `t1.js`/`t1b.js` (números), `t2.js` (álgebra), `t3.js` (geometria, medidas, estatística), `t9.js`/`t9b.js` (9º ano, capítulos 27 e 28) e `t5.js` (Matemática do 5º ano, teoria no próprio arquivo).
 - Para regerar depois de editar: `node build.js`
 - Para conferir os geradores de questões e os jogos: `node test.js`
+
+## 9º ano: capítulos 27 e 28
+São 11 assuntos do 9º ano, na área Geometria. Na busca do app, “capítulo 27” e “capítulo 28” mostram cada grupo.
+- **Capítulo 27 — Geometria no plano cartesiano** (`src/t9.js`, ids `c27-*`): figuras, distância, ponto médio, perímetro e área, escalas.
+- **Capítulo 28 — Volume de sólidos geométricos** (`src/t9b.js`, ids `c28-*`): prismas e pirâmides, unidades de volume, volume dos prismas, apótema, cilindro/cone/pirâmide, semelhança de sólidos.
+- As figuras são desenhadas em `src/t9fig.js` (`g9Plano` para o plano cartesiano e uma função para cada sólido) e a teoria fica em `src/teoria6.js`.
 
 ## Jogos
 Os joguinhos por assunto ficam em `src/jogos.js` (hoje: Gêneros curtos, do 5º ano), com mascote, estrelas e confete. O conteúdo do 4º ano foi retirado do app em dez/2026; o progresso antigo dos alunos continua guardado no banco.
