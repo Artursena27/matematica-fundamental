@@ -537,32 +537,160 @@ gen:function(r,i){
   var rh3=function(a,b){var x,h;do{x=r.i(2,a);h=r.i(3,b);}while(x*x*h%3);return [x,h];};
   return mix(i,[
 /* cilindro */
-function(){var x=r.i(2,8),h=r.i(4,15),V=v2(3.14*x*x*h);return {q:'Calcule o volume do cilindro da figura. (use π = 3,14)'+g9Cil(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(2*3.14*x*h),v2(V/3),v2(3.14*4*x*x*h)],g9cm3,10),s:['V = π × r² × h.','r² = '+x+' × '+x+' = '+x*x+'.','V = 3,14 × '+x*x+' × '+h+' = 3,14 × '+x*x*h+' = '+g9cm3(V)+'.']};},
+function(){var x=r.i(2,8),h=r.i(4,15),V=v2(3.14*x*x*h);return {q:'Calcule o volume do cilindro da figura. (use π = 3,14)'+g9Cil(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(2*3.14*x*h),v2(V/3),v2(3.14*4*x*x*h)],g9cm3,10),s:[
+    `<b>O que a questão pede:</b> meça o volume do cilindro, o espaço que ele ocupa.`,
+    `<b>O que já sabemos:</b> o raio, do centro à borda da base, mede ${x} cm. A altura é ${h} cm.`,
+    `<b>A ideia:</b> imagine empilhar círculos iguais. A área de cada círculo é π vezes o quadrado do raio. Use 3,14 para π e multiplique a área pela altura para incluir todas as camadas.`,
+    `<b>Raio ao quadrado:</b> ${x} × ${x} = ${x*x}.`,
+    `<b>Área da base:</b> 3,14 × ${x*x} = ${n(3.14*x*x)} cm².`,
+    `<b>Volume:</b> ${n(3.14*x*x)} × ${h} = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> ${n(V)} ÷ ${h} = ${n(3.14*x*x)} cm².`,
+    `<b>Cuidado:</b> multiplicar o raio por dois dá o diâmetro. Para a área, multiplique o raio por ele mesmo.`
+  ]};},
 /* cone */
-function(){var z=rh3(8,15),x=z[0],h=z[1],V=v2(3.14*x*x*h/3);return {q:'Calcule o volume do cone da figura. (use π = 3,14)'+g9Cone(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(V*3),v2(3.14*x*h/3),v2(V*3/2)],g9cm3,10),s:['V = '+F('π × r² × h','3')+'.','r² × h = '+x*x+' × '+h+' = '+x*x*h+'.','V = 3,14 × '+x*x*h+' ÷ 3 = 3,14 × '+x*x*h/3+' = '+g9cm3(V)+'.']};},
+function(){var z=rh3(8,15),x=z[0],h=z[1],V=v2(3.14*x*x*h/3);return {q:'Calcule o volume do cone da figura. (use π = 3,14)'+g9Cone(x,h,x+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[v2(V*3),v2(3.14*x*h/3),v2(V*3/2)],g9cm3,10),s:[
+    `<b>O que a questão pede:</b> calcule o volume do cone.`,
+    `<b>O que já sabemos:</b> o raio vai do centro até a borda da base e mede ${x} cm. A altura é ${h} cm.`,
+    `<b>A ideia:</b> imagine um cilindro com a mesma base e altura. O cone ocupa um terço desse volume. Primeiro multiplique a área do círculo pela altura. Depois divida por três.`,
+    `<b>Raio ao quadrado:</b> ${x} × ${x} = ${x*x}.`,
+    `<b>Área da base:</b> use 3,14 para π. 3,14 × ${x*x} = ${n(3.14*x*x)} cm².`,
+    `<b>Cilindro:</b> ${n(3.14*x*x)} × ${h} = ${n(3*V)} cm³.`,
+    `<b>Cone:</b> ${n(3*V)} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> 3 × ${n(V)} = ${n(3*V)} cm³.`,
+    `<b>Cuidado:</b> parar antes da divisão dá o volume do cilindro, que mantém a mesma largura até o alto.`
+  ]};},
 /* pirâmide de base quadrada */
-function(){var z=rh3(12,15),l=z[0],h=z[1],V=l*l*h/3;return {q:'Calcule o volume da pirâmide de base quadrada da figura.'+g9Pir(l+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,4*l*h/3],g9cm3,l),s:['Área da base (quadrado): '+l+' × '+l+' = '+l*l+' cm².','V = '+F('área da base × altura','3')+' = '+l*l+' × '+h+' ÷ 3 = '+n(l*l*h)+' ÷ 3.','V = '+g9cm3(V)+'.']};},
+function(){var z=rh3(12,15),l=z[0],h=z[1],V=l*l*h/3;return {q:'Calcule o volume da pirâmide de base quadrada da figura.'+g9Pir(l+' cm',h+' cm'),a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,4*l*h/3],g9cm3,l),s:[
+    `<b>O que a questão pede:</b> ache o volume da pirâmide.`,
+    `<b>O que já sabemos:</b> o fundo é um quadrado de lado ${l} cm. A altura até a ponta é ${h} cm.`,
+    `<b>A ideia:</b> imagine uma caixa com a mesma base e altura. A caixa mantém a largura até o topo. A pirâmide afunila e ocupa exatamente um terço do volume dessa caixa.`,
+    `<b>Área do fundo:</b> ${l} × ${l} = ${l*l} cm².`,
+    `<b>Caixa:</b> ${l*l} × ${h} = ${l*l*h} cm³.`,
+    `<b>Pirâmide:</b> ${l*l*h} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> 3 × ${V} = ${3*V} cm³, o volume da caixa.`,
+    `<b>Cuidado:</b> o fundo é quadrado. Dividir sua área por dois serviria para uma base triangular.`
+  ]};},
 /* cilindro em função de π, com diâmetro */
-function(){var x=r.i(2,10),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem diâmetro da base de '+2*x+' cm e altura '+h+' cm. Qual é o volume? Deixe em função de π.'+g9Cil(x,h,2*x+' cm',h+' cm',1),a:pc(k),o:g9Er(k,[4*k,2*x*h,x*h],pc,x),s:['Raio = metade do diâmetro: '+2*x+' ÷ 2 = '+x+' cm.','V = π × '+x+'² × '+h+' = π × '+x*x+' × '+h+'.','V = '+pc(k)+'.']};},
+function(){var x=r.i(2,10),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem diâmetro da base de '+2*x+' cm e altura '+h+' cm. Qual é o volume? Deixe em função de π.'+g9Cil(x,h,2*x+' cm',h+' cm',1),a:pc(k),o:g9Er(k,[4*k,2*x*h,x*h],pc,x),s:[
+    `<b>O que a questão pede:</b> calcule o volume do cilindro mantendo π na resposta.`,
+    `<b>O que já sabemos:</b> o diâmetro de ${2*x} cm atravessa o centro da base e equivale a dois raios. A altura mede ${h} cm.`,
+    `<b>A ideia:</b> um raio vai do centro até a borda. A área da base é π vezes o raio ao quadrado. Multiplique pela altura para contar todas as camadas do cilindro.`,
+    `<b>Raio:</b> ${2*x} ÷ 2 = ${x} cm.`,
+    `<b>Base:</b> ${x} × ${x} = ${x*x}. A área é ${x*x}π cm².`,
+    `<b>Volume:</b> ${x*x} × ${h} = ${k}. Mantendo π, temos ${pc(k)}.`,
+    `<b>Conferindo:</b> ${k} ÷ ${h} = ${x*x}, o fator que acompanha π na área.`,
+    `<b>Cuidado:</b> usar o diâmetro como raio dobra a medida antes de elevá-la ao quadrado e quadruplica o volume.`
+  ]};},
 /* cone com geratriz */
-function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[9,12,15],[12,9,15]]),k=t[0]*t[0]*t[1]/3;return {q:'Um cone tem raio da base '+t[0]+' cm e geratriz '+t[2]+' cm. Qual é o volume? Deixe em função de π.'+g9Cone(t[0],t[1],t[0]+' cm','h',t[2]+' cm'),a:pc(k),o:g9Er(k,[t[0]*t[0]*t[2]/3,3*k,t[0]*t[1]],function(x){return n(x,1)+'π cm³';},t[0]),s:['A geratriz é inclinada. A altura vem de Pitágoras: '+t[2]+'² = '+t[0]+'² + h².','h² = '+t[2]*t[2]+' − '+t[0]*t[0]+' = '+t[1]*t[1]+' → h = '+t[1]+' cm.','V = π × '+t[0]*t[0]+' × '+t[1]+' ÷ 3 = '+pc(k)+'.']};},
+function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[9,12,15],[12,9,15]]),k=t[0]*t[0]*t[1]/3;return {q:'Um cone tem raio da base '+t[0]+' cm e geratriz '+t[2]+' cm. Qual é o volume? Deixe em função de π.'+g9Cone(t[0],t[1],t[0]+' cm','h',t[2]+' cm'),a:pc(k),o:g9Er(k,[t[0]*t[0]*t[2]/3,3*k,t[0]*t[1]],function(x){return n(x,1)+'π cm³';},t[0]),s:[
+    `<b>O que a questão pede:</b> ache o volume do cone mantendo π.`,
+    `<b>O que já sabemos:</b> a geratriz, traço inclinado da ponta à borda, mede ${t[2]} cm. O raio, do centro à borda, mede ${t[0]} cm.`,
+    `<b>A ideia:</b> o raio e a altura formam um canto reto. Por Pitágoras, o quadrado da geratriz é a soma dos quadrados dessas medidas. Depois use um terço do volume do cilindro de mesma base e altura.`,
+    `<b>Altura ao quadrado:</b> ${t[2]}² − ${t[0]}² = ${t[2]**2} − ${t[0]**2} = ${t[1]**2}.`,
+    `<b>Altura:</b> a raiz é ${t[1]} cm, pois ${t[1]} × ${t[1]} = ${t[1]**2}.`,
+    `<b>Cilindro:</b> a base mede π vezes o raio ao quadrado. ${t[0]**2} × ${t[1]} = ${3*k}. O volume é ${pc(3*k)}.`,
+    `<b>Cone:</b> ${3*k} ÷ 3 = ${k}. Resultado: ${pc(k)}.`,
+    `<b>Conferindo:</b> ${t[0]**2} + ${t[1]**2} = ${t[2]**2}.`,
+    `<b>Cuidado:</b> usar a geratriz como altura aumenta o volume.`
+  ]};},
 /* pirâmide: base retangular */
-function(){var a,b,h;do{a=r.i(3,12);b=r.i(2,10);h=r.i(3,15);}while(a*b*h%3||a===b);var V=a*b*h/3;return {q:'Uma pirâmide tem base retangular de '+a+' cm por '+b+' cm e altura '+h+' cm. Qual é o seu volume?',a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,(a+b)*h],g9cm3,a),s:['Área da base: '+a+' × '+b+' = '+a*b+' cm².','V = '+a*b+' × '+h+' ÷ 3 = '+n(a*b*h)+' ÷ 3 = '+g9cm3(V)+'.']};},
+function(){var a,b,h;do{a=r.i(3,12);b=r.i(2,10);h=r.i(3,15);}while(a*b*h%3||a===b);var V=a*b*h/3;return {q:'Uma pirâmide tem base retangular de '+a+' cm por '+b+' cm e altura '+h+' cm. Qual é o seu volume?',a:g9cm3(V),o:g9Er(V,[V*3,V*3/2,(a+b)*h],g9cm3,a),s:[
+    `<b>O que a questão pede:</b> calcule o volume da pirâmide.`,
+    `<b>O que já sabemos:</b> a base é um retângulo de ${a} cm por ${b} cm. A ponta fica ${h} cm acima da base.`,
+    `<b>A ideia:</b> multiplique os dois lados do fundo para medir a área. Se você empilhasse camadas iguais até o topo, teria uma caixa. A pirâmide de mesma base e altura ocupa um terço dessa caixa.`,
+    `<b>Fundo:</b> ${a} × ${b} = ${a*b} cm².`,
+    `<b>Caixa:</b> ${a*b} × ${h} = ${a*b*h} cm³.`,
+    `<b>Pirâmide:</b> ${a*b*h} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> triplique o resultado. ${V} × 3 = ${3*V} cm³.`,
+    `<b>Cuidado:</b> a divisão por três vem do formato da pirâmide e vale também quando o fundo tem lados diferentes.`
+  ]};},
 /* cone × cilindro, pirâmide × prisma */
-function(){var V=30*r.i(1,20)/r.p([1,2]),c=r.f()<.5,ida=r.f()<.5,A=c?'cilindro':'prisma',B=c?'cone':'pirâmide',um=c?'Um cone':'Uma pirâmide';return ida?{q:'Um '+A+' tem volume de '+g9cm3(3*V)+'. '+um+' tem a mesma base e a mesma altura desse '+A+'. Qual é o volume '+(c?'do cone':'da pirâmide')+'?',a:g9cm3(V),o:g9Er(V,[3*V,V*3/2,V*9],g9cm3,V),s:['Com a mesma base e a mesma altura, '+(c?'o cone':'a pirâmide')+' vale um terço do '+A+'.',n(3*V)+' ÷ 3 = '+g9cm3(V)+'.']}
-  :{q:um+' tem volume de '+g9cm3(V)+'. Um '+A+' tem a mesma base e a mesma altura. Qual é o volume do '+A+'?',a:g9cm3(3*V),o:g9Er(3*V,[V/3,V*2,V],g9cm3,V),s:['Com a mesma base e a mesma altura, o '+A+' vale 3 vezes '+(c?'o cone':'a pirâmide')+'.','3 × '+n(V)+' = '+g9cm3(3*V)+'.']};},
+function(){var V=30*r.i(1,20)/r.p([1,2]),c=r.f()<.5,ida=r.f()<.5,A=c?'cilindro':'prisma',B=c?'cone':'pirâmide',um=c?'Um cone':'Uma pirâmide';return ida?{q:'Um '+A+' tem volume de '+g9cm3(3*V)+'. '+um+' tem a mesma base e a mesma altura desse '+A+'. Qual é o volume '+(c?'do cone':'da pirâmide')+'?',a:g9cm3(V),o:g9Er(V,[3*V,V*3/2,V*9],g9cm3,V),s:[
+    `<b>O que a questão pede:</b> encontre o volume ${c?'do cone':'da pirâmide'}.`,
+    `<b>O que já sabemos:</b> o ${A} ocupa ${g9cm3(3*V)}. Os dois sólidos têm bases iguais e a mesma altura.`,
+    `<b>A ideia:</b> imagine encher o ${A} com água usando ${c?'o cone':'a pirâmide'} como recipiente. São necessárias três porções iguais. Por isso cada porção corresponde a um terço do total.`,
+    `<b>Separando as porções:</b> divida o volume conhecido em três partes. ${3*V} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> junte as três porções. ${V} + ${V} = ${2*V}. Mais uma dá ${2*V} + ${V} = ${3*V} cm³.`,
+    `<b>Cuidado:</b> a base é igual, mas um sólido afunila até uma ponta. Os volumes são diferentes.`
+  ]}
+  :{q:um+' tem volume de '+g9cm3(V)+'. Um '+A+' tem a mesma base e a mesma altura. Qual é o volume do '+A+'?',a:g9cm3(3*V),o:g9Er(3*V,[V/3,V*2,V],g9cm3,V),s:[
+    `<b>O que a questão pede:</b> encontre o volume do ${A}.`,
+    `<b>O que já sabemos:</b> ${um} ocupa ${g9cm3(V)}. O ${A} tem a mesma base e altura.`,
+    `<b>A ideia:</b> ${c?'o cone':'a pirâmide'} ocupa um terço do volume do ${A}. Imagine despejar três porções iguais de água para encher o recipiente maior. Você já conhece o tamanho de uma porção.`,
+    `<b>Juntando as porções:</b> multiplique por três para recuperar o total. 3 × ${V} = ${g9cm3(3*V)}.`,
+    `<b>Conferindo:</b> divida o total em três partes. ${3*V} ÷ 3 = ${V} cm³, o volume informado.`,
+    `<b>Cuidado:</b> dividir o valor inicial por três diminuiria uma porção que já era a terça parte.`
+  ]};},
 /* achar a altura do cilindro */
-function(){var x=r.i(2,8),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem volume de '+pc(k)+' e raio da base '+x+' cm. Qual é a altura?',a:cm(h),o:g9Er(h,[x*h,h+2,h-1,3*h],cm,1),s:['V = π × r² × h → '+n(k)+'π = π × '+x*x+' × h.','Corte o π dos dois lados: '+n(k)+' = '+x*x+' × h.','h = '+n(k)+' ÷ '+x*x+' = '+h+' cm.']};},
+function(){var x=r.i(2,8),h=r.i(3,15),k=x*x*h;return {q:'Um cilindro tem volume de '+pc(k)+' e raio da base '+x+' cm. Qual é a altura?',a:cm(h),o:g9Er(h,[x*h,h+2,h-1,3*h],cm,1),s:[
+    `<b>O que a questão pede:</b> encontre a altura do cilindro.`,
+    `<b>O que já sabemos:</b> o volume é ${pc(k)} e o raio, do centro até a borda do círculo, mede ${x} cm.`,
+    `<b>A ideia:</b> a área da base é π vezes o raio ao quadrado. O volume é essa área vezes a altura. Para desfazer a multiplicação, divida o volume pela área.`,
+    `<b>Base:</b> ${x} × ${x} = ${x*x}. A área é ${x*x}π cm².`,
+    `<b>Simplificando:</b> π aparece multiplicando os dois números. Dividir ambos por π deixa ${k} ÷ ${x*x}.`,
+    `<b>Altura:</b> ${k} ÷ ${x*x} = ${h} cm.`,
+    `<b>Conferindo:</b> ${x*x} × ${h} = ${k}. Com π, recuperamos ${pc(k)}.`,
+    `<b>Cuidado:</b> dividir apenas pelo raio deixa de considerar a área inteira do círculo.`
+  ]};},
 /* achar a altura da pirâmide */
-function(){var A=3*r.i(3,25),h=r.i(3,15),V=A*h/3;return {q:'Uma pirâmide tem volume de '+g9cm3(V)+' e área da base de '+A+' cm². Qual é a altura?',a:cm(h),o:g9Er(h,[h/3,3*h,h+1,h-1],function(x){return n(x,1)+' cm';},1),s:['V = área da base × altura ÷ 3 → '+n(V)+' = '+A+' × h ÷ 3.','Multiplique por 3: '+n(3*V)+' = '+A+' × h.','h = '+n(3*V)+' ÷ '+A+' = '+h+' cm. Não esqueça o 3!']};},
+function(){var A=3*r.i(3,25),h=r.i(3,15),V=A*h/3;return {q:'Uma pirâmide tem volume de '+g9cm3(V)+' e área da base de '+A+' cm². Qual é a altura?',a:cm(h),o:g9Er(h,[h/3,3*h,h+1,h-1],function(x){return n(x,1)+' cm';},1),s:[
+    `<b>O que a questão pede:</b> ache a altura da pirâmide.`,
+    `<b>O que já sabemos:</b> o volume é ${g9cm3(V)} e a base cobre ${A} cm².`,
+    `<b>A ideia:</b> uma pirâmide ocupa um terço do volume de um prisma de mesma base e altura. Imagine completar esse prisma. Ao triplicar o volume, você recupera o produto da área pela altura.`,
+    `<b>Prisma:</b> 3 × ${V} = ${3*V} cm³.`,
+    `<b>Altura:</b> divida pela área da base. ${3*V} ÷ ${A} = ${h} cm.`,
+    `<b>Conferindo:</b> refaça o cálculo da pirâmide. ${A} × ${h} = ${3*V}. Depois ${3*V} ÷ 3 = ${V} cm³.`,
+    `<b>Cuidado:</b> dividir o volume inicial diretamente pela área dá só um terço da altura.`
+  ]};},
 /* pirâmide com apótema */
-function(){var t=r.p([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[12,9,15],[8,15,17]]),l=2*t[0],V=l*l*t[1]/3;return {q:'Uma pirâmide regular de base quadrada tem lado da base '+l+' cm. A altura de cada face lateral (o apótema da pirâmide) mede '+t[2]+' cm. Qual é o volume?'+g9Pir(l+' cm','h',t[2]+' cm'),a:g9cm3(V),o:g9Er(V,[l*l*t[2]/3,3*V,V/2].map(v2),g9cm3,l),s:['O triângulo pintado de laranja é retângulo: a hipotenusa é '+t[2]+' e um cateto é metade do lado da base, '+l+' ÷ 2 = '+t[0]+'.','h² = '+t[2]*t[2]+' − '+t[0]*t[0]+' = '+t[1]*t[1]+' → h = '+t[1]+' cm.','V = '+l+'² × '+t[1]+' ÷ 3 = '+l*l+' × '+t[1]+' ÷ 3 = '+g9cm3(V)+'.']};},
+function(){var t=r.p([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[12,9,15],[8,15,17]]),l=2*t[0],V=l*l*t[1]/3;return {q:'Uma pirâmide regular de base quadrada tem lado da base '+l+' cm. A altura de cada face lateral (o apótema da pirâmide) mede '+t[2]+' cm. Qual é o volume?'+g9Pir(l+' cm','h',t[2]+' cm'),a:g9cm3(V),o:g9Er(V,[l*l*t[2]/3,3*V,V/2].map(v2),g9cm3,l),s:[
+    `<b>O que a questão pede:</b> calcule o volume da pirâmide.`,
+    `<b>O que já sabemos:</b> o apótema de ${t[2]} cm vai do topo ao meio de um lado da base, pela face inclinada. A base é quadrada.`,
+    `<b>A ideia:</b> no triângulo laranja, a altura e a metade do lado formam um canto reto. Pelo teorema de Pitágoras, subtraia seus termos conhecidos para descobrir a altura. A pirâmide ocupa um terço da caixa de mesma base e altura.`,
+    `<b>Meio lado:</b> ${l} ÷ 2 = ${t[0]} cm.`,
+    `<b>Altura ao quadrado:</b> ${t[2]}² − ${t[0]}² = ${t[2]**2} − ${t[0]**2} = ${t[1]**2}. A raiz dá ${t[1]} cm.`,
+    `<b>Área da base:</b> ${l} × ${l} = ${l*l} cm².`,
+    `<b>Caixa:</b> ${l*l} × ${t[1]} = ${3*V} cm³.`,
+    `<b>Pirâmide:</b> ${3*V} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> ${t[1]**2} + ${t[0]**2} = ${t[2]**2}.`,
+    `<b>Cuidado:</b> o apótema é mais longo que a altura vertical.`
+  ]};},
 /* pirâmide de base triangular */
-function(){var b,hb,H;do{b=r.i(3,12);hb=r.i(2,10);H=r.i(3,15);}while(b*hb*H%6||b*hb%2);var A=b*hb/2,V=A*H/3;return {q:'A base de uma pirâmide é um triângulo de base '+b+' cm e altura '+hb+' cm. A altura da pirâmide é '+H+' cm. Qual é o volume?',a:g9cm3(V),o:g9Er(V,[A*H,b*hb*H/3,b*hb*H],g9cm3,2),s:['Área da base (triângulo): '+b+' × '+hb+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' ÷ 3 = '+A*H+' ÷ 3 = '+g9cm3(V)+'.']};},
+function(){var b,hb,H;do{b=r.i(3,12);hb=r.i(2,10);H=r.i(3,15);}while(b*hb*H%6||b*hb%2);var A=b*hb/2,V=A*H/3;return {q:'A base de uma pirâmide é um triângulo de base '+b+' cm e altura '+hb+' cm. A altura da pirâmide é '+H+' cm. Qual é o volume?',a:g9cm3(V),o:g9Er(V,[A*H,b*hb*H/3,b*hb*H],g9cm3,2),s:[
+    `<b>O que a questão pede:</b> calcule o volume da pirâmide.`,
+    `<b>O que já sabemos:</b> a base triangular tem lado de ${b} cm e altura de ${hb} cm em relação a esse lado. A altura da pirâmide é ${H} cm.`,
+    `<b>A ideia:</b> primeiro calcule a área do triângulo, metade da área de um retângulo de mesma base e altura. Depois use um terço do volume do prisma de base triangular com a altura da pirâmide.`,
+    `<b>Retângulo:</b> ${b} × ${hb} = ${b*hb} cm².`,
+    `<b>Triângulo:</b> ${b*hb} ÷ 2 = ${A} cm².`,
+    `<b>Prisma:</b> ${A} × ${H} = ${A*H} cm³.`,
+    `<b>Pirâmide:</b> ${A*H} ÷ 3 = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> ${V} × 3 = ${A*H} cm³.`,
+    `<b>Cuidado:</b> as duas divisões têm funções diferentes. A primeira mede a base e a segunda leva em conta a ponta.`
+  ]};},
 /* capacidade do cilindro em litros */
-function(){var R_=r.p([10,20,30,50]),h=r.p([10,20,30,40,50,100]),V=3.14*R_*R_*h/1000,f=function(x){return n(rnd(x,3))+' L';};return {q:'Um balde cilíndrico tem raio de '+R_+' cm e altura de '+h+' cm. Quantos litros cabem nele? (use π = 3,14)',a:f(V),o:g9Er(V,[V*10,V/10,V*100],f,1),s:['V = 3,14 × '+R_*R_+' × '+h+' = '+g9cm3(rnd(V*1000,2))+'.','1.000 cm³ = 1 L: '+n(rnd(V*1000,2))+' ÷ 1.000 = '+f(V)+'.']};},
+function(){var R_=r.p([10,20,30,50]),h=r.p([10,20,30,40,50,100]),V=3.14*R_*R_*h/1000,f=function(x){return n(rnd(x,3))+' L';};return {q:'Um balde cilíndrico tem raio de '+R_+' cm e altura de '+h+' cm. Quantos litros cabem nele? (use π = 3,14)',a:f(V),o:g9Er(V,[V*10,V/10,V*100],f,1),s:[
+    `<b>O que a questão pede:</b> descubra quantos litros enchem o balde.`,
+    `<b>O que já sabemos:</b> o raio, do centro à borda, mede ${R_} cm. A altura é ${h} cm.`,
+    `<b>A ideia:</b> a área do círculo é π vezes o quadrado do raio. Use 3,14 para π e multiplique a área pela altura. Cada litro corresponde a 1.000 centímetros cúbicos.`,
+    `<b>Raio ao quadrado:</b> ${R_} × ${R_} = ${R_*R_}.`,
+    `<b>Base:</b> 3,14 × ${R_*R_} = ${n(3.14*R_*R_)} cm².`,
+    `<b>Volume:</b> ${n(3.14*R_*R_)} × ${h} = ${n(V*1000)} cm³.`,
+    `<b>Litros:</b> ${n(V*1000)} ÷ 1.000 = ${f(V)}.`,
+    `<b>Conferindo:</b> ${n(V)} × 1.000 = ${n(V*1000)} cm³.`,
+    `<b>Cuidado:</b> um centímetro cúbico corresponde a um mililitro. Parar antes da conversão daria mililitros.`
+  ]};},
 /* silo: cilindro + cone */
-function(){var x=r.i(2,6),h=r.i(4,10),c=3*r.i(1,3),a=x*x*h,b=x*x*c/3,f=function(k){return n(k)+'π m³';};return {q:'Um silo é formado por um cilindro de raio '+x+' m e altura '+h+' m, com um cone em cima, de mesmo raio e altura '+c+' m. Qual é o volume total? Deixe em função de π.',a:f(a+b),o:g9Er(a+b,[a+3*b,a,a-b],f,x),s:['Cilindro: π × '+x*x+' × '+h+' = '+a+'π m³.','Cone: π × '+x*x+' × '+c+' ÷ 3 = '+b+'π m³.','Total: '+a+'π + '+b+'π = '+f(a+b)+'.']};}
+function(){var x=r.i(2,6),h=r.i(4,10),c=3*r.i(1,3),a=x*x*h,b=x*x*c/3,f=function(k){return n(k)+'π m³';};return {q:'Um silo é formado por um cilindro de raio '+x+' m e altura '+h+' m, com um cone em cima, de mesmo raio e altura '+c+' m. Qual é o volume total? Deixe em função de π.',a:f(a+b),o:g9Er(a+b,[a+3*b,a,a-b],f,x),s:[
+    `<b>O que a questão pede:</b> some os volumes das duas partes do silo, mantendo π.`,
+    `<b>O que já sabemos:</b> a parte cilíndrica mede ${h} m de altura e a parte cônica, ${c} m. O raio comum, do centro à borda, mede ${x} m.`,
+    `<b>A ideia:</b> a área do círculo é π vezes o raio ao quadrado. No cilindro, multiplique pela altura. O cone ocupa um terço de um cilindro com a altura do cone.`,
+    `<b>Base:</b> ${x} × ${x} = ${x*x}. Área: ${x*x}π m².`,
+    `<b>Cilindro:</b> ${x*x} × ${h} = ${a}. Volume: ${f(a)}.`,
+    `<b>Cone:</b> ${x*x} × ${c} = ${3*b}. Divida por três: ${3*b} ÷ 3 = ${b}. Volume: ${f(b)}.`,
+    `<b>Somando:</b> ${a}π + ${b}π = ${f(a+b)}.`,
+    `<b>Conferindo:</b> retire o cone. ${a+b} − ${b} = ${a}, o fator de π do cilindro.`,
+    `<b>Cuidado:</b> divida por três apenas a parte que afunila.`
+  ]};}
 ]);}});
 
 topic({id:'c28-semelhanca-solidos',nome:'Semelhança de sólidos e proporção entre volumes',ano:'9º ano',area:'Geometria',
