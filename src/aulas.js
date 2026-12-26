@@ -47,7 +47,7 @@ function auCartao(a,hj){ return '<a class="item" style="text-decoration:none;ali
 function auPainel(){ var h=isoDate(hoje()), L=AULAS.filter(function(a){return a.data===h;}); return L.length?'<div class="stack" style="margin-top:12px">'+L.map(function(a){return auCartao(a,1);}).join('')+'</div>':''; }
 function vPlanosAula(){
   var tipos=[]; AULAS.forEach(function(a){ if(tipos.indexOf(a.tipo)<0) tipos.push(a.tipo); }); var hj=isoDate(hoje());
-  page({title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
+  page({aula:1,title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
 }
 
 /* ---------- roteiro da aula ---------- */
@@ -66,7 +66,7 @@ function vAula(id){
   h+='<div class="card" style="margin-top:6px"><b>Para levar</b><div class="small muted" style="margin-top:2px">'+a.levar.join(' · ')+'</div></div>'+
     '<details class="au-prof"><summary>Como conduzir as '+auDur(tot)+'</summary><p>Divida mais ou menos assim: 30% você explicando, 30% resolvendo junto e 40% ele resolvendo sozinho. O que importa é ver se ele escolhe a fórmula sem dica.</p><p>Se um bloco passar do tempo, pule as questões de Treino e Desafio. As Essenciais vêm sempre primeiro.</p><p>Os exercícios do livro aparecem no fim de cada bloco, com lugar para marcar os que vocês fizeram.</p></details>';
   if(s.ini||Object.keys(s.r).length||Object.keys(s.x).length) h+='<button class="btn ghost block" style="margin-top:14px" data-a="auZerar">Zerar esta aula (relógio, respostas e notas)</button>';
-  page({title:'Aula '+auDataCurta(a),sub:a.tipo,back:'#/plano-aula',nav:'painel',body:h});
+  page({aula:1,title:'Aula '+auDataCurta(a),sub:a.tipo,back:'#/plano-aula',nav:'painel',body:h});
 }
 CHANGE.auHora=function(el){ AU.s.hora=el.value; auSalva(); vAula(AU.a.id); };
 A.auComecar=function(){ var s=AU.s, i=s.ini?Math.min(s.pos,AU.T.length-1):0; if(!s.t0){ if(!s.ini) s.ini=Date.now(); s.b=AU.T[i].b.id; s.t0=Date.now(); } auSalva(); location.hash='#/plano-aula/'+AU.a.id+'/'+i; };
@@ -88,7 +88,7 @@ function auPlacar(){ var nv=auNivel(), nt=auSimNota(), n=0, ac=0; AU.a.blocos.fo
 function vAulaTela(id,i){
   if(!auAbre(id)){ location.hash='#/plano-aula'; return; }
   i=Math.max(0,Math.min(AU.T.length-1,parseInt(i,10)||0)); var c=AU.T[i], s=AU.s; AU.i=i; if(s.ini){ s.pos=i; } if(s.t0) auBloco(c.b.id); auSalva();
-  page({title:c.b.nome,sub:AU.a.tipo+' '+auDataCurta(AU.a)+' · parte '+(c.ti+1)+' de '+c.b.telas.length,back:'#/plano-aula/'+id,nav:'',body:'<div id="auT"></div>'});
+  page({aula:1,title:c.b.nome,sub:AU.a.tipo+' '+auDataCurta(AU.a)+' · parte '+(c.ti+1)+' de '+c.b.telas.length,back:'#/plano-aula/'+id,nav:'',body:'<div id="auT"></div>'});
   var bar=document.createElement('div'); bar.className='au-bar'; document.querySelector('.top').insertAdjacentElement('afterend',bar);
   var nav=document.querySelector('.nav'), ult=i===AU.T.length-1, troca=!ult&&AU.T[i+1].b!==c.b;
   nav.outerHTML='<nav class="nav au-foot" aria-label="Andar na aula"><button class="btn ghost" data-a="auIr" data-v="'+(i-1)+'"'+(i===0?' disabled':'')+' aria-label="Parte anterior">←</button>'+(c.b.semFormula?'':'<button class="btn ghost" data-a="auFormulas">Fórmulas</button>')+'<button class="btn primary" style="flex:1" data-a="auIr" data-v="'+(ult?'fim':i+1)+'">'+(ult?'Voltar ao roteiro':troca?esc(AU.T[i+1].b.nome)+'&nbsp;→':'Próxima&nbsp;→')+'</button></nav>';

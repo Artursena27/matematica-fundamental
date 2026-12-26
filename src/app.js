@@ -143,7 +143,8 @@ function navHTML(cur){
   return '<nav class="nav" aria-label="Menu principal">'+items.map(function(it){ var b=(ST.badges||{})[it[0]]; return '<a href="#/'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"'+(cur===it[0]?' aria-current="page"':'')+'>'+ic(it[2])+it[1]+(b?'<span class="dot">'+b+'</span>':'')+'</a>'; }).join('')+'</nav>';
 }
 function page(o){
-  // o: {title, sub, back, nav, body, fab}
+  // o: {title, sub, back, nav, body, fab, aula}
+  if(isProf()&&!o.aula&&/^#\/plano-aula/.test(location.hash)) return; // outra tela que terminou de carregar depois não cobre a aula aberta
   var top='<header class="top">'+(o.back?'<button class="back" '+(typeof o.back==='string'?'data-a="irPara" data-v="'+o.back+'"':'data-a="voltar"')+' aria-label="Voltar">'+ic('back','#fff')+'</button>':'<span class="logo">∑</span>')+
     '<div class="tt"><b>'+o.title+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+
     topExtras()+'<button class="avatar" data-a="perfil" aria-label="Meu perfil">'+esc(iniciais(ST.me.nome))+'</button></header>';
@@ -1227,7 +1228,7 @@ async function render(){
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
     if(r==='jogos') return vJogos(); if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
     location.hash='#/inicio';
-  }catch(e){ console.error(e); page({title:'Ops',nav:'',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
+  }catch(e){ console.error(e); page({title:'Ops',nav:'',aula:r==='plano-aula',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
 }
 A.recarregar=function(){ render(); };
 window.addEventListener('hashchange',function(){ render(); window.scrollTo(0,0); });

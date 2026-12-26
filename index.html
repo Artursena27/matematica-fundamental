@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1B3D">
-<meta name="academy-version" content="ca767ae5bb0988d95e73">
+<meta name="academy-version" content="baab98f8fd0890abed75">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4614,7 +4614,8 @@ function navHTML(cur){
   return '<nav class="nav" aria-label="Menu principal">'+items.map(function(it){ var b=(ST.badges||{})[it[0]]; return '<a href="#/'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"'+(cur===it[0]?' aria-current="page"':'')+'>'+ic(it[2])+it[1]+(b?'<span class="dot">'+b+'</span>':'')+'</a>'; }).join('')+'</nav>';
 }
 function page(o){
-  // o: {title, sub, back, nav, body, fab}
+  // o: {title, sub, back, nav, body, fab, aula}
+  if(isProf()&&!o.aula&&/^#\/plano-aula/.test(location.hash)) return; // outra tela que terminou de carregar depois não cobre a aula aberta
   var top='<header class="top">'+(o.back?'<button class="back" '+(typeof o.back==='string'?'data-a="irPara" data-v="'+o.back+'"':'data-a="voltar"')+' aria-label="Voltar">'+ic('back','#fff')+'</button>':'<span class="logo">∑</span>')+
     '<div class="tt"><b>'+o.title+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+
     topExtras()+'<button class="avatar" data-a="perfil" aria-label="Meu perfil">'+esc(iniciais(ST.me.nome))+'</button></header>';
@@ -5698,7 +5699,7 @@ async function render(){
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
     if(r==='jogos') return vJogos(); if(r==='sequencia') return vSequencia(); if(r==='avisos') return await vAvisos(); if(r==='diagnostico') return vDiag(); if(r==='nivel-pt'){ if(!ST.diag||!ST.diag.ptSolo) ST.diag={inicio:true,ptSolo:1}; return vDiag(); }
     location.hash='#/inicio';
-  }catch(e){ console.error(e); page({title:'Ops',nav:'',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
+  }catch(e){ console.error(e); page({title:'Ops',nav:'',aula:r==='plano-aula',body:'<div class="err">'+esc(erroMsg(e))+'</div><button class="btn block" style="margin-top:12px" data-a="recarregar">Tentar de novo</button>'}); }
 }
 A.recarregar=function(){ render(); };
 window.addEventListener('hashchange',function(){ render(); window.scrollTo(0,0); });
@@ -6079,7 +6080,7 @@ function auCartao(a,hj){ return '<a class="item" style="text-decoration:none;ali
 function auPainel(){ var h=isoDate(hoje()), L=AULAS.filter(function(a){return a.data===h;}); return L.length?'<div class="stack" style="margin-top:12px">'+L.map(function(a){return auCartao(a,1);}).join('')+'</div>':''; }
 function vPlanosAula(){
   var tipos=[]; AULAS.forEach(function(a){ if(tipos.indexOf(a.tipo)<0) tipos.push(a.tipo); }); var hj=isoDate(hoje());
-  page({title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
+  page({aula:1,title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
 }
 
 /* ---------- roteiro da aula ---------- */
@@ -6098,7 +6099,7 @@ function vAula(id){
   h+='<div class="card" style="margin-top:6px"><b>Para levar</b><div class="small muted" style="margin-top:2px">'+a.levar.join(' · ')+'</div></div>'+
     '<details class="au-prof"><summary>Como conduzir as '+auDur(tot)+'</summary><p>Divida mais ou menos assim: 30% você explicando, 30% resolvendo junto e 40% ele resolvendo sozinho. O que importa é ver se ele escolhe a fórmula sem dica.</p><p>Se um bloco passar do tempo, pule as questões de Treino e Desafio. As Essenciais vêm sempre primeiro.</p><p>Os exercícios do livro aparecem no fim de cada bloco, com lugar para marcar os que vocês fizeram.</p></details>';
   if(s.ini||Object.keys(s.r).length||Object.keys(s.x).length) h+='<button class="btn ghost block" style="margin-top:14px" data-a="auZerar">Zerar esta aula (relógio, respostas e notas)</button>';
-  page({title:'Aula '+auDataCurta(a),sub:a.tipo,back:'#/plano-aula',nav:'painel',body:h});
+  page({aula:1,title:'Aula '+auDataCurta(a),sub:a.tipo,back:'#/plano-aula',nav:'painel',body:h});
 }
 CHANGE.auHora=function(el){ AU.s.hora=el.value; auSalva(); vAula(AU.a.id); };
 A.auComecar=function(){ var s=AU.s, i=s.ini?Math.min(s.pos,AU.T.length-1):0; if(!s.t0){ if(!s.ini) s.ini=Date.now(); s.b=AU.T[i].b.id; s.t0=Date.now(); } auSalva(); location.hash='#/plano-aula/'+AU.a.id+'/'+i; };
@@ -6120,7 +6121,7 @@ function auPlacar(){ var nv=auNivel(), nt=auSimNota(), n=0, ac=0; AU.a.blocos.fo
 function vAulaTela(id,i){
   if(!auAbre(id)){ location.hash='#/plano-aula'; return; }
   i=Math.max(0,Math.min(AU.T.length-1,parseInt(i,10)||0)); var c=AU.T[i], s=AU.s; AU.i=i; if(s.ini){ s.pos=i; } if(s.t0) auBloco(c.b.id); auSalva();
-  page({title:c.b.nome,sub:AU.a.tipo+' '+auDataCurta(AU.a)+' · parte '+(c.ti+1)+' de '+c.b.telas.length,back:'#/plano-aula/'+id,nav:'',body:'<div id="auT"></div>'});
+  page({aula:1,title:c.b.nome,sub:AU.a.tipo+' '+auDataCurta(AU.a)+' · parte '+(c.ti+1)+' de '+c.b.telas.length,back:'#/plano-aula/'+id,nav:'',body:'<div id="auT"></div>'});
   var bar=document.createElement('div'); bar.className='au-bar'; document.querySelector('.top').insertAdjacentElement('afterend',bar);
   var nav=document.querySelector('.nav'), ult=i===AU.T.length-1, troca=!ult&&AU.T[i+1].b!==c.b;
   nav.outerHTML='<nav class="nav au-foot" aria-label="Andar na aula"><button class="btn ghost" data-a="auIr" data-v="'+(i-1)+'"'+(i===0?' disabled':'')+' aria-label="Parte anterior">←</button>'+(c.b.semFormula?'':'<button class="btn ghost" data-a="auFormulas">Fórmulas</button>')+'<button class="btn primary" style="flex:1" data-a="auIr" data-v="'+(ult?'fim':i+1)+'">'+(ult?'Voltar ao roteiro':troca?esc(AU.T[i+1].b.nome)+'&nbsp;→':'Próxima&nbsp;→')+'</button></nav>';
