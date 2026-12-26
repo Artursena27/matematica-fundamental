@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1B3D">
-<meta name="academy-version" content="ed0c0947c073af55cab9">
+<meta name="academy-version" content="4b2f489b1e0a21e96edf">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1913,27 +1913,120 @@ gen:function(r,i){
   var es=function(x){return '1 : '+(x>=1000?String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):x);},cm=function(x){return n(x)+' cm';},m=function(x){return n(x)+' m';},km=function(x){return n(x)+' km';};
   return mix(i,[
 /* mapa → real */
-function(){var E=r.p([[50000,.5],[100000,1],[200000,2],[500000,5],[1000000,10],[2000000,20]]),d=r.i(2,12),R_=d*E[1];return {q:'Num mapa com escala '+es(E[0])+', a distância entre duas cidades é de '+d+' cm. Qual é a distância real?',a:km(R_),o:g9Er(R_,[R_*10,R_/10,R_*100],km,1),s:['Escala '+es(E[0])+': cada 1 cm do mapa vale '+n(E[0])+' cm na realidade.','Passe para km (÷ 100.000): 1 cm do mapa = '+n(E[1])+' km.',d+' × '+n(E[1])+' = '+km(R_)+'.']};},
+function(){var E=r.p([[50000,.5],[100000,1],[200000,2],[500000,5],[1000000,10],[2000000,20]]),d=r.i(2,12),R_=d*E[1];return {q:'Num mapa com escala '+es(E[0])+', a distância entre duas cidades é de '+d+' cm. Qual é a distância real?',a:km(R_),o:g9Er(R_,[R_*10,R_/10,R_*100],km,1),s:[
+    `<b>O que a questão pede:</b> ache a distância real entre as cidades em quilômetros.`,
+    `<b>O que já sabemos:</b> na escala ${es(E[0])}, cada centímetro no papel representa ${n(E[0])} cm reais.`,
+    `<b>A ideia:</b> primeiro descubra quantos quilômetros cabem em um centímetro do mapa. Como 1 km tem 1.000 m e cada metro tem 100 cm, um quilômetro tem 1.000 × 100 = 100.000 cm.`,
+    `<b>Convertendo:</b> ${n(E[0])} ÷ 100.000 = ${km(E[1])}.`,
+    `<b>Medindo o percurso:</b> repita essa distância pelos ${d} cm do mapa. ${d} × ${n(E[1])} = ${km(R_)}.`,
+    `<b>Conferindo:</b> ${n(R_)} ÷ ${d} = ${km(E[1])} por centímetro.`,
+    `<b>Cuidado:</b> dividir por 100 leva só até metros. Ainda faltaria dividir por 1.000.`
+  ]};},
 /* real → desenho */
-function(){var E=r.p([20,50,100,200]),d=r.i(3,15),R_=d*E/100;return {q:'Uma parede de '+m(R_)+' vai ser desenhada numa planta com escala '+es(E)+'. Qual será o comprimento dela no desenho?',a:cm(d),o:g9Er(d,[R_*E/10,d*10,d/10],cm,1),s:['Passe a medida real para cm: '+n(R_)+' × 100 = '+n(R_*100)+' cm.','Do real para o desenho, divida pela escala: '+n(R_*100)+' ÷ '+E+' = '+d+' cm.']};},
+function(){var E=r.p([20,50,100,200]),d=r.i(3,15),R_=d*E/100;return {q:'Uma parede de '+m(R_)+' vai ser desenhada numa planta com escala '+es(E)+'. Qual será o comprimento dela no desenho?',a:cm(d),o:g9Er(d,[R_*E/10,d*10,d/10],cm,1),s:[
+    `<b>O que a questão pede:</b> descubra quanto a parede vai medir na planta.`,
+    `<b>O que já sabemos:</b> a parede mede ${m(R_)}. A escala ${es(E)} indica que cada centímetro desenhado representa ${E} cm reais.`,
+    `<b>A ideia:</b> para descobrir quantos desses grupos cabem na parede, transforme metros em centímetros e divida pelo tamanho de cada grupo.`,
+    `<b>Em centímetros:</b> cada metro tem 100 cm. ${n(R_)} × 100 = ${n(R_*100)} cm.`,
+    `<b>Na planta:</b> ${n(R_*100)} ÷ ${E} = ${d} cm.`,
+    `<b>Conferindo:</b> volte à medida real. ${d} × ${E} = ${n(R_*100)} cm.`,
+    `<b>Cuidado:</b> multiplicar pela escala ampliaria a parede, mas a planta é uma redução.`
+  ]};},
 /* achar a escala */
-function(){var E=r.p([25,50,100,200,250,500]),d=r.p([2,4,5,6,8,10]),R_=d*E/100;return {q:'Num desenho, um muro de '+m(R_)+' aparece com '+d+' cm. Qual é a escala do desenho?',a:es(E),o:g9Et(es(E),[E*10,E/5,E*2,E*4].filter(function(x){return x%1===0;}).map(es)),s:['Coloque tudo na mesma unidade: '+m(R_)+' = '+n(R_*100)+' cm.','Escala = '+F('desenho','real')+' = '+F(d,R_*100)+'.','Divida em cima e embaixo por '+d+': '+F(1,E)+' → '+es(E)+'.']};},
+function(){var E=r.p([25,50,100,200,250,500]),d=r.p([2,4,5,6,8,10]),R_=d*E/100;return {q:'Num desenho, um muro de '+m(R_)+' aparece com '+d+' cm. Qual é a escala do desenho?',a:es(E),o:g9Et(es(E),[E*10,E/5,E*2,E*4].filter(function(x){return x%1===0;}).map(es)),s:[
+    `<b>O que a questão pede:</b> descubra quantos centímetros reais cada centímetro desenhado representa.`,
+    `<b>O que já sabemos:</b> o muro mede ${m(R_)} na realidade e ${d} cm no papel.`,
+    `<b>A ideia:</b> uma escala compara comprimentos na mesma unidade. Passe tudo para centímetros e divida os dois valores pelo tamanho do desenho. Assim o primeiro vira 1.`,
+    `<b>Convertendo:</b> ${n(R_)} × 100 = ${n(R_*100)} cm.`,
+    `<b>No papel:</b> ${d} ÷ ${d} = 1 cm.`,
+    `<b>No muro:</b> ${n(R_*100)} ÷ ${d} = ${E} cm. A escala é ${es(E)}.`,
+    `<b>Conferindo:</b> ${d} × ${E} = ${n(R_*100)} cm, como no muro.`,
+    `<b>Cuidado:</b> comparar metros com centímetros sem converter muda a escala por um fator de 100.`
+  ]};},
 /* o que a escala quer dizer */
-function(){var E=r.p([20,50,100,200,300,400,500]),a='1 cm no desenho vale '+m(E/100)+' na realidade';return {q:'O que quer dizer a escala '+es(E)+' numa planta?',a:a,o:g9Et(a,['1 cm no desenho vale '+m(E)+' na realidade','1 m no desenho vale '+cm(E)+' na realidade','1 cm no desenho vale '+m(E/10)+' na realidade']),s:['O primeiro número é o desenho; o segundo é a realidade, na mesma unidade.','1 cm no desenho = '+E+' cm na realidade.',E+' cm = '+m(E/100)+'.']};},
+function(){var E=r.p([20,50,100,200,300,400,500]),a='1 cm no desenho vale '+m(E/100)+' na realidade';return {q:'O que quer dizer a escala '+es(E)+' numa planta?',a:a,o:g9Et(a,['1 cm no desenho vale '+m(E)+' na realidade','1 m no desenho vale '+cm(E)+' na realidade','1 cm no desenho vale '+m(E/10)+' na realidade']),s:[
+    `<b>O que a questão pede:</b> explique quanto vale um centímetro da planta na realidade.`,
+    `<b>O que já sabemos:</b> na escala ${es(E)}, o primeiro número se refere ao papel e o segundo, ao objeto real.`,
+    `<b>A ideia:</b> os dois números usam a mesma unidade. Se você medir em centímetros no desenho, vai obter centímetros na realidade. Para responder em metros, agrupe de 100 em 100.`,
+    `<b>Lendo a escala:</b> 1 cm no papel representa ${E} cm reais.`,
+    `<b>Passando para metros:</b> ${E} ÷ 100 = ${m(E/100)}.`,
+    `<b>Conferindo:</b> ${n(E/100)} × 100 = ${E} cm.`,
+    `<b>Cuidado:</b> dizer que 1 cm vale ${E} metros troca a unidade e faz a medida ficar cem vezes maior.`
+  ]};},
 /* planta: dimensões reais */
-function(){var E=r.p([50,100,200]),a=r.i(3,9),b=r.i(2,8);if(a===b)a++;var f=function(k){return n(a*k)+' m por '+n(b*k)+' m';},k=E/100;return {q:'Na planta de uma casa, na escala '+es(E)+', a sala é um retângulo de '+a+' cm por '+b+' cm. Quais são as medidas reais da sala?',a:f(k),o:g9Et(f(k),[f(k*10),f(k/10),f(k*2),f(k*4)]),s:['Do desenho para o real, multiplique por '+E+'.',a+' × '+E+' = '+a*E+' cm = '+m(a*k)+'.',b+' × '+E+' = '+b*E+' cm = '+m(b*k)+'.']};},
+function(){var E=r.p([50,100,200]),a=r.i(3,9),b=r.i(2,8);if(a===b)a++;var f=function(k){return n(a*k)+' m por '+n(b*k)+' m';},k=E/100;return {q:'Na planta de uma casa, na escala '+es(E)+', a sala é um retângulo de '+a+' cm por '+b+' cm. Quais são as medidas reais da sala?',a:f(k),o:g9Et(f(k),[f(k*10),f(k/10),f(k*2),f(k*4)]),s:[
+    `<b>O que a questão pede:</b> ache as duas medidas reais da sala.`,
+    `<b>O que já sabemos:</b> o desenho mede ${a} cm por ${b} cm. Cada centímetro representa ${E} cm reais.`,
+    `<b>A ideia:</b> divida por 100 para saber o valor de cada centímetro em metros. Depois conte quantas vezes esse valor aparece em cada lado.`,
+    `<b>Escala em metros:</b> ${E} ÷ 100 = ${m(k)}.`,
+    `<b>Primeiro lado:</b> ${a} × ${n(k)} = ${m(a*k)}.`,
+    `<b>Segundo lado:</b> ${b} × ${n(k)} = ${m(b*k)}. A sala mede ${f(k)}.`,
+    `<b>Conferindo:</b> volte ao desenho. ${n(a*k)} ÷ ${n(k)} = ${a} e ${n(b*k)} ÷ ${n(k)} = ${b}.`,
+    `<b>Cuidado:</b> multiplicar um lado pelo outro daria a área. A pergunta pede duas medidas.`
+  ]};},
 /* planta: área real */
-function(){var E=r.p([50,100,200]),a=2*r.i(2,5),b=2*r.i(1,4),k=E/100,f=function(x){return n(x)+' m²';},S=a*b*k*k;return {q:'Uma planta tem escala '+es(E)+'. Nela, um quarto aparece com '+a+' cm por '+b+' cm. Qual é a área real do quarto?',a:f(S),o:g9Er(S,[a*b*E,k===1?2*(a+b):a*b,a*b*k===S?S/2:a*b*k],f,2),s:['Ache primeiro as medidas reais.',a+' cm × '+E+' = '+a*E+' cm = '+m(a*k)+' e '+b+' cm × '+E+' = '+b*E+' cm = '+m(b*k)+'.','Área real = '+n(a*k)+' × '+n(b*k)+' = '+f(S)+'.']};},
+function(){var E=r.p([50,100,200]),a=2*r.i(2,5),b=2*r.i(1,4),k=E/100,f=function(x){return n(x)+' m²';},S=a*b*k*k;return {q:'Uma planta tem escala '+es(E)+'. Nela, um quarto aparece com '+a+' cm por '+b+' cm. Qual é a área real do quarto?',a:f(S),o:g9Er(S,[a*b*E,k===1?2*(a+b):a*b,a*b*k===S?S/2:a*b*k],f,2),s:[
+    `<b>O que a questão pede:</b> calcule a área real do quarto em metros quadrados.`,
+    `<b>O que já sabemos:</b> na planta, os lados medem ${a} cm e ${b} cm. Cada centímetro representa ${E} cm.`,
+    `<b>A ideia:</b> converta os dois lados em metros. O produto deles conta quantos quadrados de um metro de lado cobrem o chão.`,
+    `<b>Escala:</b> ${E} ÷ 100 = ${m(k)} por centímetro.`,
+    `<b>Comprimento:</b> ${a} × ${n(k)} = ${m(a*k)}.`,
+    `<b>Largura:</b> ${b} × ${n(k)} = ${m(b*k)}.`,
+    `<b>Área:</b> ${n(a*k)} × ${n(b*k)} = ${f(S)}.`,
+    `<b>Conferindo:</b> divida pela largura. ${n(S)} ÷ ${n(b*k)} = ${m(a*k)}.`,
+    `<b>Cuidado:</b> a escala vale nas duas direções. Aplique a conversão também à largura.`
+  ]};},
 /* maquete */
-function(){var E=r.p([50,100,150,200]),d=r.i(6,40),R_=d*E/100,o=r.p(['um prédio','uma torre','uma igreja','um estádio']);return {q:'A maquete de '+o+' de '+m(R_)+' de altura foi feita na escala '+es(E)+'. Qual é a altura da maquete?',a:cm(d),o:g9Er(d,[R_,d*10,d/10],cm,2),s:[m(R_)+' = '+n(R_*100)+' cm.',n(R_*100)+' ÷ '+E+' = '+d+' cm.']};},
+function(){var E=r.p([50,100,150,200]),d=r.i(6,40),R_=d*E/100,o=r.p(['um prédio','uma torre','uma igreja','um estádio']);return {q:'A maquete de '+o+' de '+m(R_)+' de altura foi feita na escala '+es(E)+'. Qual é a altura da maquete?',a:cm(d),o:g9Er(d,[R_,d*10,d/10],cm,2),s:[
+    `<b>O que a questão pede:</b> descubra a altura da maquete em centímetros.`,
+    `<b>O que já sabemos:</b> a altura real é ${m(R_)}. A maquete é uma cópia reduzida. Cada centímetro dela representa ${E} cm da construção.`,
+    `<b>A ideia:</b> pense em dividir a altura real em pedaços de ${E} cm. Cada pedaço vai ocupar um centímetro na maquete.`,
+    `<b>Igualando as unidades:</b> um metro tem 100 cm. ${n(R_)} × 100 = ${n(R_*100)} cm.`,
+    `<b>Contando os pedaços:</b> ${n(R_*100)} ÷ ${E} = ${d}. A altura será ${d} cm.`,
+    `<b>Conferindo:</b> ${d} × ${E} = ${n(R_*100)} cm reais.`,
+    `<b>Cuidado:</b> se você dividir a medida em metros, o resultado ainda estará em metros.`
+  ]};},
 /* escala no plano cartesiano */
-function(){var t=g9Terno(r,8),x=r.i(-5,2),y=r.i(-5,2),A=[x,y],B=[x+t[0]*r.s(),y+t[1]*r.s()],e=r.p([2,3,5,10,20]);return {q:'Num mapa feito no plano cartesiano, cada unidade representa '+e+' km. Qual é a distância real, em linha reta, entre as cidades A'+g9P(A)+' e B'+g9P(B)+'?',a:km(t[2]*e),o:g9Er(t[2]*e,[(t[0]+t[1])*e,t[2],(t[2]+1)*e],km,e),s:['Distância no mapa: anda '+t[0]+' no x e '+t[1]+' no y → d² = '+t[0]*t[0]+' + '+t[1]*t[1]+' = '+t[2]*t[2]+' → d = '+t[2]+' unidades.','Cada unidade vale '+e+' km: '+t[2]+' × '+e+' = '+km(t[2]*e)+'.']};},
+function(){var t=g9Terno(r,8),x=r.i(-5,2),y=r.i(-5,2),A=[x,y],B=[x+t[0]*r.s(),y+t[1]*r.s()],e=r.p([2,3,5,10,20]);return {q:'Num mapa feito no plano cartesiano, cada unidade representa '+e+' km. Qual é a distância real, em linha reta, entre as cidades A'+g9P(A)+' e B'+g9P(B)+'?',a:km(t[2]*e),o:g9Er(t[2]*e,[(t[0]+t[1])*e,t[2],(t[2]+1)*e],km,e),s:[
+    `<b>O que a questão pede:</b> meça a distância real em linha reta.`,
+    `<b>O que já sabemos:</b> cada espaço na grade representa ${e} km. Compare as colunas e depois as alturas dos dois pontos.`,
+    `<b>A ideia:</b> os dois deslocamentos formam um canto reto. Pelo teorema de Pitágoras, a soma dos quadrados deles dá o quadrado da distância direta.`,
+    `<b>Colunas:</b> ${g9dif(Math.max(A[0],B[0]),Math.min(A[0],B[0]))} = ${t[0]}.`,
+    `<b>Alturas:</b> ${g9dif(Math.max(A[1],B[1]),Math.min(A[1],B[1]))} = ${t[1]}.`,
+    `<b>Distância na grade:</b> ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}. A raiz é ${t[2]}.`,
+    `<b>Convertendo:</b> ${t[2]} × ${e} = ${km(t[2]*e)}.`,
+    `<b>Conferindo:</b> ${t[2]*e} ÷ ${e} = ${t[2]} unidades.`,
+    `<b>Cuidado:</b> somar os deslocamentos mede o caminho que faz uma curva.`
+  ]};},
 /* mais detalhes */
-function(){var L=r.sh([50,100,200,500,1000,5000,10000]).slice(0,4),a=Math.min.apply(0,L);return {q:'O mesmo terreno foi desenhado em quatro escalas: '+L.slice(0,3).map(es).join('; ')+' e '+es(L[3])+'. Em qual delas o desenho fica maior?',a:es(a),o:L.filter(function(x){return x!==a;}).map(es),s:['Quanto menor o segundo número, menos o terreno foi reduzido.','Em ordem: '+L.slice().sort(function(x,y){return x-y;}).map(es).join('; ')+'.','O maior desenho é o da escala '+es(a)+'.']};},
+function(){var L=r.sh([50,100,200,500,1000,5000,10000]).slice(0,4),a=Math.min.apply(0,L);return {q:'O mesmo terreno foi desenhado em quatro escalas: '+L.slice(0,3).map(es).join('; ')+' e '+es(L[3])+'. Em qual delas o desenho fica maior?',a:es(a),o:L.filter(function(x){return x!==a;}).map(es),s:[
+    `<b>O que a questão pede:</b> escolha o desenho em que o terreno aparece maior.`,
+    `<b>O que já sabemos:</b> o terreno é o mesmo nas quatro opções. Em cada escala, o segundo número diz quantos centímetros reais cabem em 1 cm do papel.`,
+    `<b>A ideia:</b> para desenhar um lado, você divide o comprimento real pelo segundo número. Quanto menor for esse divisor, maior será o comprimento no papel.`,
+    `<b>Comparando:</b> em ordem crescente, as escalas pelo segundo número são ${L.slice().sort(function(x,y){return x-y;}).map(es).join(', ')}. Escolha ${es(a)}.`,
+    `<b>Conferindo:</b> um trecho de ${a} cm reais ocupa ${a} ÷ ${a} = 1 cm nessa escala. Nas outras, ocupa menos de 1 cm.`,
+    `<b>Cuidado:</b> um número maior depois dos dois pontos indica uma redução maior. Você vê menos detalhes.`
+  ]};},
 /* ampliação */
-function(){var k=r.p([2,4,5,10,20]),d=r.p([2,4,6,8,10,12]),b=r.p(['uma formiga','um besouro','um chip de celular','uma semente','um parafuso de relógio']),f=function(x){return n(x)+' mm';},R_=d*10/k;return {q:'O desenho de '+b+' foi feito na escala '+k+' : 1 e tem '+d+' cm de comprimento. Qual é o comprimento real?',a:f(R_),o:g9Er(R_,[d*k*10,R_*10,R_/10],f,1),s:['Na escala '+k+' : 1, o primeiro número é maior: o desenho é uma ampliação, '+k+' vezes maior que o real.','Para voltar ao real, divida: '+d+' cm = '+d*10+' mm; '+d*10+' ÷ '+k+' = '+f(R_)+'.']};},
+function(){var k=r.p([2,4,5,10,20]),d=r.p([2,4,6,8,10,12]),b=r.p(['uma formiga','um besouro','um chip de celular','uma semente','um parafuso de relógio']),f=function(x){return n(x)+' mm';},R_=d*10/k;return {q:'O desenho de '+b+' foi feito na escala '+k+' : 1 e tem '+d+' cm de comprimento. Qual é o comprimento real?',a:f(R_),o:g9Er(R_,[d*k*10,R_*10,R_/10],f,1),s:[
+    `<b>O que a questão pede:</b> encontre o tamanho real em milímetros.`,
+    `<b>O que já sabemos:</b> o desenho mede ${d} cm. Na escala ${k} : 1, ${k} unidades no papel representam uma unidade real.`,
+    `<b>A ideia:</b> o desenho foi ampliado. Para desfazer a ampliação, divida pelo número de vezes que a medida foi aumentada.`,
+    `<b>Mudando a unidade:</b> cada centímetro contém 10 milímetros. ${d} × 10 = ${d*10} mm.`,
+    `<b>Voltando ao tamanho real:</b> ${d*10} ÷ ${k} = ${f(R_)}.`,
+    `<b>Conferindo:</b> amplie outra vez. ${n(R_)} × ${k} = ${d*10} mm, a medida do desenho.`,
+    `<b>Cuidado:</b> repare na posição do 1. Se estivesse à esquerda, a escala indicaria uma redução.`
+  ]};},
 /* 1 cm² do desenho */
-function(){var E=r.p([100,200,300,400,500,1000]),k=E/100,f=function(x){return n(x)+' m²';};return {q:'Numa planta com escala '+es(E)+', quantos metros quadrados reais cabem em 1 cm² do desenho?',a:f(k*k),o:g9Er(k*k,[k===1?100:k,k*10,k*k*10],f,1),s:['1 cm do desenho = '+E+' cm = '+m(k)+' na realidade.','1 cm² é um quadradinho de 1 cm por 1 cm: na realidade, '+k+' m por '+k+' m.','Área real: '+k+' × '+k+' = '+f(k*k)+'. A escala das áreas é ao quadrado.']};}
+function(){var E=r.p([100,200,300,400,500,1000]),k=E/100,f=function(x){return n(x)+' m²';};return {q:'Numa planta com escala '+es(E)+', quantos metros quadrados reais cabem em 1 cm² do desenho?',a:f(k*k),o:g9Er(k*k,[k===1?100:k,k*10,k*k*10],f,1),s:[
+    `<b>O que a questão pede:</b> descubra a área real representada por 1 cm² na planta.`,
+    `<b>O que já sabemos:</b> imagine um quadradinho de 1 cm por 1 cm. Na escala ${es(E)}, cada lado representa ${E} cm reais.`,
+    `<b>A ideia:</b> como a resposta é em metros quadrados, converta o comprimento de cada lado para metros e multiplique largura por altura.`,
+    `<b>Convertendo:</b> um metro tem 100 cm. ${E} ÷ 100 = ${m(k)}.`,
+    `<b>Medindo a superfície:</b> ${k} × ${k} = ${f(k*k)}.`,
+    `<b>Conferindo:</b> divida a área por um lado. ${k*k} ÷ ${k} = ${m(k)}. Os lados são iguais, como esperado.`,
+    `<b>Cuidado:</b> ao converter só um lado, você obtém um comprimento em metros. Ainda precisa calcular a área.`
+  ]};}
 ]);}});
 
 /* ===== 9º ANO — CAPÍTULO 28: VOLUME DE SÓLIDOS GEOMÉTRICOS ===== */
