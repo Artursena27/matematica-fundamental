@@ -13,10 +13,11 @@ São 11 assuntos do 9º ano, na área Geometria. Na busca do app, “capítulo 2
 - **Capítulo 28 — Volume de sólidos geométricos** (`src/t9b.js`, ids `c28-*`): prismas e pirâmides, unidades de volume, volume dos prismas, apótema, cilindro/cone/pirâmide, semelhança de sólidos.
 - As figuras são desenhadas em `src/t9fig.js` (`g9Plano` para o plano cartesiano e uma função para cada sólido) e a teoria fica em `src/teoria6.js`.
 
-## Planos de aula (só no perfil do professor)
+## Planos de aula (professor e alunos liberados)
 Em **Painel → Plano de aula** ficam as aulas prontas para dar na tela, separadas por tipo (hoje: **Aula individual → 26/12**, 3 horas, capítulos 27 e 28). No dia da aula, ela também aparece em destaque no Painel.
 - `src/aulas.js` é o motor: roteiro com horários, relógio por bloco, quiz de nivelamento, plano cartesiano que se toca, resolução passo a passo, exercícios com correção, minissimulado com nota e fechamento.
 - Cada aula é um arquivo só de conteúdo, como `src/aula_2612.js`. Para criar outra, copie esse arquivo, troque `id`, `data`, `titulo` e os `blocos`, e inclua o nome na lista de `build.js` e no fim de `test.js`.
+- Liberar para um aluno: ponha em `alunos:[...]`, no arquivo da aula, o código que aparece no endereço da ficha dele (`#/aluno/CÓDIGO`). A aula aparece no Início dele, em “Aula com o professor”, sem relógio, intervalo nem notas do professor. O que ele abriu e a nota do minissimulado aparecem em Alunos → aluno → Atividade. Não escreva o nome do aluno no arquivo: o conteúdo do site é público.
 - Vídeo dentro da aula: uma parte `{tipo:'video',min:0,dur:'8:05',yt:'ID do YouTube',t:'título'}` no começo do bloco. O vídeo fica no YouTube como Não listado; o tempo dele não entra na soma do bloco.
 - Relógio, respostas e notas ficam salvos só no aparelho usado na aula (não vão para o Supabase). O botão **Zerar esta aula** limpa tudo.
 - `node test.js` confere se os minutos fecham, se cada gabarito é aceito pela correção e se a resolução chega na resposta.

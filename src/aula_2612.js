@@ -51,6 +51,7 @@ var FORM={
 
 AULAS.push({
 id:'2026-12-26',tipo:'Aula individual',data:'2026-12-26',titulo:'Revisão para a prova final',ano:'9º ano',conteudo:'Capítulos 27 e 28 · páginas 385 a 409',
+alunos:['2981db03-7c38-4503-8523-4e59434ec30c'], // quem vê esta aula no próprio perfil (código no endereço da ficha do aluno). Nunca escreva o nome aqui: este arquivo é público
 levar:['Livro do aluno','Caderno, lápis e borracha','Régua'],
 formulas:FORM,
 blocos:[

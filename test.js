@@ -50,6 +50,7 @@ for(const k in ctx.INTRO) if(!ctx.TOPICS.find(t=>t.id===k)) console.log('INTRO �
   let ab=0, nex=0; const erro=(...m)=>{ console.log('AULA',...m); ab++; }, ruim=/NaN|undefined|Infinity|\[object|null/, ids={};
   const limpa=h=>String(h).replace(/<[^>]+>/g,'').replace(/−/g,'-');
   for(const a of ac.AULAS){
+    for(const u of a.alunos||[]) if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(u)) erro('código de aluno',a.id,u);
     for(const b of a.blocos){ const s=b.telas.reduce((k,t)=>k+t.min,0); if(s!==b.min) erro(b.id,'telas somam',s,'e o bloco tem',b.min);
       for(const t of b.telas){ if(!ac.AUT[t.tipo]) erro('tipo sem tela',t.tipo); if(ruim.test(JSON.stringify(t))) erro('texto',t.id);
         if(t.tipo==='video'&&(!/^[\w-]{11}$/.test(t.yt)||!/^\d+:\d\d$/.test(t.dur)||t.min!==0)) erro('vídeo',t.id);

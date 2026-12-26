@@ -144,7 +144,7 @@ function navHTML(cur){
 }
 function page(o){
   // o: {title, sub, back, nav, body, fab, aula}
-  if(isProf()&&!o.aula&&/^#\/plano-aula/.test(location.hash)) return; // outra tela que terminou de carregar depois não cobre a aula aberta
+  if(!o.aula&&/^#\/plano-aula/.test(location.hash)) return; // outra tela que terminou de carregar depois não cobre a aula aberta
   var top='<header class="top">'+(o.back?'<button class="back" '+(typeof o.back==='string'?'data-a="irPara" data-v="'+o.back+'"':'data-a="voltar"')+' aria-label="Voltar">'+ic('back','#fff')+'</button>':'<span class="logo">∑</span>')+
     '<div class="tt"><b>'+o.title+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+
     topExtras()+'<button class="avatar" data-a="perfil" aria-label="Meu perfil">'+esc(iniciais(ST.me.nome))+'</button></header>';
@@ -233,6 +233,7 @@ async function vInicio(){
   var pend=asg.filter(function(a){return a.status==='enviada';});
   var h=installCard()+pushCard()+streakCard()+'<div class="hero" style="margin-top:12px"><h1>Olá, '+esc(primeiroNome(me.nome))+'! 👋</h1><p>'+esc(me.ano||'')+' · seu progresso no ano</p><div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1">'+ruler(media,true)+'</div><b style="font-size:22px">'+media+'%</b></div></div>';
   if(diagKid(me.ano)&&!(me.diagnostico&&me.diagnostico.pt)) h+='<a class="card kidcard" href="#/nivel-pt" style="display:block;text-decoration:none;margin-top:12px"><b style="font-size:18px">📚 Teste de Português</b><span class="small muted" style="display:block">'+ptDiagQs(1,me.ano).length+' perguntinhas para ver o que você já sabe. Toque para começar!</span></a>';
+  h+=auInicio();
   if(cont){ var t=topicoQ(cont.topic_id); h+='<h2>Continuar de onde parei</h2>'+topicCard(t,cont.pct,hrefTopico(cont.topic_id)); }
   h+='<h2>Listas para fazer</h2>'+(pend.length?'<div class="stack">'+pend.map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma lista pendente. 🎉</p>');
   var atras=plan.filter(function(p){return p.data && new Date(p.data+'T12:00')<hoje();});
@@ -489,7 +490,7 @@ async function vPerfil(){
   h+='<h2>Meu andamento</h2>'+(prog.length?'<div class="grid g3">'+prog.sort(function(a,b){return b.pct-a.pct;}).map(function(p){return topicCard(topicoQ(p.topic_id),p.pct,hrefTopico(p.topic_id));}).join('')+'</div>':'<p class="muted">Comece um assunto na aba Assuntos.</p>');
   h+='<h2>Minhas anotações</h2>'+(notes.length?'<div class="stack">'+notes.map(noteItem).join('')+'</div>':'<p class="muted">Nenhuma anotação.</p>');
   h+='<h2>Configurações</h2><div class="stack"><a class="btn ghost block" href="#/financeiro">💰 Meus pagamentos</a><a class="btn ghost block" href="#/sequencia">'+flame(20,'on')+' Minha sequência e meta diária</a><a class="btn ghost block" href="#/diagnostico">Refazer teste de nivelamento</a>'+(diagKid(ST.me.ano)?'<a class="btn ghost block" href="#/nivel-pt">📚 '+(ST.me.diagnostico&&ST.me.diagnostico.pt?'Refazer':'Fazer')+' teste de Português</a>':'')+pushBtn()+'</div>'+installCard();
-  h+='<div class="card small" style="margin-top:16px"><b>🔒 Privacidade</b><p style="margin:6px 0 0">Para acompanhar seus estudos, o professor vê quando você usou o app pela última vez, quais assuntos, listas, questões e PDFs você abriu, suas respostas e se você viu os avisos. Nada disso é compartilhado com outras pessoas, e os registros são apagados depois de 90 dias. Dúvidas? Fale com o professor.</p></div>';
+  h+='<div class="card small" style="margin-top:16px"><b>🔒 Privacidade</b><p style="margin:6px 0 0">Para acompanhar seus estudos, o professor vê quando você usou o app pela última vez, quais assuntos, aulas, listas, questões e PDFs você abriu, suas respostas e se você viu os avisos. Nada disso é compartilhado com outras pessoas, e os registros são apagados depois de 90 dias. Dúvidas? Fale com o professor.</p></div>';
   h+='<button class="btn danger block" style="margin-top:24px" data-a="sair">Sair da conta</button>';
   page({title:'Meu perfil',back:true,nav:'',body:h});
 }
@@ -811,6 +812,7 @@ async function ativHTML(al){
     else if(it.tipo==='jogo'&&it.ref==='tabuada') txt='🔢 Jogou <b>'+esc(it.det.jogo||'Tabuada')+'</b>: '+(it.det.acertos||0)+' de '+(it.det.de||10)+' ⭐'+(it.det.tempo!=null?' · tempo '+String(it.det.tempo).replace('.',',')+'s':it.det.seg?' em '+it.det.seg+'s':'');
     else if(it.tipo==='jogo') txt='🎮 Jogou <b>'+esc(it.det.jogo||'')+'</b> ('+esc(nomeTopico(it.ref))+'): '+(it.det.acertos||0)+' de '+(it.det.de||5)+' ⭐';
     else if(it.tipo==='video') txt='🎬 Assistiu o vídeo <b>"'+esc(it.det.titulo||'')+'"</b>';
+    else if(it.tipo==='aula') txt=it.det.nota!=null?'🏁 Entregou o minissimulado da aula <b>"'+esc(it.det.titulo||'')+'"</b>: nota <b>'+esc(String(it.det.nota).replace('.',','))+'</b>':'📘 Abriu a aula <b>"'+esc(it.det.titulo||'')+'"</b>: '+esc(it.det.bloco||'');
     else if(it.tipo==='material') txt='📄 Abriu o PDF <b>"'+esc(it.det.titulo||'')+'"</b>';
     else if(it.tipo==='pagamentos') txt='💰 Viu a tela de pagamentos';
     else if(it.tipo==='ia') txt='✨ Usou o Professor IA em <b>'+esc(nomeTopico(it.ref))+'</b>';
@@ -1223,6 +1225,7 @@ async function render(){
       if(r==='plano-aula') return p[2]?vAulaTela(p[1],p[2]):p[1]?vAula(p[1]):vPlanosAula();
       location.hash='#/painel'; return;
     }
+    if(r==='plano-aula'&&auMinhas().length) return p[2]?vAulaTela(p[1],p[2]):p[1]?vAula(p[1]):vPlanosAula();
     if(r==='inicio') return await vInicio(); if(r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]);
     if(r==='plano') return await vPlano(); if(r==='listas') return await vListas(); if(r==='lista') return await vLista(p[1]);
     if(r==='duvidas') return await vDuvidas(); if(r==='perfil') return await vPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinAluno();
