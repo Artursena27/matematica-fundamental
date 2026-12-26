@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1B3D">
-<meta name="academy-version" content="ded80754ed6d4a2173bb">
+<meta name="academy-version" content="ed0c0947c073af55cab9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1745,32 +1745,166 @@ gen:function(r,i){
   var o0=function(){return [r.i(-5,0),r.i(-5,0)];};
   return mix(i,[
 /* área do retângulo */
-function(){var o=o0(),b=r.i(3,8),h=r.i(2,7);if(b===h)h=b-1;var V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]];return {q:'Qual é a área do retângulo ABCD da figura, em unidades de área (u²)?'+fig(V),a:g9u2(b*h),o:g9Er(b*h,[2*(b+h),b+h,b*h/2],g9u2,b),s:['Base AB: '+g9dif(V[1][0],V[0][0])+' = '+b+' u.','Altura BC: '+g9dif(V[2][1],V[1][1])+' = '+h+' u.','Área = base × altura = '+b+' × '+h+' = '+b*h+' u².']};},
+function(){var o=o0(),b=r.i(3,8),h=r.i(2,7);if(b===h)h=b-1;var V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]];return {q:'Qual é a área do retângulo ABCD da figura, em unidades de área (u²)?'+fig(V),a:g9u2(b*h),o:g9Er(b*h,[2*(b+h),b+h,b*h/2],g9u2,b),s:[
+    `<b>O que a questão pede:</b> ache a área, o espaço dentro do retângulo.`,
+    `<b>O que já sabemos:</b> cada quadradinho de lado 1 cobre uma unidade de área (u²). A primeira coordenada indica a coluna e a segunda, a altura.`,
+    `<b>A ideia:</b> subtraia as colunas para contar quantos quadradinhos cabem numa fileira. Subtraia as alturas para contar as fileiras. Multiplique para contar todos de uma vez.`,
+    `<b>Largura:</b> ${'AB = '+g9dif(V[1][0],V[0][0])+' = '+b+' u.'}`,
+    `<b>Altura:</b> ${'BC = '+g9dif(V[2][1],V[1][1])+' = '+h+' u.'}`,
+    `<b>Contando:</b> ${'Área = base × altura = '+b+' × '+h+' = '+b*h+' u².'}`,
+    `<b>Conferindo:</b> divida pelo número de fileiras. ${b*h} ÷ ${h} = ${b} por fileira.`,
+    `<b>Cuidado:</b> somar os lados mede o contorno, em u. Aqui você precisa preencher o interior.`
+  ]};},
 /* perímetro do retângulo */
-function(){var o=o0(),b=r.i(3,9),h=r.i(2,8);if(b===h)b++;var V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]];return {q:'Um retângulo tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(2*(b+h)),o:g9Er(2*(b+h),[b*h,b+h,2*b+h],g9u,2),s:['AB = '+g9dif(V[1][0],V[0][0])+' = '+b+' u.','BC = '+g9dif(V[2][1],V[1][1])+' = '+h+' u.','Perímetro = '+b+' + '+h+' + '+b+' + '+h+' = '+2*(b+h)+' u.']};},
+function(){var o=o0(),b=r.i(3,9),h=r.i(2,8);if(b===h)b++;var V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]];return {q:'Um retângulo tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(2*(b+h)),o:g9Er(2*(b+h),[b*h,b+h,2*b+h],g9u,2),s:[
+    `<b>O que a questão pede:</b> calcule o perímetro, a distância de uma volta completa.`,
+    `<b>O que já sabemos:</b> o primeiro número de cada ponto indica a coluna. O segundo indica a altura. Os lados opostos têm comprimentos iguais.`,
+    `<b>A ideia:</b> subtraia as colunas em AB e as alturas em BC. Como você passa duas vezes por cada medida, some os quatro trechos.`,
+    `<b>Largura:</b> ${'AB = '+g9dif(V[1][0],V[0][0])+' = '+b+' u.'}`,
+    `<b>Altura:</b> ${'BC = '+g9dif(V[2][1],V[1][1])+' = '+h+' u.'}`,
+    `<b>Volta completa:</b> ${'Perímetro = '+b+' + '+h+' + '+b+' + '+h+' = '+2*(b+h)+' u.'}`,
+    `<b>Conferindo:</b> meia volta mede ${b} + ${h} = ${b+h} u. Dobrando, 2 × ${b+h} = ${2*(b+h)} u.`,
+    `<b>Cuidado:</b> multiplicar largura por altura mede o interior do retângulo. Para dar a volta, siga apenas a borda.`
+  ]};},
 /* área do triângulo */
-function(){var o=o0(),b=r.i(3,8),h=r.i(2,7),t=r.i(0,b),V=[o,[o[0]+b,o[1]],[o[0]+t,o[1]+h]];return {q:'Qual é a área do triângulo ABC da figura, em unidades de área (u²)?'+fig(V,{S:t>0&&t<b?[{a:V[2],b:[o[0]+t,o[1]],c:G9_LA,d:1,w:2}]:[]}),a:g9u2(b*h/2),o:g9Er(b*h/2,[b*h,b+h,b*h/2+b],g9u2,1),s:['Base AB (horizontal): '+g9dif(V[1][0],V[0][0])+' = '+b+' u.','Altura: do vértice C até a reta AB, na vertical: '+g9dif(V[2][1],o[1])+' = '+h+' u.','Área = '+F('base × altura','2')+' = '+b+' × '+h+' ÷ 2 = '+n(b*h/2)+' u².']};},
+function(){var o=o0(),b=r.i(3,8),h=r.i(2,7),t=r.i(0,b),V=[o,[o[0]+b,o[1]],[o[0]+t,o[1]+h]];return {q:'Qual é a área do triângulo ABC da figura, em unidades de área (u²)?'+fig(V,{S:t>0&&t<b?[{a:V[2],b:[o[0]+t,o[1]],c:G9_LA,d:1,w:2}]:[]}),a:g9u2(b*h/2),o:g9Er(b*h/2,[b*h,b+h,b*h/2+b],g9u2,1),s:[
+    `<b>O que a questão pede:</b> calcule a área, o espaço ocupado pelo triângulo.`,
+    `<b>O que já sabemos:</b> a base AB fica deitada. O primeiro número de cada ponto dá a coluna e o segundo dá a altura.`,
+    `<b>A ideia:</b> imagine uma cópia girada do triângulo. Juntas, as duas peças formam uma figura de lados opostos paralelos, com área igual à base vezes a altura. Divida por dois para ficar com uma peça.`,
+    `<b>Base:</b> ${g9dif(V[1][0],o[0])} = ${b} u.`,
+    `<b>Altura:</b> ${g9dif(V[2][1],o[1])} = ${h} u.`,
+    `<b>Duas peças:</b> ${b} × ${h} = ${b*h} u².`,
+    `<b>Uma peça:</b> ${b*h} ÷ 2 = ${n(b*h/2)} u².`,
+    `<b>Conferindo:</b> ${n(b*h/2)} × 2 = ${b*h}.`,
+    `<b>Cuidado:</b> use a distância vertical até a linha da base. Um lado inclinado daria uma medida maior.`
+  ]};},
 /* perímetro do triângulo retângulo */
-function(){var o=o0(),t=g9Terno(r,12),V=[o,[o[0]+t[0],o[1]],[o[0],o[1]+t[1]]];return {q:'Um triângulo tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(t[0]+t[1]+t[2]),o:g9Er(t[0]+t[1]+t[2],[t[0]+t[1],2*(t[0]+t[1]),t[0]*t[1]/2],g9u,2),s:['AB é horizontal: '+t[0]+' u. AC é vertical: '+t[1]+' u.','BC é inclinado. Pitágoras: BC² = '+(t[0]*t[0])+' + '+(t[1]*t[1])+' = '+(t[2]*t[2])+' → BC = '+t[2]+' u.','Perímetro = '+t[0]+' + '+t[1]+' + '+t[2]+' = '+(t[0]+t[1]+t[2])+' u.']};},
+function(){var o=o0(),t=g9Terno(r,12),V=[o,[o[0]+t[0],o[1]],[o[0],o[1]+t[1]]];return {q:'Um triângulo tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(t[0]+t[1]+t[2]),o:g9Er(t[0]+t[1]+t[2],[t[0]+t[1],2*(t[0]+t[1]),t[0]*t[1]/2],g9u,2),s:[
+    `<b>O que a questão pede:</b> meça o perímetro, uma volta pelos três lados.`,
+    `<b>O que já sabemos:</b> AB fica deitado e AC fica em pé. Eles formam um ângulo reto, como o canto de uma folha.`,
+    `<b>A ideia:</b> pelo teorema de Pitágoras, o quadrado do lado inclinado é a soma dos quadrados dos outros dois. Depois de achar esse lado, some os três comprimentos.`,
+    `<b>Base:</b> ${g9dif(V[1][0],o[0])} = ${t[0]} u.`,
+    `<b>Altura:</b> ${g9dif(V[2][1],o[1])} = ${t[1]} u.`,
+    `<b>Lado inclinado:</b> BC² = ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}. Logo BC = ${t[2]} u.`,
+    `<b>Somando:</b> ${t[0]} + ${t[1]} = ${t[0]+t[1]}. Com BC, ${t[0]+t[1]} + ${t[2]} = ${t[0]+t[1]+t[2]} u.`,
+    `<b>Conferindo:</b> BC é o maior lado, como deve ser em frente ao ângulo reto.`,
+    `<b>Cuidado:</b> usar BC² no lugar de BC mistura quadrados e comprimentos.`
+  ]};},
 /* área do losango */
-function(){var c=[r.i(-2,3),r.i(-2,3)],a=r.i(2,5),b=r.i(1,5);if(a===b)b=a===2?3:a-1;var V=[[c[0]-a,c[1]],[c[0],c[1]-b],[c[0]+a,c[1]],[c[0],c[1]+b]];return {q:'Qual é a área do losango ABCD da figura, em unidades de área (u²)?'+fig(V,{S:[{a:V[0],b:V[2],c:G9_LA,d:1,w:1.8},{a:V[1],b:V[3],c:G9_LA,d:1,w:1.8}]}),a:g9u2(2*a*b),o:g9Er(2*a*b,[4*a*b,2*(a+b),a*b],g9u2,2),s:['Diagonal AC (horizontal): '+g9dif(V[2][0],V[0][0])+' = '+2*a+' u.','Diagonal BD (vertical): '+g9dif(V[3][1],V[1][1])+' = '+2*b+' u.','Área = '+F('diagonal × diagonal','2')+' = '+2*a+' × '+2*b+' ÷ 2 = '+2*a*b+' u².']};},
+function(){var c=[r.i(-2,3),r.i(-2,3)],a=r.i(2,5),b=r.i(1,5);if(a===b)b=a===2?3:a-1;var V=[[c[0]-a,c[1]],[c[0],c[1]-b],[c[0]+a,c[1]],[c[0],c[1]+b]];return {q:'Qual é a área do losango ABCD da figura, em unidades de área (u²)?'+fig(V,{S:[{a:V[0],b:V[2],c:G9_LA,d:1,w:1.8},{a:V[1],b:V[3],c:G9_LA,d:1,w:1.8}]}),a:g9u2(2*a*b),o:g9Er(2*a*b,[4*a*b,2*(a+b),a*b],g9u2,2),s:[
+    `<b>O que a questão pede:</b> ache a área, o espaço dentro do losango.`,
+    `<b>O que já sabemos:</b> as diagonais são os traços entre cantos opostos. AC fica deitada e BD fica em pé.`,
+    `<b>A ideia:</b> imagine um retângulo que encosta nas quatro pontas do losango. Os quatro triângulos que sobram nos cantos cobrem juntos a mesma área que o losango. Por isso usamos metade do retângulo.`,
+    `<b>Largura:</b> ${g9dif(V[2][0],V[0][0])} = ${2*a} u.`,
+    `<b>Altura:</b> ${g9dif(V[3][1],V[1][1])} = ${2*b} u.`,
+    `<b>Retângulo:</b> ${2*a} × ${2*b} = ${4*a*b} u².`,
+    `<b>Losango:</b> ${4*a*b} ÷ 2 = ${2*a*b} u².`,
+    `<b>Conferindo:</b> ${2*a*b} × 2 = ${4*a*b} u².`,
+    `<b>Cuidado:</b> usar apenas a distância do centro até uma ponta corta a diagonal ao meio outra vez.`
+  ]};},
 /* área do trapézio */
-function(){var o=o0(),B=r.i(5,8),b=r.i(2,B-2),h=r.i(2,6),t=r.i(0,B-b),V=[o,[o[0]+B,o[1]],[o[0]+t+b,o[1]+h],[o[0]+t,o[1]+h]];return {q:'Qual é a área do trapézio ABCD da figura, em unidades de área (u²)?'+fig(V),a:g9u2((B+b)*h/2),o:g9Er((B+b)*h/2,[(B+b)*h,B*h,b*h],g9u2,1),s:['Base maior AB: '+B+' u. Base menor CD: '+b+' u.','Altura (distância entre as bases): '+g9dif(V[2][1],o[1])+' = '+h+' u.','Área = '+F('(B + b) × h','2')+' = ('+B+' + '+b+') × '+h+' ÷ 2 = '+(B+b)*h+' ÷ 2 = '+n((B+b)*h/2)+' u².']};},
+function(){var o=o0(),B=r.i(5,8),b=r.i(2,B-2),h=r.i(2,6),t=r.i(0,B-b),V=[o,[o[0]+B,o[1]],[o[0]+t+b,o[1]+h],[o[0]+t,o[1]+h]];return {q:'Qual é a área do trapézio ABCD da figura, em unidades de área (u²)?'+fig(V),a:g9u2((B+b)*h/2),o:g9Er((B+b)*h/2,[(B+b)*h,B*h,b*h],g9u2,1),s:[
+    `<b>O que a questão pede:</b> meça a área, o espaço dentro do trapézio.`,
+    `<b>O que já sabemos:</b> as bases são os dois lados paralelos, que ficam deitados. A altura mede a separação vertical entre eles.`,
+    `<b>A ideia:</b> encaixe uma cópia girada ao lado do trapézio. A nova base soma as duas bases e a altura continua igual. Multiplique essas medidas e divida por dois para separar as cópias.`,
+    `<b>Base maior:</b> ${g9dif(V[1][0],o[0])} = ${B} u.`,
+    `<b>Base menor:</b> ${g9dif(V[2][0],V[3][0])} = ${b} u.`,
+    `<b>Altura:</b> ${g9dif(V[2][1],o[1])} = ${h} u.`,
+    `<b>Somando:</b> ${B} + ${b} = ${B+b} u.`,
+    `<b>Duas peças:</b> ${B+b} × ${h} = ${(B+b)*h} u².`,
+    `<b>Uma peça:</b> ${(B+b)*h} ÷ 2 = ${n((B+b)*h/2)} u².`,
+    `<b>Conferindo:</b> o resultado fica entre ${b} × ${h} = ${b*h} e ${B} × ${h} = ${B*h}.`,
+    `<b>Cuidado:</b> usar só a base maior inclui espaço fora do trapézio.`
+  ]};},
 /* figura composta em L */
-function(){var o=o0(),b=r.i(5,8),h=r.i(4,7),c=r.i(2,b-2),e=r.i(2,h-2),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+e],[o[0]+c,o[1]+e],[o[0]+c,o[1]+h],[o[0],o[1]+h]],S=b*e+c*(h-e);return {q:'Qual é a área da figura em forma de L, em unidades de área (u²)?'+fig(V),a:g9u2(S),o:g9Er(S,[b*h,2*(b+h),b*e+c*h,S-c],g9u2,2),s:['Separe em dois retângulos com um corte horizontal na altura de C e D.','Retângulo de baixo: '+b+' × '+e+' = '+b*e+' u².','Retângulo de cima: '+c+' × '+(h-e)+' = '+c*(h-e)+' u².','Área total = '+b*e+' + '+c*(h-e)+' = '+S+' u².']};},
+function(){var o=o0(),b=r.i(5,8),h=r.i(4,7),c=r.i(2,b-2),e=r.i(2,h-2),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+e],[o[0]+c,o[1]+e],[o[0]+c,o[1]+h],[o[0],o[1]+h]],S=b*e+c*(h-e);return {q:'Qual é a área da figura em forma de L, em unidades de área (u²)?'+fig(V),a:g9u2(S),o:g9Er(S,[b*h,2*(b+h),b*e+c*h,S-c],g9u2,2),s:[
+    `<b>O que a questão pede:</b> meça a área ocupada pelo L.`,
+    `<b>O que já sabemos:</b> conte os espaços entre as linhas da grade. A figura tem largura total ${b} e altura total ${h}.`,
+    `<b>A ideia:</b> em cada retângulo, multiplique a quantidade de quadradinhos por fileira pelo número de fileiras. Some as partes que não se sobrepõem.`,
+    `<b>Dividindo:</b> prolongue CD até a borda esquerda.`,
+    `<b>Parte inferior:</b> ${b} × ${e} = ${b*e} u².`,
+    `<b>Altura restante:</b> ${h} − ${e} = ${h-e} u.`,
+    `<b>Parte superior:</b> ${c} × ${h-e} = ${c*(h-e)} u².`,
+    `<b>Somando:</b> ${b*e} + ${c*(h-e)} = ${S} u².`,
+    `<b>Conferindo:</b> o retângulo inteiro mede ${b} × ${h} = ${b*h} u². O L ocupa menos.`,
+    `<b>Cuidado:</b> usar a altura total também na parte superior contaria duas vezes o canto de baixo.`
+  ]};},
 /* casinha: retângulo + triângulo */
-function(){var o=o0(),b=2*r.i(2,4),h=r.i(2,4),t=r.i(1,3),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0]+b/2,o[1]+h+t],[o[0],o[1]+h]],S=b*h+b*t/2;return {q:'Qual é a área da figura (um retângulo com um triângulo em cima), em unidades de área (u²)?'+fig(V,{S:[{a:V[4],b:V[2],c:G9_LA,d:1,w:1.8}]}),a:g9u2(S),o:g9Er(S,[b*h+b*t,b*h,b*(h+t)/2],g9u2,2),s:['Retângulo: '+b+' × '+h+' = '+b*h+' u².','Triângulo: base '+b+' e altura '+t+' → '+b+' × '+t+' ÷ 2 = '+b*t/2+' u².','Área total = '+b*h+' + '+b*t/2+' = '+S+' u².']};},
+function(){var o=o0(),b=2*r.i(2,4),h=r.i(2,4),t=r.i(1,3),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0]+b/2,o[1]+h+t],[o[0],o[1]+h]],S=b*h+b*t/2;return {q:'Qual é a área da figura (um retângulo com um triângulo em cima), em unidades de área (u²)?'+fig(V,{S:[{a:V[4],b:V[2],c:G9_LA,d:1,w:1.8}]}),a:g9u2(S),o:g9Er(S,[b*h+b*t,b*h,b*(h+t)/2],g9u2,2),s:[
+    `<b>O que a questão pede:</b> ache a área da figura em forma de casa.`,
+    `<b>O que já sabemos:</b> a parede é um retângulo e o telhado é um triângulo. Conte os espaços na grade para medir as duas partes.`,
+    `<b>A ideia:</b> a largura é a mesma. No retângulo, cada fileira ocupa a largura inteira. O triângulo ocupa metade de um retângulo de mesma base e altura.`,
+    `<b>Parede:</b> ${b} × ${h} = ${b*h} u².`,
+    `<b>Retângulo do telhado:</b> ${b} × ${t} = ${b*t} u².`,
+    `<b>Telhado:</b> ${b*t} ÷ 2 = ${b*t/2} u².`,
+    `<b>Somando:</b> ${b*h} + ${b*t/2} = ${S} u².`,
+    `<b>Conferindo:</b> retire a parede. ${S} − ${b*h} = ${b*t/2} u².`,
+    `<b>Cuidado:</b> a altura do telhado começa no topo da parede. Medir desde o chão inclui parte da casa de novo.`
+  ]};},
 /* quadrado reto: área ou perímetro */
-function(){var o=o0(),L=r.i(3,9),V=[o,[o[0]+L,o[1]],[o[0]+L,o[1]+L],[o[0],o[1]+L]],ar=r.f()<.5;return ar?{q:'Um quadrado tem vértices '+g9Lista(V)+'. Qual é a sua área, em unidades de área (u²)?',a:g9u2(L*L),o:g9Er(L*L,[4*L,2*L,L*L*2],g9u2,L),s:['Lado AB: '+g9dif(V[1][0],o[0])+' = '+L+' u.','Área = lado² = '+L+' × '+L+' = '+L*L+' u².']}
-  :{q:'Um quadrado tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(4*L),o:g9Er(4*L,[L*L,2*L,3*L],g9u,L),s:['Lado AB: '+g9dif(V[1][0],o[0])+' = '+L+' u.','Perímetro = 4 × '+L+' = '+4*L+' u.']};},
+function(){var o=o0(),L=r.i(3,9),V=[o,[o[0]+L,o[1]],[o[0]+L,o[1]+L],[o[0],o[1]+L]],ar=r.f()<.5;return ar?{q:'Um quadrado tem vértices '+g9Lista(V)+'. Qual é a sua área, em unidades de área (u²)?',a:g9u2(L*L),o:g9Er(L*L,[4*L,2*L,L*L*2],g9u2,L),s:[
+    `<b>O que a questão pede:</b> calcule a área, o espaço dentro do quadrado.`,
+    `<b>O que já sabemos:</b> A e B estão na mesma altura. A diferença entre as colunas dá o comprimento de AB.`,
+    `<b>A ideia:</b> os quatro lados são iguais. Se você imaginar a figura coberta de quadradinhos, há tantos quadradinhos em cada fileira quanto fileiras. Multiplique esses dois números.`,
+    `<b>Medindo:</b> ${'AB = '+g9dif(V[1][0],o[0])+' = '+L+' u.'}`,
+    `<b>Cobrindo:</b> ${'Área = lado² = '+L+' × '+L+' = '+L*L+' u².'}`,
+    `<b>Conferindo:</b> ${L*L} ÷ ${L} = ${L} quadradinhos em cada fileira.`,
+    `<b>Cuidado:</b> quatro vezes o lado mede a volta em unidades de comprimento. A área é medida em unidades quadradas (u²).`
+  ]}
+  :{q:'Um quadrado tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(4*L),o:g9Er(4*L,[L*L,2*L,3*L],g9u,L),s:[
+    `<b>O que a questão pede:</b> calcule o perímetro, a medida de uma volta no quadrado.`,
+    `<b>O que já sabemos:</b> AB é um lado deitado. Para medir esse trecho, compare os primeiros números dos pontos, que indicam as colunas.`,
+    `<b>A ideia:</b> como todos os lados têm o mesmo comprimento, basta medir um deles e repetir a medida quatro vezes. Multiplicar por quatro faz essa soma de uma vez.`,
+    `<b>Medindo:</b> ${'AB = '+g9dif(V[1][0],o[0])+' = '+L+' u.'}`,
+    `<b>Completando a volta:</b> ${'Perímetro = 4 × '+L+' = '+4*L+' u.'}`,
+    `<b>Conferindo:</b> dois lados medem ${L} + ${L} = ${2*L}. Mais dois dão ${2*L} + ${2*L} = ${4*L} u.`,
+    `<b>Cuidado:</b> lado vezes lado calcula a área, em unidades quadradas.`
+  ]};},
 /* perímetro do losango */
-function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]),c=[r.i(-2,2),r.i(-2,2)],V=[[c[0]-t[0],c[1]],[c[0],c[1]-t[1]],[c[0]+t[0],c[1]],[c[0],c[1]+t[1]]];return {q:'Um losango tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(4*t[2]),o:g9Er(4*t[2],[4*(t[0]+t[1]),2*t[0]*t[1],2*t[0]+2*t[1]],g9u,4),s:['Os 4 lados do losango são iguais: basta achar AB.','De A até B: anda '+t[0]+' no x e '+t[1]+' no y. AB² = '+t[0]*t[0]+' + '+t[1]*t[1]+' = '+t[2]*t[2]+' → AB = '+t[2]+' u.','Perímetro = 4 × '+t[2]+' = '+4*t[2]+' u.']};},
+function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]),c=[r.i(-2,2),r.i(-2,2)],V=[[c[0]-t[0],c[1]],[c[0],c[1]-t[1]],[c[0]+t[0],c[1]],[c[0],c[1]+t[1]]];return {q:'Um losango tem vértices '+g9Lista(V)+'. Qual é o seu perímetro, em unidades (u)?',a:g9u(4*t[2]),o:g9Er(4*t[2],[4*(t[0]+t[1]),2*t[0]*t[1],2*t[0]+2*t[1]],g9u,4),s:[
+    `<b>O que a questão pede:</b> calcule o perímetro, a medida do contorno do losango.`,
+    `<b>O que já sabemos:</b> os quatro lados são iguais. Para ir de A até B, você avança ${t[0]} na horizontal e desce ${t[1]} na vertical.`,
+    `<b>A ideia:</b> esses movimentos formam um canto reto. Pelo teorema de Pitágoras, o quadrado do lado direto é a soma dos quadrados dos dois movimentos.`,
+    `<b>Elevando ao quadrado:</b> AB² = ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}.`,
+    `<b>Medindo AB:</b> ${t[2]} × ${t[2]} = ${t[2]**2}, logo AB mede ${t[2]} u.`,
+    `<b>Volta completa:</b> 4 × ${t[2]} = ${4*t[2]} u.`,
+    `<b>Conferindo:</b> ${4*t[2]} ÷ 4 = ${t[2]} u por lado.`,
+    `<b>Cuidado:</b> somar os dois movimentos mede um caminho com curva, maior que AB.`
+  ]};},
 /* perímetro do triângulo isósceles */
-function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[5,12,13]]),o=o0(),V=[o,[o[0]+2*t[0],o[1]],[o[0]+t[0],o[1]+t[1]]],P=2*t[0]+2*t[2];return {q:'Qual é o perímetro do triângulo de vértices '+g9Lista(V)+', em unidades (u)?',a:g9u(P),o:g9Er(P,[2*t[0]+2*t[1],t[0]*t[1],3*t[2],2*t[0]+t[2]],g9u,2),s:['AB é horizontal: '+2*t[0]+' u.','AC: anda '+t[0]+' no x e '+t[1]+' no y → AC² = '+t[0]*t[0]+' + '+t[1]*t[1]+' = '+t[2]*t[2]+' → AC = '+t[2]+' u. BC tem a mesma medida.','Perímetro = '+2*t[0]+' + '+t[2]+' + '+t[2]+' = '+P+' u.']};},
+function(){var t=r.p([[3,4,5],[4,3,5],[6,8,10],[5,12,13]]),o=o0(),V=[o,[o[0]+2*t[0],o[1]],[o[0]+t[0],o[1]+t[1]]],P=2*t[0]+2*t[2];return {q:'Qual é o perímetro do triângulo de vértices '+g9Lista(V)+', em unidades (u)?',a:g9u(P),o:g9Er(P,[2*t[0]+2*t[1],t[0]*t[1],3*t[2],2*t[0]+t[2]],g9u,2),s:[
+    `<b>O que a questão pede:</b> meça o perímetro, a soma dos três lados.`,
+    `<b>O que já sabemos:</b> C fica sobre o meio da base AB. Por isso os lados inclinados AC e BC são iguais. Esse triângulo é isósceles.`,
+    `<b>A ideia:</b> de A até C, conte os espaços para o lado e para cima. Pelo teorema de Pitágoras, some os quadrados desses movimentos para obter AC².`,
+    `<b>Base:</b> ${g9dif(V[1][0],o[0])} = ${2*t[0]} u.`,
+    `<b>Lado inclinado:</b> AC² = ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}. Logo AC mede ${t[2]} u.`,
+    `<b>Dois lados iguais:</b> ${t[2]} + ${t[2]} = ${2*t[2]} u.`,
+    `<b>Somando a base:</b> ${2*t[2]} + ${2*t[0]} = ${P} u.`,
+    `<b>Conferindo:</b> retire a base. ${P} − ${2*t[0]} = ${2*t[2]} u.`,
+    `<b>Cuidado:</b> a altura passa por dentro do triângulo e não entra na volta.`
+  ]};},
 /* quadrado inclinado */
-function(){var a=r.i(1,4),b=r.i(1,4);if(a===b)b=a===4?1:a+1;var o=[r.i(-3,1)+b-2,r.i(-4,0)],V=[o,[o[0]+a,o[1]+b],[o[0]+a-b,o[1]+a+b],[o[0]-b,o[1]+a]],S=a*a+b*b;return {q:'O quadrado ABCD da figura está inclinado. Qual é a sua área, em unidades de área (u²)?'+fig(V),a:g9u2(S),o:g9Er(S,[(a+b)*(a+b),a*b,2*(a+b)],g9u2,1),s:['Lado AB: anda '+a+' no x e '+b+' no y.','Pitágoras: AB² = '+a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+S+'.','A área do quadrado é lado², e o lado² já é '+S+'. Área = '+S+' u². Nem precisa tirar a raiz!']};},
+function(){var a=r.i(1,4),b=r.i(1,4);if(a===b)b=a===4?1:a+1;var o=[r.i(-3,1)+b-2,r.i(-4,0)],V=[o,[o[0]+a,o[1]+b],[o[0]+a-b,o[1]+a+b],[o[0]-b,o[1]+a]],S=a*a+b*b;return {q:'O quadrado ABCD da figura está inclinado. Qual é a sua área, em unidades de área (u²)?'+fig(V),a:g9u2(S),o:g9Er(S,[(a+b)*(a+b),a*b,2*(a+b)],g9u2,1),s:[
+    `<b>O que a questão pede:</b> ache a área, o espaço dentro do quadrado inclinado.`,
+    `<b>O que já sabemos:</b> AB é um lado. Para medir o deslocamento lateral, compare as colunas. Para o vertical, compare as alturas.`,
+    `<b>A ideia:</b> esses movimentos formam um canto reto. Pelo teorema de Pitágoras, a soma dos quadrados deles dá o quadrado do lado. Isso já é a área, pois ela vale lado vezes lado.`,
+    `<b>Movimentos:</b> ${'Lado AB: anda '+a+' no x e '+b+' no y.'}`,
+    `<b>Calculando:</b> ${'Pitágoras: AB² = '+a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+S+'.'}`,
+    `<b>Interpretando:</b> ${'A área do quadrado é lado², e o lado² já é '+S+'. Área = '+S+' u². Nem precisa tirar a raiz!'}`,
+    `<b>Conferindo:</b> retire uma parcela. ${S} − ${a*a} = ${b*b}, o quadrado do segundo movimento.`,
+    `<b>Cuidado:</b> multiplicar os dois deslocamentos mediria um retângulo com lados deitados e em pé.`
+  ]};},
 /* terreno com escala */
-function(){var o=o0(),b=r.i(3,7),h=r.i(2,6),e=r.p([2,5,10]),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]],f=function(x){return n(x)+' m²';};return {q:'A planta de um terreno retangular foi feita no plano cartesiano com vértices '+g9Lista(V)+'. Cada unidade do plano vale '+e+' m. Qual é a área real do terreno?',a:f(b*h*e*e),o:g9Er(b*h*e*e,[b*h*e,b*h,2*(b+h)*e],f,b*e),s:['No desenho: '+b+' u por '+h+' u.','Medidas reais: '+b+' × '+e+' = '+b*e+' m e '+h+' × '+e+' = '+h*e+' m.','Área real = '+b*e+' × '+h*e+' = '+f(b*h*e*e)+'. Converta os lados antes de multiplicar.']};}
+function(){var o=o0(),b=r.i(3,7),h=r.i(2,6),e=r.p([2,5,10]),V=[o,[o[0]+b,o[1]],[o[0]+b,o[1]+h],[o[0],o[1]+h]],f=function(x){return n(x)+' m²';};return {q:'A planta de um terreno retangular foi feita no plano cartesiano com vértices '+g9Lista(V)+'. Cada unidade do plano vale '+e+' m. Qual é a área real do terreno?',a:f(b*h*e*e),o:g9Er(b*h*e*e,[b*h*e,b*h,2*(b+h)*e],f,b*e),s:[
+    `<b>O que a questão pede:</b> calcule a área real do terreno em metros quadrados.`,
+    `<b>O que já sabemos:</b> cada espaço da grade representa ${e} metros. O primeiro número de cada ponto marca a coluna e o segundo, a altura.`,
+    `<b>A ideia:</b> meça os lados no desenho e multiplique cada um pela escala, a quantidade de metros por espaço. Depois multiplique os lados reais para contar os quadrados de um metro de lado.`,
+    `<b>Largura:</b> ${g9dif(V[1][0],o[0])} = ${b} espaços. ${b} × ${e} = ${b*e} m.`,
+    `<b>Altura:</b> ${g9dif(V[2][1],o[1])} = ${h} espaços. ${h} × ${e} = ${h*e} m.`,
+    `<b>Área:</b> ${b*e} × ${h*e} = ${f(b*h*e*e)}.`,
+    `<b>Conferindo:</b> ${n(b*h*e*e)} ÷ ${b*e} = ${h*e} m.`,
+    `<b>Cuidado:</b> multiplicar a área desenhada pela escala só uma vez deixa uma das direções sem conversão.`
+  ]};}
 ]);}});
 
 topic({id:'c27-escalas',nome:'Escalas: medidas no desenho e medidas reais',ano:'9º ano',area:'Geometria',
