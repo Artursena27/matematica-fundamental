@@ -399,29 +399,134 @@ gen:function(r,i){
   var cm=g9un('cm'),c2=g9un('cm²'),r3=function(k){return rad(k,3)+' cm';},r32=function(k){return rad(k,3)+' cm²';};
   return mix(i,[
 /* área pela fórmula */
-function(){var N=r.p([5,6,8,10]),l=r.i(4,12),ap=rnd(l/2/Math.tan(Math.PI/N),1),P=N*l,A=rnd(P*ap/2,2);return {q:'Um '+G9_BASE[N][1]+' regular tem lado de '+l+' cm e apótema de aproximadamente '+cm(ap)+'. Qual é a sua área, aproximadamente?'+g9Reg(N,l+' cm',cm(ap)),a:c2(A),o:g9Er(A,[rnd(P*ap,2),rnd(l*ap/2,2),rnd(l*ap,2)],c2,l),s:['Perímetro: '+N+' × '+l+' = '+P+' cm.','Área = '+F('perímetro × apótema','2')+' = '+P+' × '+n(ap)+' ÷ 2.','Área ≈ '+c2(A)+'.']};},
+function(){var N=r.p([5,6,8,10]),l=r.i(4,12),ap=rnd(l/2/Math.tan(Math.PI/N),1),P=N*l,A=rnd(P*ap/2,2);return {q:'Um '+G9_BASE[N][1]+' regular tem lado de '+l+' cm e apótema de aproximadamente '+cm(ap)+'. Qual é a sua área, aproximadamente?'+g9Reg(N,l+' cm',cm(ap)),a:c2(A),o:g9Er(A,[rnd(P*ap,2),rnd(l*ap/2,2),rnd(l*ap,2)],c2,l),s:[
+    `<b>O que a questão pede:</b> calcule a área aproximada do ${G9_BASE[N][1]}.`,
+    `<b>O que já sabemos:</b> os ${N} lados medem ${l} cm cada. O apótema vai do centro ao meio de um lado e mede cerca de ${cm(ap)}.`,
+    `<b>A ideia:</b> ligue o centro a cada canto. Surgem triângulos com a mesma altura, o apótema. Para somar suas áreas, junte as bases, multiplique pela altura e divida por dois.`,
+    `<b>Perímetro:</b> a volta completa mede ${N} × ${l} = ${P} cm.`,
+    `<b>Dobro da área:</b> ${P} × ${n(ap)} = ${n(P*ap)} cm².`,
+    `<b>Área:</b> ${n(P*ap)} ÷ 2 = ${c2(A)}.`,
+    `<b>Conferindo:</b> ${n(A)} × 2 = ${n(P*ap)}.`,
+    `<b>Cuidado:</b> usar só um lado no lugar do perímetro calcula a área de apenas um triângulo.`
+  ]};},
 /* o que é cada segmento */
-function(){var N=r.p([4,5,6,8]),L=['Apótema','Raio','Lado','Diagonal'],w=r.i(0,1);return {q:'No '+(N===4?'quadrado':G9_BASE[N][1]+' regular')+' da figura, como se chama o segmento '+(w?'verde, que vai do centro até um vértice':'laranja, que vai do centro até o meio de um lado')+'?'+g9Reg(N,'',w?'':' ',w?' ':''),a:L[w],o:L.filter(function(_,j){return j!==w;}),s:[w?'Do centro até o vértice → raio (é o raio da circunferência que passa pelos vértices).':'Do centro até o meio do lado, formando 90° → apótema.',w?'O apótema é outro: vai do centro até o meio do lado.':'O raio é outro: vai do centro até um vértice.']};},
+function(){var N=r.p([4,5,6,8]),L=['Apótema','Raio','Lado','Diagonal'],w=r.i(0,1);return {q:'No '+(N===4?'quadrado':G9_BASE[N][1]+' regular')+' da figura, como se chama o segmento '+(w?'verde, que vai do centro até um vértice':'laranja, que vai do centro até o meio de um lado')+'?'+g9Reg(N,'',w?'':' ',w?' ':''),a:L[w],o:L.filter(function(_,j){return j!==w;}),s:[
+    `<b>O que a questão pede:</b> identifique o traço ${w?'verde':'laranja'} que sai do centro.`,
+    `<b>O que já sabemos:</b> a figura tem ${N} lados iguais. Um vértice é um canto, onde dois lados se encontram.`,
+    `<b>A ideia:</b> siga o traço com o dedo. O nome depende de onde ele termina. O raio vai do centro a um canto. O apótema chega ao meio de um lado e forma um ângulo de 90° com ele.`,
+    `<b>Localizando:</b> o traço termina ${w?'num canto':'no meio de um lado'}. Portanto, é o <b>${L[w].toLowerCase()}</b>.`,
+    `<b>Conferindo:</b> ${w?'nesse ponto se encontram dois lados.':'a ponta divide o lado em duas partes iguais.'}`,
+    `<b>Cuidado:</b> a diagonal liga dois cantos que não são vizinhos. O traço destacado começa no centro.`
+  ]};},
 /* apótema do quadrado */
-function(){var l=r.i(3,20),v=r.f()<.5;return v?{q:'Qual é o apótema de um quadrado de lado '+l+' cm?',a:cm(l/2),o:g9Er(l/2,[l,l*2,l/4],cm,1),s:['No quadrado, o centro fica bem no meio: a distância até um lado é metade do lado.','Apótema = '+l+' ÷ 2 = '+cm(l/2)+'.']}
-  :{q:'O apótema de um quadrado mede '+l+' cm. Qual é a área desse quadrado?',a:c2(4*l*l),o:g9Er(4*l*l,[l*l,2*l*l,8*l],c2,l),s:['Lado = 2 × apótema = 2 × '+l+' = '+2*l+' cm.','Área = lado² = '+2*l+'² = '+c2(4*l*l)+'.']};},
+function(){var l=r.i(3,20),v=r.f()<.5;return v?{q:'Qual é o apótema de um quadrado de lado '+l+' cm?',a:cm(l/2),o:g9Er(l/2,[l,l*2,l/4],cm,1),s:[
+    `<b>O que a questão pede:</b> ache o apótema, a distância do centro ao meio de um lado.`,
+    `<b>O que já sabemos:</b> o quadrado tem lado de ${l} cm. A distância de uma borda até a borda oposta também mede ${l} cm.`,
+    `<b>A ideia:</b> imagine um traço reto ligando os meios de dois lados opostos. Ele cruza o centro do quadrado, que divide o traço em duas partes iguais.`,
+    `<b>Medindo a metade:</b> cada parte é um apótema. ${l} ÷ 2 = ${cm(l/2)}.`,
+    `<b>Conferindo:</b> junte as metades. ${n(l/2)} + ${n(l/2)} = ${l} cm.`,
+    `<b>Cuidado:</b> dividir por quatro porque há quatro lados seria contar os lados em vez de dividir o traço.`
+  ]}
+  :{q:'O apótema de um quadrado mede '+l+' cm. Qual é a área desse quadrado?',a:c2(4*l*l),o:g9Er(4*l*l,[l*l,2*l*l,8*l],c2,l),s:[
+    `<b>O que a questão pede:</b> calcule a área do quadrado.`,
+    `<b>O que já sabemos:</b> o apótema, que vai do centro ao meio de um lado, mede ${l} cm.`,
+    `<b>A ideia:</b> para atravessar o quadrado de um lado ao oposto, você percorre dois apótemas. Essa distância é igual ao lado. Multiplique o lado por ele mesmo para contar os quadradinhos de 1 cm².`,
+    `<b>Recuperando o lado:</b> ${l} + ${l} = ${2*l} cm.`,
+    `<b>Calculando a área:</b> ${2*l} × ${2*l} = ${c2(4*l*l)}.`,
+    `<b>Conferindo:</b> ${4*l*l} ÷ ${2*l} = ${2*l} cm. Os dois lados são iguais.`,
+    `<b>Cuidado:</b> usar o apótema como lado reduz as duas medidas à metade e dá só um quarto da área.`
+  ]};},
 /* apótema do hexágono */
-function(){var l=2*r.i(1,10);return {q:'Qual é o apótema de um hexágono regular de lado '+l+' cm?'+g9Reg(6,l+' cm','a','',1),a:r3(l/2),o:g9Et(r3(l/2),[r3(l),cm(l/2),r3(l/2+1),r3(l*2)]),s:['O hexágono regular é formado por 6 triângulos equiláteros de lado '+l+' cm. O apótema é a altura de um deles.','Altura do triângulo equilátero: '+F('L√3','2')+' = '+F(l+'√3','2')+'.','Apótema = '+r3(l/2)+' (≈ '+n(rnd(l/2*1.73,2))+' cm).']};},
+function(){var l=2*r.i(1,10);return {q:'Qual é o apótema de um hexágono regular de lado '+l+' cm?'+g9Reg(6,l+' cm','a','',1),a:r3(l/2),o:g9Et(r3(l/2),[r3(l),cm(l/2),r3(l/2+1),r3(l*2)]),s:[
+    `<b>O que a questão pede:</b> meça o apótema, do centro até o meio de um lado.`,
+    `<b>O que já sabemos:</b> ligando o centro aos seis cantos, você forma seis triângulos equiláteros, cada um com três lados de ${l} cm.`,
+    `<b>A ideia:</b> o apótema é a altura de um desses triângulos. Ela corta a base ao meio e forma um canto reto. Por Pitágoras, tire do quadrado do lado o quadrado da meia base para achar a altura ao quadrado.`,
+    `<b>Meia base:</b> ${l} ÷ 2 = ${l/2} cm.`,
+    `<b>Altura ao quadrado:</b> ${l}² − ${l/2}² = ${l*l} − ${l*l/4} = ${3*l*l/4}.`,
+    `<b>Extraindo a raiz:</b> ${3*l*l/4} = ${l*l/4} × 3. A raiz de ${l*l/4} é ${l/2}, então o apótema mede ${r3(l/2)}.`,
+    `<b>Conferindo:</b> ${l*l/4} + ${3*l*l/4} = ${l*l}.`,
+    `<b>Cuidado:</b> a metade da base fica na borda. O apótema fica dentro do hexágono.`
+  ]};},
 /* área do hexágono, exata */
-function(){var l=2*r.i(1,8),k=3*l*l/2;return {q:'Qual é a área de um hexágono regular de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(l*l/4),r32(6*l*l),r32(k*2),c2(k)]),s:['São 6 triângulos equiláteros de lado '+l+' cm.','Área de cada um: '+F('L²√3','4')+' = '+F(l*l+'√3','4')+' = '+r32(l*l/4)+'.','6 × '+rad(l*l/4,3)+' = '+r32(k)+'.']};},
+function(){var l=2*r.i(1,8),k=3*l*l/2;return {q:'Qual é a área de um hexágono regular de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(l*l/4),r32(6*l*l),r32(k*2),c2(k)]),s:[
+    `<b>O que a questão pede:</b> ache a área do hexágono mantendo √3 no resultado.`,
+    `<b>O que já sabemos:</b> os seis lados medem ${l} cm. Ligue o centro aos cantos para formar seis triângulos com três lados iguais.`,
+    `<b>A ideia:</b> a altura de cada triângulo equilátero é metade do lado vezes √3. Para obter a área, multiplique a base pela altura e divida por dois.`,
+    `<b>Altura:</b> ${l} ÷ 2 = ${l/2}. A altura mede ${r3(l/2)}.`,
+    `<b>Um triângulo:</b> ${l} × ${l/2} = ${l*l/2}. Divida por dois mantendo a raiz: ${l*l/2} ÷ 2 = ${l*l/4}. A área é ${r32(l*l/4)}.`,
+    `<b>Seis peças:</b> 6 × ${l*l/4} = ${k}. Área total: ${r32(k)}.`,
+    `<b>Conferindo:</b> ${k} ÷ 6 = ${l*l/4}.`,
+    `<b>Cuidado:</b> somar seis áreas iguais multiplica o número que acompanha √3. A raiz continua a mesma.`
+  ]};},
 /* área do triângulo equilátero */
-function(){var l=2*r.i(1,10),k=l*l/4;return {q:'Qual é a área de um triângulo equilátero de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(k*2),r32(l*l),r32(l/2),c2(k)]),s:['Área = '+F('L²√3','4')+', em que L é o lado.','L² = '+l+'² = '+l*l+'.','Área = '+F(l*l+'√3','4')+' = '+r32(k)+'.']};},
+function(){var l=2*r.i(1,10),k=l*l/4;return {q:'Qual é a área de um triângulo equilátero de lado '+l+' cm? Deixe a resposta com √3.',a:r32(k),o:g9Et(r32(k),[r32(k*2),r32(l*l),r32(l/2),c2(k)]),s:[
+    `<b>O que a questão pede:</b> meça a área mantendo √3.`,
+    `<b>O que já sabemos:</b> um triângulo equilátero tem três lados iguais. Cada um mede ${l} cm.`,
+    `<b>A ideia:</b> a altura divide a base ao meio e forma dois triângulos com um ângulo reto. Por Pitágoras, essa altura vale metade do lado vezes √3. A área é base vezes altura dividida por dois.`,
+    `<b>Meia base:</b> ${l} ÷ 2 = ${l/2} cm. A altura mede ${r3(l/2)}.`,
+    `<b>Base vezes altura:</b> ${l} × ${l/2} = ${2*k}. Assim, o produto vale ${r32(2*k)}.`,
+    `<b>Área:</b> ${2*k} ÷ 2 = ${k}. Mantendo a raiz, temos ${r32(k)}.`,
+    `<b>Conferindo:</b> duas cópias dão ${k} × 2 = ${2*k} como fator de √3.`,
+    `<b>Cuidado:</b> parar antes de dividir por dois dá o dobro da área.`
+  ]};},
 /* apótema do triângulo equilátero */
-function(){var k=r.i(1,8),l=6*k;return {q:'Qual é o apótema de um triângulo equilátero de lado '+l+' cm?',a:r3(k),o:g9Et(r3(k),[r3(3*k),r3(2*k),cm(3*k),r3(k+1)]),s:['A altura do triângulo equilátero é '+F('L√3','2')+' = '+rad(3*k,3)+' cm.','O centro divide a altura em 3 partes: o apótema é 1 dessas partes.','Apótema = '+rad(3*k,3)+' ÷ 3 = '+r3(k)+'.']};},
+function(){var k=r.i(1,8),l=6*k;return {q:'Qual é o apótema de um triângulo equilátero de lado '+l+' cm?',a:r3(k),o:g9Et(r3(k),[r3(3*k),r3(2*k),cm(3*k),r3(k+1)]),s:[
+    `<b>O que a questão pede:</b> ache o apótema, a distância do centro até o meio de um lado.`,
+    `<b>O que já sabemos:</b> o triângulo é equilátero, com três lados de ${l} cm.`,
+    `<b>A ideia:</b> a altura liga um canto ao meio do lado oposto. Nesse triângulo ela mede metade do lado vezes √3. Divida a altura em três partes iguais. Do canto ao centro são duas partes. Do centro à base sobra uma.`,
+    `<b>Altura:</b> ${l} ÷ 2 = ${3*k}. A altura mede ${r3(3*k)}.`,
+    `<b>Apótema:</b> divida o fator da raiz por três. ${3*k} ÷ 3 = ${k}. Resultado: ${r3(k)}.`,
+    `<b>Conferindo:</b> três vezes o apótema recuperam a altura, pois 3 × ${k} = ${3*k}.`,
+    `<b>Cuidado:</b> a distância até o canto é o dobro do apótema.`
+  ]};},
 /* hexágono com valor aproximado */
-function(){var l=2*r.i(1,6),A=rnd(3*l*l/2*1.7,2);return {q:'Um piso tem a forma de um hexágono regular de lado '+l+' cm. Qual é a área dele? (use √3 = 1,7)'+g9Reg(6,l+' cm','','',1),a:c2(A),o:g9Er(A,[rnd(A/6,2),6*l*l,rnd(A*2,2),rnd(A/2,2)],c2,l),s:['Área do hexágono regular = 6 × '+F('L²√3','4')+'.','6 × '+l*l+' × 1,7 ÷ 4 = '+n(rnd(6*l*l*1.7,2))+' ÷ 4.','Área = '+c2(A)+'.']};},
+function(){var l=2*r.i(1,6),A=rnd(3*l*l/2*1.7,2);return {q:'Um piso tem a forma de um hexágono regular de lado '+l+' cm. Qual é a área dele? (use √3 = 1,7)'+g9Reg(6,l+' cm','','',1),a:c2(A),o:g9Er(A,[rnd(A/6,2),6*l*l,rnd(A*2,2),rnd(A/2,2)],c2,l),s:[
+    `<b>O que a questão pede:</b> ache a área aproximada do piso.`,
+    `<b>O que já sabemos:</b> o hexágono regular tem seis lados iguais de ${l} cm. Use 1,7 no lugar de √3.`,
+    `<b>A ideia:</b> ligue o centro aos cantos. Você obtém seis triângulos de lados iguais. A altura de cada um vale metade do lado vezes √3. A área de cada peça é base vezes altura dividida por dois.`,
+    `<b>Altura:</b> ${l} ÷ 2 = ${l/2}. Então ${l/2} × 1,7 = ${n(l*.85)} cm.`,
+    `<b>Uma peça:</b> ${l} × ${n(l*.85)} = ${n(l*l*.85)}. Agora ${n(l*l*.85)} ÷ 2 = ${c2(A/6)}.`,
+    `<b>Piso completo:</b> 6 × ${n(A/6)} = ${c2(A)}.`,
+    `<b>Conferindo:</b> ${n(A)} ÷ 6 = ${c2(A/6)}.`,
+    `<b>Cuidado:</b> usar apenas a área de uma peça deixa cinco partes do piso de fora.`
+  ]};},
 /* ângulo central */
-function(){var N=r.p([3,4,5,6,8,9,10,12]),v=360/N,nm={3:'triângulo',4:'quadrado',5:'pentágono',6:'hexágono',8:'octógono',9:'eneágono',10:'decágono',12:'dodecágono'}[N];return {q:'Ligando o centro de um '+nm+(N===3?' equilátero':N===4?'':' regular')+' a todos os vértices, formam-se triângulos iguais. Quanto mede o ângulo de cada triângulo no centro?',a:grau(v),o:g9Er(v,[180-v,180/N,v+10,v*2],grau,5),s:['Uma volta completa mede 360°, dividida em '+N+' partes iguais.','360° ÷ '+N+' = '+grau(v)+'.']};},
+function(){var N=r.p([3,4,5,6,8,9,10,12]),v=360/N,nm={3:'triângulo',4:'quadrado',5:'pentágono',6:'hexágono',8:'octógono',9:'eneágono',10:'decágono',12:'dodecágono'}[N];return {q:'Ligando o centro de um '+nm+(N===3?' equilátero':N===4?'':' regular')+' a todos os vértices, formam-se triângulos iguais. Quanto mede o ângulo de cada triângulo no centro?',a:grau(v),o:g9Er(v,[180-v,180/N,v+10,v*2],grau,5),s:[
+    `<b>O que a questão pede:</b> ache o ângulo central, a abertura no centro entre dois cantos vizinhos.`,
+    `<b>O que já sabemos:</b> o ${nm} tem ${N} vértices, ou cantos. Os traços que saem do centro dividem a figura em ${N} triângulos iguais.`,
+    `<b>A ideia:</b> imagine girar um ponteiro no centro até voltar ao início. Uma volta completa tem 360°. Como as aberturas são iguais, distribua esses graus igualmente entre os triângulos.`,
+    `<b>Dividindo a volta:</b> 360° ÷ ${N} = ${grau(v)}.`,
+    `<b>Conferindo:</b> junte as aberturas. ${N} × ${v}° = 360°.`,
+    `<b>Cuidado:</b> 180° é meia volta. Os triângulos ocupam a volta inteira ao redor do centro.`
+  ]};},
 /* raio do hexágono */
-function(){var l=r.i(3,25),p=r.f()<.5,f=cm;return p?{q:'Um hexágono regular está dentro de uma circunferência de raio '+l+' cm, com os vértices sobre ela. Qual é o perímetro do hexágono?',a:f(6*l),o:g9Er(6*l,[3*l,12*l,l*l],f,l),s:['No hexágono regular, os 6 triângulos são equiláteros: o lado é igual ao raio.','Lado = '+l+' cm → perímetro = 6 × '+l+' = '+6*l+' cm.']}
-  :{q:'Um hexágono regular tem perímetro de '+6*l+' cm. Quanto mede o raio da circunferência que passa pelos seus vértices?',a:f(l),o:g9Er(l,[2*l,3*l,l/2],f,1),s:['Lado = '+6*l+' ÷ 6 = '+l+' cm.','No hexágono regular, o raio é igual ao lado: '+l+' cm.']};},
+function(){var l=r.i(3,25),p=r.f()<.5,f=cm;return p?{q:'Um hexágono regular está dentro de uma circunferência de raio '+l+' cm, com os vértices sobre ela. Qual é o perímetro do hexágono?',a:f(6*l),o:g9Er(6*l,[3*l,12*l,l*l],f,l),s:[
+    `<b>O que a questão pede:</b> meça o perímetro, uma volta pelos seis lados do hexágono.`,
+    `<b>O que já sabemos:</b> o raio vai do centro até um canto e mede ${l} cm.`,
+    `<b>A ideia:</b> ligue o centro aos cantos. Cada abertura central mede 360° ÷ 6 = 60°. Os dois raios são iguais, então os outros dois ângulos também são iguais. Cada um mede (180° − 60°) ÷ 2 = 120° ÷ 2 = 60°. Assim, os três lados são iguais.`,
+    `<b>Medindo o lado:</b> cada lado mede ${l} cm, como o raio.`,
+    `<b>Somando a volta:</b> 6 × ${l} = ${cm(6*l)}.`,
+    `<b>Conferindo:</b> ${6*l} ÷ 6 = ${cm(l)}.`,
+    `<b>Cuidado:</b> usar o diâmetro, que atravessa o centro de uma borda à outra, dobraria a medida.`
+  ]}
+  :{q:'Um hexágono regular tem perímetro de '+6*l+' cm. Quanto mede o raio da circunferência que passa pelos seus vértices?',a:f(l),o:g9Er(l,[2*l,3*l,l/2],f,1),s:[
+    `<b>O que a questão pede:</b> ache o raio, a distância do centro a um canto do hexágono.`,
+    `<b>O que já sabemos:</b> o perímetro é a soma dos seis lados iguais e vale ${6*l} cm.`,
+    `<b>A ideia:</b> ligue cada canto ao centro. Cada um dos seis triângulos tem dois raios iguais e um ângulo central de 360° ÷ 6 = 60°. Sobram 180° − 60° = 120° para dois ângulos iguais. Cada um mede 120° ÷ 2 = 60°. Portanto, os três lados são iguais.`,
+    `<b>Medindo o lado:</b> ${6*l} ÷ 6 = ${cm(l)}. Esse também é o raio.`,
+    `<b>Conferindo:</b> 6 × ${l} = ${6*l} cm, a volta completa.`,
+    `<b>Cuidado:</b> o raio termina no centro. A distância entre cantos opostos é o dobro dele.`
+  ]};},
 /* achar o apótema pela área */
-function(){var N=r.p([5,6,8]),l=2*r.i(2,6),ap=r.i(3,12),P=N*l,A=P*ap/2;return {q:'Um polígono regular tem perímetro de '+P+' cm e área de '+c2(A)+'. Quanto mede o apótema?',a:cm(ap),o:g9Er(ap,[ap/2,ap*2,ap+1,ap-1],cm,1),s:['Área = perímetro × apótema ÷ 2.',n(A)+' = '+P+' × a ÷ 2 → '+n(A)+' = '+P/2+' × a.','a = '+n(A)+' ÷ '+P/2+' = '+ap+' cm.']};}
+function(){var N=r.p([5,6,8]),l=2*r.i(2,6),ap=r.i(3,12),P=N*l,A=P*ap/2;return {q:'Um polígono regular tem perímetro de '+P+' cm e área de '+c2(A)+'. Quanto mede o apótema?',a:cm(ap),o:g9Er(ap,[ap/2,ap*2,ap+1,ap-1],cm,1),s:[
+    `<b>O que a questão pede:</b> ache o apótema, a distância do centro ao meio de um lado.`,
+    `<b>O que já sabemos:</b> a volta completa, chamada perímetro, mede ${P} cm. A área é ${c2(A)}.`,
+    `<b>A ideia:</b> ligue o centro aos cantos. Os triângulos formados têm altura igual ao apótema e suas bases somam o perímetro. Por isso a área é perímetro vezes apótema dividido por dois. Desfaça essas operações na ordem inversa.`,
+    `<b>Dobrando a área:</b> 2 × ${n(A)} = ${n(2*A)} cm².`,
+    `<b>Dividindo pelo perímetro:</b> ${n(2*A)} ÷ ${P} = ${cm(ap)}.`,
+    `<b>Conferindo:</b> ${P} × ${ap} = ${2*A}. Depois ${2*A} ÷ 2 = ${c2(A)}.`,
+    `<b>Cuidado:</b> dividir a área diretamente pelo perímetro dá metade da medida procurada.`
+  ]};}
 ]);}});
 
 topic({id:'c28-cilindro-cone-piramide',nome:'Volume do cilindro, do cone e da pirâmide',ano:'9º ano',area:'Geometria',
