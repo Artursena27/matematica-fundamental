@@ -13,6 +13,13 @@ São 11 assuntos do 9º ano, na área Geometria. Na busca do app, “capítulo 2
 - **Capítulo 28 — Volume de sólidos geométricos** (`src/t9b.js`, ids `c28-*`): prismas e pirâmides, unidades de volume, volume dos prismas, apótema, cilindro/cone/pirâmide, semelhança de sólidos.
 - As figuras são desenhadas em `src/t9fig.js` (`g9Plano` para o plano cartesiano e uma função para cada sólido) e a teoria fica em `src/teoria6.js`.
 
+## Planos de aula (só no perfil do professor)
+Em **Painel → Plano de aula** ficam as aulas prontas para dar na tela, separadas por tipo (hoje: **Aula individual → 26/12**, 3 horas, capítulos 27 e 28). No dia da aula, ela também aparece em destaque no Painel.
+- `src/aulas.js` é o motor: roteiro com horários, relógio por bloco, quiz de nivelamento, plano cartesiano que se toca, resolução passo a passo, exercícios com correção, minissimulado com nota e fechamento.
+- Cada aula é um arquivo só de conteúdo, como `src/aula_2612.js`. Para criar outra, copie esse arquivo, troque `id`, `data`, `titulo` e os `blocos`, e inclua o nome na lista de `build.js` e no fim de `test.js`.
+- Relógio, respostas e notas ficam salvos só no aparelho usado na aula (não vão para o Supabase). O botão **Zerar esta aula** limpa tudo.
+- `node test.js` confere se os minutos fecham, se cada gabarito é aceito pela correção e se a resolução chega na resposta.
+
 ## Jogos
 Os joguinhos por assunto ficam em `src/jogos.js` (hoje: Gêneros curtos, do 5º ano), com mascote, estrelas e confete. O conteúdo do 4º ano foi retirado do app em dez/2026; o progresso antigo dos alunos continua guardado no banco.
 
