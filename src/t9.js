@@ -13,37 +13,143 @@ gen:function(r,i){
   var onde=function(x,y){return (x>0?x+' para a direita':-x+' para a esquerda')+' e '+(y>0?y+' para cima':-y+' para baixo');};
   return mix(i,[
 /* ler um ponto no gráfico */
-function(){var q=dist(),x=q[0],y=q[1];return {q:'Quais são as coordenadas do ponto P da figura?'+g9Plano({P:[{p:q,t:'P'}],lim:[-4,4,-4,4],r:'Plano cartesiano com o ponto P marcado'}),a:g9P(q),o:g9Et(g9P(q),r.sh([[y,x],[-x,y],[x,-y]]).map(g9P)),s:['Primeiro o x: saindo da origem, P está '+Math.abs(x)+' para a '+(x>0?'direita':'esquerda')+' → x = '+n(x)+'.','Depois o y: '+Math.abs(y)+' para '+(y>0?'cima':'baixo')+' → y = '+n(y)+'.','P'+g9P(q)+'. Cuidado para não trocar a ordem: é sempre (x, y).']};},
+function(){var q=dist(),x=q[0],y=q[1];return {q:'Quais são as coordenadas do ponto P da figura?'+g9Plano({P:[{p:q,t:'P'}],lim:[-4,4,-4,4],r:'Plano cartesiano com o ponto P marcado'}),a:g9P(q),o:g9Et(g9P(q),r.sh([[y,x],[-x,y],[x,-y]]).map(g9P)),s:[
+    `<b>O que a questão pede:</b> descubra as coordenadas de P, os dois números que dão o endereço dele no gráfico.`,
+    `<b>O que já sabemos:</b> as duas linhas numeradas são os eixos. Elas se cruzam na origem, o ponto (0, 0).`,
+    `<b>A ideia:</b> em (x, y), o x indica a coluna e o y indica a altura. Siga as linhas da grade para ler cada número.`,
+    `<b>Achando o x:</b> a partir de P, ${y>0?'desça':'suba'} até o eixo x, a linha deitada. Você chega a ${n(x)}. À ${x>0?'direita':'esquerda'} do zero, o sinal é ${x>0?'positivo':'negativo'}.`,
+    `<b>Achando o y:</b> volte a P e siga para a ${x>0?'esquerda':'direita'} até o eixo y, a linha em pé. Você lê ${n(y)}, ${y>0?'acima':'abaixo'} do zero.`,
+    `<b>Juntando:</b> primeiro a coluna, depois a altura. Assim, <b>P${g9P(q)}</b>.`,
+    `<b>Conferindo:</b> saia da origem e ande ${onde(x,y)}. Você chega a P.`,
+    `<b>Cuidado:</b> ${g9P([y,x])} troca os números. Você iria parar na coluna ${n(y)}, fora de P.`
+  ]};},
 /* quadrante no gráfico */
 function(){var k=r.i(0,3),nm=['1º','2º','3º','4º'],sg=[[1,1],[-1,1],[-1,-1],[1,-1]],let_=r.sh(['A','B','C','D']),V=sg.map(function(s){return [s[0]*r.i(1,5),s[1]*r.i(1,5)];});
-  return {q:'Qual ponto da figura está no '+nm[k]+' quadrante?'+g9Plano({P:V.map(function(v,j){return {p:v,t:let_[j]};}),r:'Plano cartesiano com os pontos A, B, C e D, um em cada quadrante'}),a:'Ponto '+let_[k],o:[0,1,2,3].filter(function(j){return j!==k;}).map(function(j){return 'Ponto '+let_[j];}),s:['Os quadrantes são contados no sentido anti-horário, começando em cima à direita.','No '+nm[k]+' quadrante, o x é '+(sg[k][0]>0?'positivo':'negativo')+' e o y é '+(sg[k][1]>0?'positivo':'negativo')+'.','O ponto '+let_[k]+g9P(V[k])+' tem esses sinais.']};},
+  return {q:'Qual ponto da figura está no '+nm[k]+' quadrante?'+g9Plano({P:V.map(function(v,j){return {p:v,t:let_[j]};}),r:'Plano cartesiano com os pontos A, B, C e D, um em cada quadrante'}),a:'Ponto '+let_[k],o:[0,1,2,3].filter(function(j){return j!==k;}).map(function(j){return 'Ponto '+let_[j];}),s:[
+    `<b>O que a questão pede:</b> encontre a letra do ponto que está no ${nm[k]} quadrante.`,
+    `<b>O que já sabemos:</b> os eixos, as duas linhas numeradas, dividem o gráfico em quatro regiões. Cada região é um quadrante.`,
+    `<b>A ideia:</b> comece em cima à direita e conte no sentido contrário ao dos ponteiros do relógio. O 2º fica em cima à esquerda, o 3º embaixo à esquerda e o 4º embaixo à direita.`,
+    `<b>Localizando:</b> procure ${k<2?'em cima':'embaixo'} à ${sg[k][0]>0?'direita':'esquerda'}. Ali está o <b>ponto ${let_[k]}</b>.`,
+    `<b>Conferindo:</b> em ${let_[k]}${g9P(V[k])}, o primeiro número é ${sg[k][0]>0?'positivo':'negativo'} porque o ponto está à ${sg[k][0]>0?'direita':'esquerda'} do centro. O segundo é ${k<2?'positivo':'negativo'} porque ele está ${k<2?'acima':'abaixo'} do centro.`,
+    `<b>Cuidado:</b> ${let_[k^1]} também está ${k<2?'em cima':'embaixo'}, mas fica do outro lado do eixo vertical, a linha em pé.`
+  ]};},
 /* tipo do segmento */
 function(){var t=r.i(0,2),x=r.i(-6,6),y=r.i(-6,6),x2,y2;do{x2=r.i(-6,6);}while(x2===x);do{y2=r.i(-6,6);}while(y2===y);var A=[x,y],B=t===0?[x2,y]:t===1?[x,y2]:[x2,y2],nm=['Horizontal','Vertical','Inclinado'];
-  return {q:'Como é o segmento de extremos A'+g9P(A)+' e B'+g9P(B)+' no plano cartesiano?',a:nm[t],o:nm.filter(function(_,j){return j!==t;}),s:[t===0?'Os dois pontos têm o mesmo y ('+n(y)+'): estão na mesma altura.':t===1?'Os dois pontos têm o mesmo x ('+n(x)+'): estão um em cima do outro.':'O x muda ('+n(x)+' e '+n(x2)+') e o y também muda ('+n(y)+' e '+n(y2)+').',t===0?'Mesma altura → segmento horizontal, paralelo ao eixo x.':t===1?'Mesma coluna → segmento vertical, paralelo ao eixo y.':'Quando as duas coordenadas mudam, o segmento é inclinado.',g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'}],m:230})]};},
+  return {q:'Como é o segmento de extremos A'+g9P(A)+' e B'+g9P(B)+' no plano cartesiano?',a:nm[t],o:nm.filter(function(_,j){return j!==t;}),s:[
+    `<b>O que a questão pede:</b> imagine um traço reto de A até B. Você precisa dizer se esse segmento fica deitado, em pé ou inclinado.`,
+    `<b>O que já sabemos:</b> em A${g9P(A)} e B${g9P(B)}, o primeiro número indica a coluna (x) e o segundo indica a altura (y).`,
+    `<b>A ideia:</b> veja o que muda no caminho de A até B. Cada mudança indica um movimento.`,
+    `<b>Comparando as colunas:</b> ${t===1?'o x vale '+n(x)+' nos dois pontos. Você não anda para os lados.':'o x passa de '+n(x)+' para '+n(x2)+'. Você anda para a '+(x2>x?'direita':'esquerda')+'.'}`,
+    `<b>Comparando as alturas:</b> ${t===0?'o y vale '+n(y)+' nos dois pontos. Você não sobe nem desce.':'o y passa de '+n(y)+' para '+n(y2)+'. Você '+(y2>y?'sobe':'desce')+'.'}`,
+    `<b>Conferindo:</b> trace o caminho com o dedo. ${['Só há movimento para o lado. O segmento é <b>horizontal</b>.','Você só muda de altura. O segmento é <b>vertical</b>.','Você muda de coluna e de altura ao mesmo tempo. O segmento é <b>inclinado</b>.'][t]}`+g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'}],m:230}),
+    `<b>Cuidado:</b> ${['um segmento vertical manteria o x igual, mas aqui ele muda.','um segmento horizontal manteria o y igual, mas aqui ele muda.','olhar só o x pode fazer você escolher horizontal. Para isso, as alturas teriam de ser iguais.'][t]}`
+  ]};},
 /* ponto sobre o eixo */
-function(){var v=r.nz(-9,9),ex=r.f()<.5,q=ex?[v,0]:[0,v];return {q:'Onde fica o ponto '+g9P(q)+' no plano cartesiano?',a:ex?'Sobre o eixo x':'Sobre o eixo y',o:[ex?'Sobre o eixo y':'Sobre o eixo x',ex?(v>0?'No 1º quadrante':'No 2º quadrante'):(v>0?'No 1º quadrante':'No 4º quadrante'),'Na origem'],s:[ex?'O y é 0: não sobe nem desce, então o ponto fica no próprio eixo x.':'O x é 0: não anda para os lados, então o ponto fica no próprio eixo y.','Pontos sobre os eixos não pertencem a nenhum quadrante.']};},
+function(){var v=r.nz(-9,9),ex=r.f()<.5,q=ex?[v,0]:[0,v];return {q:'Onde fica o ponto '+g9P(q)+' no plano cartesiano?',a:ex?'Sobre o eixo x':'Sobre o eixo y',o:[ex?'Sobre o eixo y':'Sobre o eixo x',ex?(v>0?'No 1º quadrante':'No 2º quadrante'):(v>0?'No 1º quadrante':'No 4º quadrante'),'Na origem'],s:[
+    `<b>O que a questão pede:</b> descubra onde fica o ponto ${g9P(q)}.`,
+    `<b>O que já sabemos:</b> os eixos são duas linhas numeradas. O eixo x fica deitado e o eixo y fica em pé. Eles se cruzam na origem, (0, 0).`,
+    `<b>A ideia:</b> o primeiro número indica quanto andar para o lado e o segundo indica quanto subir ou descer. Zero significa que você não se move naquela direção.`,
+    `<b>Marcando:</b> ${ex?'saia da origem e ande '+Math.abs(v)+' para a '+(v>0?'direita':'esquerda')+'. Como y = 0, você não sobe nem desce.':'como x = 0, fique na coluna da origem. Agora '+(v>0?'suba':'desça')+' '+Math.abs(v)+'.'} O ponto fica <b>sobre o eixo ${ex?'x':'y'}</b>.`,
+    `<b>Conferindo:</b> siga o eixo ${ex?'x':'y'} até a marca ${n(v)}. É ali que você parou.`,
+    `<b>Cuidado:</b> para ficar na origem, os dois números teriam de ser zero. E um ponto sobre um eixo fica na divisa entre regiões, fora dos quatro quadrantes.`
+  ]};},
 /* como marcar */
-function(){var q=dist(),x=q[0],y=q[1],a=onde(x,y);return {q:'Saindo da origem, o que devo andar para marcar o ponto '+g9P(q)+'?',a:a,o:g9Et(a,[onde(y,x),onde(-x,y),onde(x,-y)]),s:['O primeiro número é o x: '+(x>0?'positivo, direita':'negativo, esquerda')+' → '+Math.abs(x)+' para a '+(x>0?'direita':'esquerda')+'.','O segundo número é o y: '+(y>0?'positivo, cima':'negativo, baixo')+' → '+Math.abs(y)+' para '+(y>0?'cima':'baixo')+'.']};},
+function(){var q=dist(),x=q[0],y=q[1],a=onde(x,y);return {q:'Saindo da origem, o que devo andar para marcar o ponto '+g9P(q)+'?',a:a,o:g9Et(a,[onde(y,x),onde(-x,y),onde(x,-y)]),s:[
+    `<b>O que a questão pede:</b> descreva o caminho da origem, o ponto (0, 0), até ${g9P(q)}.`,
+    `<b>O que já sabemos:</b> o primeiro número, x, indica o movimento para o lado. O segundo, y, indica o movimento para cima ou para baixo.`,
+    `<b>A ideia:</b> o sinal escolhe a direção. O número sem o sinal diz quantos espaços da grade você percorre.`,
+    `<b>Andando para o lado:</b> x = ${n(x)}. Como é ${x>0?'positivo':'negativo'}, ande ${Math.abs(x)} para a ${x>0?'direita':'esquerda'}. Você chega a ${g9P([x,0])}.`,
+    `<b>Mudando de altura:</b> y = ${n(y)}. Como é ${y>0?'positivo':'negativo'}, ${y>0?'suba':'desça'} ${Math.abs(y)}. O caminho completo é <b>${a}</b>.`,
+    `<b>Conferindo:</b> faça o caminho de volta. ${y>0?'Desça':'Suba'} ${Math.abs(y)} e ande ${Math.abs(x)} para a ${x>0?'esquerda':'direita'}. Você volta a (0, 0).`,
+    `<b>Cuidado:</b> andar ${onde(y,x)} leva a ${g9P([y,x])}. Nesse caminho, você usou o segundo número para andar de lado.`
+  ]};},
 /* ler o vértice de um polígono */
 function(){var dx=r.i(-4,0),dy=r.i(-4,0),V=r.p([[[0,0],[5,1],[3,4]],[[0,1],[4,0],[6,3],[2,5]],[[0,0],[5,0],[6,3],[1,3]],[[1,0],[4,0],[5,3],[2,5],[0,3]]]).map(function(v){return [v[0]+dx,v[1]+dy];}),c=V.map(function(_,j){return j;}).filter(function(j){return V[j][0]!==V[j][1]&&V[j][0]!==0&&V[j][1]!==0;}),k=c.length?r.p(c):0,q=V[k],l='ABCDE'[k];
-  return {q:'Na figura, quais são as coordenadas do vértice '+l+'?'+g9Plano({G:V,P:g9Let(V),r:'Polígono desenhado no plano cartesiano'}),a:g9P(q),o:g9Et(g9P(q),[[q[1],q[0]],[-q[0],q[1]],[q[0],-q[1]],[q[0]+1,q[1]],[q[0],q[1]+1],[q[0]-1,q[1]]].map(g9P)),s:['Desça (ou suba) do vértice '+l+' até o eixo x: x = '+n(q[0])+'.','Vá do vértice '+l+' até o eixo y: y = '+n(q[1])+'.',l+g9P(q)+'.']};},
+  return {q:'Na figura, quais são as coordenadas do vértice '+l+'?'+g9Plano({G:V,P:g9Let(V),r:'Polígono desenhado no plano cartesiano'}),a:g9P(q),o:g9Et(g9P(q),[[q[1],q[0]],[-q[0],q[1]],[q[0],-q[1]],[q[0]+1,q[1]],[q[0],q[1]+1],[q[0]-1,q[1]]].map(g9P)),s:[
+    `<b>O que a questão pede:</b> leia as coordenadas de ${l}, os dois números que indicam onde esse ponto fica.`,
+    `<b>O que já sabemos:</b> um vértice é o canto onde dois lados se encontram. Procure o canto marcado com a letra ${l}.`,
+    `<b>A ideia:</b> use as linhas da grade. O primeiro número mostra a coluna (x) e o segundo mostra a altura (y).`,
+    `<b>Lendo a coluna:</b> ${q[1]===0?'o ponto já está sobre o eixo x, a linha deitada.':(q[1]>0?'desça':'suba')+' em linha reta até o eixo x, a linha deitada.'} Leia x = ${n(q[0])}.`,
+    `<b>Lendo a altura:</b> ${q[0]===0?'o ponto já está sobre o eixo y, a linha em pé.':'parta de '+l+' e siga para a '+(q[0]>0?'esquerda':'direita')+' até o eixo y, a linha em pé.'} Leia y = ${n(q[1])}.`,
+    `<b>Conferindo:</b> onde a coluna ${n(q[0])} cruza a linha de altura ${n(q[1])}, você encontra <b>${l}${g9P(q)}</b>.`,
+    `<b>Cuidado:</b> ${q[0]!==q[1]?g9P([q[1],q[0]])+' coloca a altura no lugar da coluna.':'se os dois números coincidem, escreva os dois mesmo assim.'} Use o canto da figura como referência, não a posição da letra.`
+  ]};},
 /* nome da figura */
 function(){var x=r.i(-5,0),y=r.i(-5,0),k=r.i(0,3),b,h,V,nm,ex,er;
   if(k===0){b=r.i(2,5);V=[[x,y],[x+b,y],[x+b,y+b],[x,y+b]];nm='Quadrado';er=['Retângulo','Losango','Trapézio'];ex='Os lados AB e BC medem '+b+' e são perpendiculares: 4 lados iguais e 4 ângulos retos. Todo quadrado também é retângulo e losango, mas o nome mais preciso é quadrado.';}
   else if(k===1){b=r.i(4,6);h=r.i(2,b-1);V=[[x,y],[x+b,y],[x+b,y+h],[x,y+h]];nm='Retângulo';er=['Quadrado','Losango','Trapézio'];ex='Os quatro ângulos são retos, mas AB mede '+b+' e BC mede '+h+': os lados não são todos iguais.';}
   else if(k===2){b=r.i(2,3);h=b===2?r.i(3,4):r.p([1,4]);V=[[x+b,y],[x+2*b,y+h],[x+b,y+2*h],[x,y+h]];nm='Losango';er=['Quadrado','Retângulo','Trapézio'];ex='Cada lado anda '+b+' na horizontal e '+h+' na vertical, então os quatro lados são iguais. As diagonais medem '+2*b+' e '+2*h+': como são diferentes, não é quadrado.';}
   else{b=r.i(5,7);h=r.i(2,4);V=[[x,y],[x+b,y],[x+b-2,y+h],[x+1,y+h]];nm='Trapézio';er=['Quadrado','Retângulo','Losango'];ex='AB e CD são horizontais (paralelos), com medidas diferentes ('+b+' e '+(b-3)+'). Os outros dois lados são inclinados e não são paralelos.';}
-  return {q:'Os pontos '+g9Lista(V)+', ligados nessa ordem, formam um quadrilátero. Qual é o nome mais preciso dele?',a:nm,o:er,s:['Marque os pontos e ligue na ordem A → B → C → D → A.'+g9Plano({G:V,P:g9Let(V),m:230}),ex]};},
+  return {q:'Os pontos '+g9Lista(V)+', ligados nessa ordem, formam um quadrilátero. Qual é o nome mais preciso dele?',a:nm,o:er,s:k<2?[
+    `<b>O que a questão pede:</b> escolha o nome mais preciso para a figura de quatro lados.`,
+    `<b>O que já sabemos:</b> ligue ${g9Lista(V)} nessa ordem e volte a A. Em cada par, o primeiro número indica a coluna e o segundo, a altura.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>A ideia:</b> AB e CD ficam deitados, pois cada um liga pontos de mesma altura. BC e DA ficam em pé, pois cada um liga pontos da mesma coluna. Assim, os quatro cantos formam ângulos retos, como os de uma folha de caderno.`,
+    `<b>Medindo AB:</b> subtraia a coluna da esquerda da coluna da direita. ${g9dif(x+b,x)} = ${b}.`,
+    `<b>Medindo BC:</b> subtraia a altura de baixo da altura de cima. ${g9dif(V[2][1],y)} = ${V[2][1]-y}.`,
+    `<b>Conferindo:</b> CD cobre as mesmas colunas que AB, e DA cobre as mesmas alturas que BC. ${k===0?'Os quatro lados medem '+b+'. É um <b>quadrado</b>.':'Os lados alternam entre '+b+' e '+h+'. É um <b>retângulo</b>.'}`,
+    `<b>Cuidado:</b> ${k===0?'retângulo também descreve a figura, mas quadrado informa ainda que todos os lados são iguais.':'para ser quadrado, AB e BC também precisariam ter a mesma medida.'}`
+  ]:k===2?[
+    `<b>O que a questão pede:</b> descubra o nome mais preciso da figura de quatro lados.`,
+    `<b>O que já sabemos:</b> ligue ${g9Lista(V)} e volte a A. O primeiro número indica a coluna e o segundo, a altura.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>A ideia:</b> compare os lados pela grade. Movimentos iguais em largura e altura dão traços de mesmo comprimento.`,
+    `<b>De A até B:</b> para a direita, ${g9dif(V[1][0],V[0][0])} = ${b}.`,
+    `<b>Subindo até B:</b> a mudança de altura é ${g9dif(V[1][1],y)} = ${h}.`,
+    `<b>Comparando:</b> BC sobe à esquerda. CD desce à esquerda. DA desce à direita. Em cada trecho, conte ${b} para o lado e ${h} para cima ou para baixo. Quatro lados iguais formam um <b>losango</b>.`,
+    `<b>Conferindo:</b> as diagonais ligam cantos opostos. De D a B, a largura é ${g9dif(V[1][0],x)} = ${2*b}.`,
+    `<b>Medindo AC:</b> a altura é ${g9dif(V[2][1],y)} = ${2*h}.`,
+    `<b>Cuidado:</b> um quadrado também tem quatro lados iguais, mas suas diagonais seriam iguais.`
+  ]:[
+    `<b>O que a questão pede:</b> identifique a figura de quatro lados.`,
+    `<b>O que já sabemos:</b> ligue ${g9Lista(V)} e volte a A. Cada par indica a coluna e a altura, nessa ordem.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>A ideia:</b> procure lados paralelos. Eles seguem na mesma direção e nunca se encontram, mesmo se você prolongar os traços.`,
+    `<b>Comparando as alturas:</b> A e B estão na altura ${n(y)}. C e D estão na altura ${n(y+h)}. Por isso, AB e CD são dois lados deitados e paralelos.`,
+    `<b>Olhando os outros lados:</b> de A para D você sobe para a direita. De B para C você sobe para a esquerda. Esses lados se aproximam. Só há um par de lados paralelos, então é um <b>trapézio</b>.`,
+    `<b>Conferindo:</b> a largura de baixo é ${g9dif(x+b,x)} = ${b}.`,
+    `<b>Medindo em cima:</b> de D a C, a largura é ${g9dif(x+b-2,x+1)} = ${b-3}.`,
+    `<b>Cuidado:</b> num retângulo, as duas larguras seriam iguais. Aqui a de cima é menor.`
+  ]};},
 /* polígono pelo número de vértices */
 function(){var k=r.i(0,3),V=[[[0,0],[5,1],[2,4]],[[0,0],[5,-1],[6,3],[1,4]],[[1,0],[4,0],[5,3],[2,5],[0,3]],[[1,0],[4,0],[6,2],[4,4],[1,4],[-1,2]]][k],dx=r.i(-5,1),dy=r.i(-5,1),N=['Triângulo','Quadrilátero','Pentágono','Hexágono'];V=V.map(function(v){return [v[0]+dx,v[1]+dy];});
-  return {q:'Ligando os pontos '+g9Lista(V)+' nessa ordem e voltando ao A, que polígono aparece?',a:N[k],o:N.filter(function(_,j){return j!==k;}),s:['Cada ponto é um vértice: são '+V.length+' vértices, então são '+V.length+' lados.'+g9Plano({G:V,P:g9Let(V),m:230}),V.length+' lados → '+N[k].toLowerCase()+'.']};},
+  return {q:'Ligando os pontos '+g9Lista(V)+' nessa ordem e voltando ao A, que polígono aparece?',a:N[k],o:N.filter(function(_,j){return j!==k;}),s:[
+    `<b>O que a questão pede:</b> dê o nome do polígono, a figura fechada feita de traços retos.`,
+    `<b>O que já sabemos:</b> cada ponto é um vértice, ou seja, um canto. As letras indicam a ordem em que você liga esses cantos.`,
+    `<b>A ideia:</b> cada vez que você sai de um canto para chegar ao próximo, desenha um lado. Ao fechar a figura, há tantos lados quanto cantos.`,
+    `<b>Contando os cantos:</b> ${Array.from('ABCDEF'.slice(0,V.length)).join(', ')}. São ${V.length} pontos diferentes.`,
+    `<b>Contando os lados:</b> ${V.map(function(_,j){return 'ABCDEF'[j]+'ABCDEF'[(j+1)%V.length];}).join(', ')}. Com ${V.length} lados, a figura é um <b>${N[k].toLowerCase()}</b>.`,
+    `<b>Conferindo:</b> siga ${Array.from('ABCDEF'.slice(0,V.length)).join(' → ')} → A com o dedo. Cada seta representa um lado.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>Cuidado:</b> a volta de ${'ABCDEF'[V.length-1]} até A fecha a figura. Ela acrescenta um lado, mas A já entrou na contagem dos cantos.`
+  ]};},
 /* vértice que falta: retângulo */
-function(){var x=r.i(-6,1),y=r.i(-6,1),b=r.i(2,6),h=r.i(2,6),V=[[x,y],[x+b,y],[x+b,y+h],[x,y+h]],D=V[3];return {q:'Um retângulo ABCD tem vértices '+g9Lista(V.slice(0,3))+'. Quais são as coordenadas do vértice D?',a:g9P(D),o:g9Et(g9P(D),[[D[1],D[0]],[x-b,y+h],[x,y-h],[x+b,y-h],[x+1,y+h]].map(g9P)),s:['D fica na mesma coluna de A: x = '+n(x)+'.','D fica na mesma altura de C: y = '+n(y+h)+'.'+g9Plano({G:V,P:g9Let(V),m:230}),'D'+g9P(D)+'.']};},
+function(){var x=r.i(-6,1),y=r.i(-6,1),b=r.i(2,6),h=r.i(2,6),V=[[x,y],[x+b,y],[x+b,y+h],[x,y+h]],D=V[3];return {q:'Um retângulo ABCD tem vértices '+g9Lista(V.slice(0,3))+'. Quais são as coordenadas do vértice D?',a:g9P(D),o:g9Et(g9P(D),[[D[1],D[0]],[x-b,y+h],[x,y-h],[x+b,y-h],[x+1,y+h]].map(g9P)),s:[
+    `<b>O que a questão pede:</b> encontre D, o quarto canto do retângulo.`,
+    `<b>O que já sabemos:</b> em ${g9Lista(V.slice(0,3))}, o primeiro número indica a coluna (x) e o segundo, a altura (y).`,
+    `<b>A ideia:</b> A e B têm a mesma altura, então AB fica deitado. B e C têm a mesma coluna, então BC fica em pé. Os lados opostos do retângulo seguem essas mesmas direções.`,
+    `<b>Achando o x:</b> imagine um traço em pé saindo de A. D fica nessa coluna, logo x = ${n(x)}.`,
+    `<b>Achando o y:</b> imagine um traço deitado saindo de C. D fica nessa altura, logo y = ${n(y+h)}.`,
+    `<b>Conferindo:</b> os traços se cruzam em <b>D${g9P(D)}</b>. De D até C, conte as colunas como de A até B. ${g9dif(x+b,x)} = ${b}.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>Cuidado:</b> ${g9P([x,y-h])} fica abaixo de A. Como de B até C você sobe, de A até D você também precisa subir.`
+  ]};},
 /* vértice que falta: paralelogramo */
-function(){var x=r.i(-5,0),y=r.i(-4,1),b=r.i(3,6),t=r.i(1,3),h=r.i(2,4),V=[[x,y],[x+b,y],[x+b+t,y+h],[x+t,y+h]],D=V[3];return {q:'Um paralelogramo ABCD tem vértices '+g9Lista(V.slice(0,3))+'. Quais são as coordenadas do vértice D?',a:g9P(D),o:g9Et(g9P(D),[[x,y+h],[x-t,y+h],[D[1],D[0]],[x+t,y-h],[x+t+1,y+h]].map(g9P)),s:['No paralelogramo, os lados AB e CD são paralelos e iguais.','De B até A andamos '+b+' para a esquerda. De C até D andamos o mesmo: '+n(x+b+t)+' − '+b+' = '+n(x+t)+'.','A altura não muda: y = '+n(y+h)+'. Então D'+g9P(D)+'.'+g9Plano({G:V,P:g9Let(V),m:230})]};},
+function(){var x=r.i(-5,0),y=r.i(-4,1),b=r.i(3,6),t=r.i(1,3),h=r.i(2,4),V=[[x,y],[x+b,y],[x+b+t,y+h],[x+t,y+h]],D=V[3];return {q:'Um paralelogramo ABCD tem vértices '+g9Lista(V.slice(0,3))+'. Quais são as coordenadas do vértice D?',a:g9P(D),o:g9Et(g9P(D),[[x,y+h],[x-t,y+h],[D[1],D[0]],[x+t,y-h],[x+t+1,y+h]].map(g9P)),s:[
+    `<b>O que a questão pede:</b> encontre D, o canto que falta no paralelogramo.`,
+    `<b>O que já sabemos:</b> temos ${g9Lista(V.slice(0,3))}. Cada par indica a coluna (x) e a altura (y), nessa ordem.`,
+    `<b>A ideia:</b> os lados opostos têm o mesmo comprimento e a mesma direção. Repita de C até D o caminho de B até A.`,
+    `<b>Medindo o caminho:</b> B e A estão na altura ${n(y)}. Conte para a esquerda. ${g9dif(x+b,x)}${x<0?" = "+n(x+b)+" + "+n(-x):""} = ${b}.`,
+    `<b>Achando o x:</b> saia de C e ande ${b} para a esquerda. ${n(x+b+t)} − ${b} = ${n(x+t)}.`,
+    `<b>Achando o y:</b> como você não subiu nem desceu, mantenha a altura de C. Assim, y = ${n(y+h)} e <b>D${g9P(D)}</b>.`,
+    `<b>Conferindo:</b> volte de D para a direita. ${n(x+t)} + ${b} = ${n(x+b+t)}. Você chega a C.`+g9Plano({G:V,P:g9Let(V),m:230}),
+    `<b>Cuidado:</b> ${g9P([x,y+h])} fica direto acima de A. Mas de B para C você também anda para a direita.`
+  ]};},
 /* mesma horizontal / vertical */
 function(){var hz=r.f()<.5,a=r.i(1,6),b;do{b=r.nz(-6,6);}while(Math.abs(b)===a);var c;do{c=r.nz(-7,7);}while(Math.abs(c)===a||Math.abs(c)===Math.abs(b));var ok=hz?[c,b]:[a,c],er=hz?[[a,c],[b,a],[-a,-b]]:[[c,b],[b,a],[-a,-b]],T=r.sh([ok].concat(er)),nm=T.map(function(q,j){return 'PQRS'[j]+g9P(q);}),k=T.indexOf(ok);
-  return {q:'Qual destes pontos forma com A'+g9P([a,b])+' um segmento '+(hz?'horizontal':'vertical')+': '+nm.slice(0,3).join(', ')+' ou '+nm[3]+'?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:[hz?'Segmento horizontal: os dois pontos têm o mesmo y.':'Segmento vertical: os dois pontos têm o mesmo x.','Procure o ponto com '+(hz?'y = '+n(b):'x = '+n(a))+': é '+nm[k]+'.']};}
+  return {q:'Qual destes pontos forma com A'+g9P([a,b])+' um segmento '+(hz?'horizontal':'vertical')+': '+nm.slice(0,3).join(', ')+' ou '+nm[3]+'?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:[
+    `<b>O que a questão pede:</b> escolha o ponto que, ligado a A, forma um segmento ${hz?'horizontal, um traço deitado':'vertical, um traço em pé'}.`,
+    `<b>O que já sabemos:</b> em A${g9P([a,b])}, o primeiro número indica a coluna (x = ${a}) e o segundo indica a altura (y = ${n(b)}).`,
+    `<b>A ideia:</b> ${hz?'se você só anda para o lado, a coluna muda e a altura fica igual.':'se você só sobe ou desce, a altura muda e a coluna fica igual.'}`,
+    `<b>Procurando nas opções:</b> olhe o ${hz?'segundo':'primeiro'} número de cada ponto. Só <b>${nm[k]}</b> tem ${hz?'y = '+n(b):'x = '+a}, como A.`,
+    `<b>Conferindo:</b> para chegar a esse ponto, você ${hz?'vai para a '+(c>a?'direita':'esquerda')+' sem subir nem descer.':(c>b?'sobe':'desce')+' sem sair da coluna '+a+'.'}`,
+    `<b>Cuidado:</b> ${nm[T.indexOf(er[0])]} mantém ${hz?'a coluna de A e muda a altura. Isso dá um segmento vertical.':'a altura de A e muda a coluna. Isso dá um segmento horizontal.'}`
+  ]};}
 ]);}});
 
 topic({id:'c27-distancia',nome:'Distância entre dois pontos no plano cartesiano',ano:'9º ano',area:'Geometria',
