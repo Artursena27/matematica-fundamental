@@ -155,33 +155,87 @@ function(){var hz=r.f()<.5,a=r.i(1,6),b;do{b=r.nz(-6,6);}while(Math.abs(b)===a);
 topic({id:'c27-distancia',nome:'Distância entre dois pontos no plano cartesiano',ano:'9º ano',area:'Geometria',
 tags:'capítulo 27 geometria no plano cartesiano distância entre dois pontos teorema de pitágoras segmento comprimento catetos hipotenusa',
 gen:function(r,i){
-  var passos=function(A,B){var dx=B[0]-A[0],dy=B[1]-A[1];return ['Quanto anda no x: '+g9dif(B[0],A[0])+' = '+n(dx)+(dx<0?', ou seja, '+(-dx)+' unidades':'')+'.','Quanto anda no y: '+g9dif(B[1],A[1])+' = '+n(dy)+(dy<0?', ou seja, '+(-dy)+' unidades':'')+'.'];};
+  var passos=function(A,B,d,c){var b=Math.abs(B[0]-A[0]),h=Math.abs(B[1]-A[1]),k=b*b+h*h,w=simpRad(k);return [
+    `<b>O que a questão pede:</b> ache a distância em linha reta entre ${g9P(A)} e ${g9P(B)}${c?' na escala do mapa':''}.`,
+    `<b>O que já sabemos:</b> o primeiro número indica a coluna e o segundo, a altura.${c?' Cada unidade vale '+c[0]+' '+c[1]+'.':''}`,
+    `<b>A ideia:</b> ande para o lado e depois na vertical. Os trechos formam um canto reto. Pelo teorema de Pitágoras, o quadrado da distância direta é a soma dos quadrados desses trechos.`,
+    `<b>Na horizontal:</b> ${g9dif(Math.max(A[0],B[0]),Math.min(A[0],B[0]))} = ${b}.`,
+    `<b>Na vertical:</b> ${g9dif(Math.max(A[1],B[1]),Math.min(A[1],B[1]))} = ${h}.`,
+    `<b>Elevando ao quadrado:</b> ${b} × ${b} = ${b*b}.`,
+    `<b>Segundo trecho:</b> ${h} × ${h} = ${h*h}.`,
+    `<b>Somando:</b> ${b*b} + ${h*h} = ${k}.`,
+    `<b>Extraindo a raiz:</b> ${d?raiz(k)+' = '+d+' u, pois '+d+' × '+d+' = '+k+'.':w[0]>1?k+' = '+w[0]*w[0]+' × '+w[1]+'. Como '+w[0]+'² = '+w[0]*w[0]+', sai '+w[0]+' da raiz. Resultado: '+rad(w[0],w[1])+' u.':raiz(k)+' u. Nenhum quadrado perfeito maior que 1 divide '+k+', então a raiz já está simplificada.'}`,
+    ...(c?['<b>Convertendo:</b> '+d+' × '+c[0]+' = '+n(d*c[0])+' '+c[1]+'.']:[]),
+    `<b>Conferindo:</b> a diagonal supera o maior trecho, pois ${k} é maior que ${Math.max(b*b,h*h)}.`,
+    `<b>Cuidado:</b> ${b} + ${h} = ${b+h} mede o caminho com uma curva. A reta é mais curta.`
+  ];};
   var geral=function(m){var t=g9Terno(r,m),x=r.i(-5,3),y=r.i(-5,3),A=[x,y],B=[x+t[0]*r.s(),y+t[1]*r.s()];return {A:A,B:B,b:t[0],h:t[1],d:t[2]};};
-  var fim=function(b,h,d){return 'Pitágoras: d² = '+b+'² + '+h+'² = '+(b*b)+' + '+(h*h)+' = '+(b*b+h*h)+'.';};
+  var reto=function(x,d,eixo,fixo){return [
+    `<b>O que a questão pede:</b> meça a distância entre os pontos em unidades da grade.`,
+    `<b>O que já sabemos:</b> os dois têm ${eixo==='x'?'a mesma altura, y':'a mesma coluna, x'} = ${n(fixo)}. Só muda ${eixo==='x'?'a coluna':'a altura'}, de ${n(x)} até ${n(x+d)}, lendo do menor valor para o maior.`,
+    `<b>A ideia:</b> imagine uma régua no eixo ${eixo}. A distância conta os espaços entre as marcas. Por isso, tire a marca menor da maior.`,
+    `<b>Subtraindo:</b> ${g9dif(x+d,x)}${x<0?' = '+n(x+d)+' + '+(-x):''} = ${d} u.`,
+    `<b>Conferindo:</b> avance essa distância desde a marca menor. ${n(x)} + ${d} = ${n(x+d)}. Você chega à outra marca.`,
+    `<b>Cuidado:</b> se contar também o ponto de partida, vai achar ${d+1}. O primeiro espaço termina só na marca seguinte.`
+  ];};
   return mix(i,[
 /* inclinado com figura */
-function(){var z=geral(8),C=[z.B[0],z.A[1]];return {q:'Qual é a distância entre os pontos A'+g9P(z.A)+' e B'+g9P(z.B)+' da figura, em unidades (u)?'+g9Plano({S:[{a:z.A,b:C,c:G9_LA,d:1,w:2},{a:C,b:z.B,c:G9_VD,d:1,w:2},{a:z.A,b:z.B}],P:[{p:z.A,t:'A'},{p:z.B,t:'B'}],r:'Segmento AB inclinado com o triângulo retângulo tracejado'}),a:g9u(z.d),o:g9Er(z.d,[z.b+z.h,Math.abs(z.b-z.h),z.d+1],g9u,1),s:passos(z.A,z.B).concat([fim(z.b,z.h,z.d),'d = '+raiz(z.d*z.d)+' = '+z.d+' u.'])};},
+function(){var z=geral(8),C=[z.B[0],z.A[1]];return {q:'Qual é a distância entre os pontos A'+g9P(z.A)+' e B'+g9P(z.B)+' da figura, em unidades (u)?'+g9Plano({S:[{a:z.A,b:C,c:G9_LA,d:1,w:2},{a:C,b:z.B,c:G9_VD,d:1,w:2},{a:z.A,b:z.B}],P:[{p:z.A,t:'A'},{p:z.B,t:'B'}],r:'Segmento AB inclinado com o triângulo retângulo tracejado'}),a:g9u(z.d),o:g9Er(z.d,[z.b+z.h,Math.abs(z.b-z.h),z.d+1],g9u,1),s:passos(z.A,z.B,z.d)};},
 /* horizontal */
-function(){var x=r.i(-9,3),y=r.nz(-8,8),d=r.i(3,12),A=[x,y],B=[x+d,y];if(r.f()<.5){var t=A;A=B;B=t;}return {q:'Qual é a distância entre A'+g9P(A)+' e B'+g9P(B)+', em unidades (u)?',a:g9u(d),o:g9Er(d,[Math.abs(A[0]+B[0]),d+Math.abs(y),d+1,d-1],g9u,1),s:['Os dois pontos têm o mesmo y ('+n(y)+'): o segmento é horizontal.','Basta subtrair os x, do maior para o menor: '+g9dif(x+d,x)+' = '+d+' u.']};},
+function(){var x=r.i(-9,3),y=r.nz(-8,8),d=r.i(3,12),A=[x,y],B=[x+d,y];if(r.f()<.5){var t=A;A=B;B=t;}return {q:'Qual é a distância entre A'+g9P(A)+' e B'+g9P(B)+', em unidades (u)?',a:g9u(d),o:g9Er(d,[Math.abs(A[0]+B[0]),d+Math.abs(y),d+1,d-1],g9u,1),s:reto(x,d,'x',y)};},
 /* vertical */
-function(){var y=r.i(-9,3),x=r.nz(-8,8),d=r.i(3,12),A=[x,y],B=[x,y+d];if(r.f()<.5){var t=A;A=B;B=t;}return {q:'Qual é a distância entre A'+g9P(A)+' e B'+g9P(B)+', em unidades (u)?',a:g9u(d),o:g9Er(d,[Math.abs(A[1]+B[1]),d+Math.abs(x),d+1,d-1],g9u,1),s:['Os dois pontos têm o mesmo x ('+n(x)+'): o segmento é vertical.','Basta subtrair os y, do maior para o menor: '+g9dif(y+d,y)+' = '+d+' u.']};},
+function(){var y=r.i(-9,3),x=r.nz(-8,8),d=r.i(3,12),A=[x,y],B=[x,y+d];if(r.f()<.5){var t=A;A=B;B=t;}return {q:'Qual é a distância entre A'+g9P(A)+' e B'+g9P(B)+', em unidades (u)?',a:g9u(d),o:g9Er(d,[Math.abs(A[1]+B[1]),d+Math.abs(x),d+1,d-1],g9u,1),s:reto(y,d,'y',x)};},
 /* inclinado sem figura */
-function(){var z=geral(12);return {q:'Calcule a distância entre A'+g9P(z.A)+' e B'+g9P(z.B)+', em unidades (u).',a:g9u(z.d),o:g9Er(z.d,[z.b+z.h,Math.abs(z.b-z.h),z.d+2],g9u,1),s:passos(z.A,z.B).concat([fim(z.b,z.h,z.d),'d = '+raiz(z.d*z.d)+' = '+z.d+' u.'])};},
+function(){var z=geral(12);return {q:'Calcule a distância entre A'+g9P(z.A)+' e B'+g9P(z.B)+', em unidades (u).',a:g9u(z.d),o:g9Er(z.d,[z.b+z.h,Math.abs(z.b-z.h),z.d+2],g9u,1),s:passos(z.A,z.B,z.d)};},
 /* resultado com raiz */
-function(){var b,h,k,s;do{b=r.i(1,7);h=r.i(1,7);k=b*b+h*h;s=simpRad(k);}while(s[1]===1);var A=[r.i(-5,2),r.i(-5,2)],B=[A[0]+b*r.s(),A[1]+h*r.s()],f=function(q){var w=simpRad(q);return rad(w[0],w[1])+' u';},a=f(k);return {q:'Calcule a distância entre A'+g9P(A)+' e B'+g9P(B)+'. Deixe a resposta com raiz, simplificada.',a:a,o:g9Et(a,[(b+h)+' u',f(b+h),f(k+1),f(k+2),f(k+3)]),s:passos(A,B).concat(['Pitágoras: d² = '+b+'² + '+h+'² = '+(b*b)+' + '+(h*h)+' = '+k+'.','d = '+raiz(k)+(s[0]>1?' = '+raiz(s[0]*s[0]+' × '+s[1])+' = '+rad(s[0],s[1]):'')+' u (não é raiz exata; fica assim mesmo).'])};},
+function(){var b,h,k,s;do{b=r.i(1,7);h=r.i(1,7);k=b*b+h*h;s=simpRad(k);}while(s[1]===1);var A=[r.i(-5,2),r.i(-5,2)],B=[A[0]+b*r.s(),A[1]+h*r.s()],f=function(q){var w=simpRad(q);return rad(w[0],w[1])+' u';},a=f(k);return {q:'Calcule a distância entre A'+g9P(A)+' e B'+g9P(B)+'. Deixe a resposta com raiz, simplificada.',a:a,o:g9Et(a,[(b+h)+' u',f(b+h),f(k+1),f(k+2),f(k+3)]),s:passos(A,B)};},
 /* distância até a origem */
-function(){var t=g9Terno(r,15),P=[t[0]*r.s(),t[1]*r.s()];return {q:'Qual é a distância do ponto P'+g9P(P)+' até a origem, em unidades (u)?',a:g9u(t[2]),o:g9Er(t[2],[t[0]+t[1],Math.abs(t[0]-t[1]),Math.max(t[0],t[1])],g9u,1),s:['A origem é o ponto (0, 0). P está a '+t[0]+' na horizontal e a '+t[1]+' na vertical.',fim(t[0],t[1],t[2]),'d = '+raiz(t[2]*t[2])+' = '+t[2]+' u.']};},
+function(){var t=g9Terno(r,15),P=[t[0]*r.s(),t[1]*r.s()];return {q:'Qual é a distância do ponto P'+g9P(P)+' até a origem, em unidades (u)?',a:g9u(t[2]),o:g9Er(t[2],[t[0]+t[1],Math.abs(t[0]-t[1]),Math.max(t[0],t[1])],g9u,1),s:passos([0,0],P,t[2])};},
 /* problema: mapa */
-function(){var z=geral(8),c=r.p([[1,'km'],[2,'km'],[10,'m'],[100,'m']]),L=r.p([['a casa de Ana','a escola'],['a farmácia','o hospital'],['a praça','a biblioteca'],['o porto','a ilha']]),f=function(x){return n(x)+' '+c[1];};return {q:'Num mapa quadriculado, cada unidade vale '+c[0]+' '+c[1]+'. '+L[0].charAt(0).toUpperCase()+L[0].slice(1)+' está em A'+g9P(z.A)+' e '+L[1]+' está em B'+g9P(z.B)+'. Qual é a distância em linha reta entre os dois lugares?',a:f(z.d*c[0]),o:g9Er(z.d*c[0],[(z.b+z.h)*c[0],c[0]===1?z.d+2:z.d,(z.d+1)*c[0]],f,c[0]),s:passos(z.A,z.B).concat([fim(z.b,z.h,z.d)+' Então d = '+z.d+' unidades.','Cada unidade vale '+c[0]+' '+c[1]+': '+z.d+' × '+c[0]+' = '+f(z.d*c[0])+'.'])};},
+function(){var z=geral(8),c=r.p([[1,'km'],[2,'km'],[10,'m'],[100,'m']]),L=r.p([['a casa de Ana','a escola'],['a farmácia','o hospital'],['a praça','a biblioteca'],['o porto','a ilha']]),f=function(x){return n(x)+' '+c[1];};return {q:'Num mapa quadriculado, cada unidade vale '+c[0]+' '+c[1]+'. '+L[0].charAt(0).toUpperCase()+L[0].slice(1)+' está em A'+g9P(z.A)+' e '+L[1]+' está em B'+g9P(z.B)+'. Qual é a distância em linha reta entre os dois lugares?',a:f(z.d*c[0]),o:g9Er(z.d*c[0],[(z.b+z.h)*c[0],c[0]===1?z.d+2:z.d,(z.d+1)*c[0]],f,c[0]),s:passos(z.A,z.B,z.d,c)};},
 /* mais perto da origem */
-function(){var V=[],D=[];while(V.length<4){var q=[r.nz(-7,7),r.nz(-7,7)],d=q[0]*q[0]+q[1]*q[1];if(D.indexOf(d)<0){V.push(q);D.push(d);}}var m=Math.min.apply(0,D),k=D.indexOf(m),nm=V.map(function(v,j){return 'ABCD'[j]+g9P(v);});return {q:'Entre os pontos '+g9Lista(V)+', qual está mais perto da origem?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:['Compare o quadrado da distância até (0, 0): x² + y².',V.map(function(v,j){return 'ABCD'[j]+': '+(v[0]*v[0])+' + '+(v[1]*v[1])+' = '+D[j];}).join('; ')+'.','O menor é '+m+': o ponto '+nm[k]+' está mais perto.']};},
+function(){var V=[],D=[];while(V.length<4){var q=[r.nz(-7,7),r.nz(-7,7)],d=q[0]*q[0]+q[1]*q[1];if(D.indexOf(d)<0){V.push(q);D.push(d);}}var m=Math.min.apply(0,D),k=D.indexOf(m),nm=V.map(function(v,j){return 'ABCD'[j]+g9P(v);});return {q:'Entre os pontos '+g9Lista(V)+', qual está mais perto da origem?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:[
+    `<b>O que a questão pede:</b> descubra qual ponto fica mais perto da origem, o cruzamento dos eixos em (0, 0).`,
+    `<b>O que já sabemos:</b> em cada par, x mede o deslocamento lateral e y, o vertical.`,
+    `<b>A ideia:</b> pelo teorema de Pitágoras, a distância ao quadrado vale x² + y². Multiplicar um número por ele mesmo elimina o sinal negativo. Compare os resultados sem tirar as raízes, pois a menor distância também tem o menor quadrado.`,
+    ...V.map(function(v,j){return '<b>Ponto '+'ABCD'[j]+':</b> '+p(v[0])+'² + '+p(v[1])+'² = '+v[0]*v[0]+' + '+v[1]*v[1]+' = '+D[j]+'.';}),
+    `<b>Conferindo:</b> ${m} é menor que os outros três valores. Portanto, escolha ${nm[k]}.`,
+    `<b>Cuidado:</b> olhar só a primeira coordenada ignora quanto você precisa subir ou descer.`
+  ]};},
 /* classificar o triângulo */
 function(){var x=r.i(-5,0),y=r.i(-4,0),k=r.i(1,4),h=r.i(2,6),iso=r.f()<.6,e=iso?0:r.i(1,2);if(!iso){k=r.i(3,4);h=r.i(3,5);}var A=[x,y],B=[x+2*k,y],C=[x+k+e,y+h],ac=(k+e)*(k+e)+h*h,bc=(k-e)*(k-e)+h*h,ab=4*k*k,igual=ac===bc||ac===ab||bc===ab,nm=['Isósceles','Escaleno','Equilátero'],a=igual?'Isósceles':'Escaleno';
-  return {q:'O triângulo de vértices '+g9Lista([A,B,C])+' é classificado, quanto aos lados, como:',a:a,o:nm.filter(function(t){return t!==a;}),s:['AB é horizontal: mede '+2*k+' (AB² = '+ab+').','AC² = '+(k+e)+'² + '+h+'² = '+ac+'.','BC² = '+Math.abs(k-e)+'² + '+h+'² = '+bc+'.',igual?'Dois lados têm a mesma medida e o terceiro é diferente: isósceles.':'Os três lados têm medidas diferentes: escaleno.']};},
+  return {q:'O triângulo de vértices '+g9Lista([A,B,C])+' é classificado, quanto aos lados, como:',a:a,o:nm.filter(function(t){return t!==a;}),s:[
+    `<b>O que a questão pede:</b> classifique o triângulo comparando seus três lados.`,
+    `<b>O que já sabemos:</b> A e B têm altura ${n(y)}. C está acima dos dois.`,
+    `<b>A ideia:</b> compare os quadrados dos comprimentos. Pelo teorema de Pitágoras, basta somar os quadrados das mudanças de coluna e altura. Lados iguais dão resultados iguais.`,
+    `<b>Base AB:</b> ${g9dif(B[0],x)} = ${2*k}. Logo AB² = ${2*k}² = ${ab}.`,
+    `<b>Subida:</b> ${g9dif(C[1],y)} = ${h}.`,
+    `<b>De A até C:</b> ${g9dif(C[0],x)} = ${k+e} na horizontal. AC² = ${(k+e)**2} + ${h*h} = ${ac}.`,
+    `<b>De B até C:</b> ${g9dif(B[0],C[0])} = ${k-e} na horizontal. BC² = ${(k-e)**2} + ${h*h} = ${bc}.`,
+    `<b>Conferindo:</b> ${igual?'dois resultados coincidem. Dois lados iguais tornam o triângulo isósceles.':'os três valores são diferentes. Com três lados diferentes, o triângulo é escaleno.'}`,
+    `<b>Cuidado:</b> para ser equilátero, os três resultados precisariam coincidir.`
+  ]};},
 /* coordenada que falta, segmento horizontal */
-function(){var x=r.i(-8,4),y=r.nz(-6,6),d=r.i(3,11),dir=r.f()<.5,q=dir?x+d:x-d;return {q:'Os pontos A'+g9P([x,y])+' e B(x, '+n(y)+') estão a '+d+' unidades um do outro, e B fica à '+(dir?'direita':'esquerda')+' de A. Quanto vale x?',a:'x = '+n(q),o:g9Et('x = '+n(q),[dir?x-d:x+d,d,-q,q+1,q-1].map(function(t){return 'x = '+n(t);})),s:['Os dois têm o mesmo y, então o segmento é horizontal.','B está '+d+' unidades à '+(dir?'direita: some':'esquerda: subtraia')+'.','x = '+n(x)+(dir?' + ':' − ')+d+' = '+n(q)+'.']};},
+function(){var x=r.i(-8,4),y=r.nz(-6,6),d=r.i(3,11),dir=r.f()<.5,q=dir?x+d:x-d;return {q:'Os pontos A'+g9P([x,y])+' e B(x, '+n(y)+') estão a '+d+' unidades um do outro, e B fica à '+(dir?'direita':'esquerda')+' de A. Quanto vale x?',a:'x = '+n(q),o:g9Et('x = '+n(q),[dir?x-d:x+d,d,-q,q+1,q-1].map(function(t){return 'x = '+n(t);})),s:[
+    `<b>O que a questão pede:</b> ache a coluna x do ponto B.`,
+    `<b>O que já sabemos:</b> A começa na coluna ${n(x)}. Os dois pontos têm altura ${n(y)}, por isso você só anda para o lado.`,
+    `<b>A ideia:</b> a distância conta quantos espaços percorrer. A direção diz se os números aumentam ou diminuem. À ${dir?'direita eles aumentam':'esquerda eles diminuem'}.`,
+    `<b>Calculando:</b> parta da coluna de A e ${dir?'some':'subtraia'} a distância. x = ${n(x)} ${dir?'+':'−'} ${d} = ${n(q)}.`,
+    `<b>Conferindo:</b> volte pelo mesmo caminho. ${n(q)} ${dir?'−':'+'} ${d} = ${n(x)}. Você chega a A.`,
+    `<b>Cuidado:</b> a coluna ${n(dir?x-d:x+d)} também fica a ${d} unidades de A, mas do lado oposto ao pedido.`
+  ]};},
 /* coordenada que falta, segmento inclinado */
-function(){var t=g9Terno(r,8),x=r.i(-4,3),y=r.i(-3,3),k=y+t[1];return {q:'A distância entre A'+g9P([x,y])+' e B('+n(x+t[0])+', k) é '+t[2]+' unidades, e B está acima de A. Quanto vale k?',a:'k = '+n(k),o:g9Et('k = '+n(k),[t[1],y-t[1],y+t[2],k+1,k-1].map(function(v){return 'k = '+n(v);})),s:['No x andamos '+g9dif(x+t[0],x)+' = '+t[0]+'.','Pitágoras: '+t[2]+'² = '+t[0]+'² + (subida)² → (subida)² = '+(t[2]*t[2])+' − '+(t[0]*t[0])+' = '+(t[1]*t[1])+' → subida = '+t[1]+'.','k = '+n(y)+' + '+t[1]+' = '+n(k)+'.']};}
+function(){var t=g9Terno(r,8),x=r.i(-4,3),y=r.i(-3,3),k=y+t[1];return {q:'A distância entre A'+g9P([x,y])+' e B('+n(x+t[0])+', k) é '+t[2]+' unidades, e B está acima de A. Quanto vale k?',a:'k = '+n(k),o:g9Et('k = '+n(k),[t[1],y-t[1],y+t[2],k+1,k-1].map(function(v){return 'k = '+n(v);})),s:[
+    `<b>O que a questão pede:</b> descubra k, a altura do ponto B.`,
+    `<b>O que já sabemos:</b> a distância direta mede ${t[2]} unidades. B fica acima de A, que está na altura ${n(y)}.`,
+    `<b>A ideia:</b> imagine um caminho para a direita e depois para cima. Ele forma um canto reto. Pelo teorema de Pitágoras, o quadrado da distância direta é a soma dos quadrados dos dois trechos.`,
+    `<b>Na horizontal:</b> ${g9dif(x+t[0],x)} = ${t[0]}.`,
+    `<b>Isolando a subida:</b> retire o quadrado do trecho conhecido. Subida² = ${t[2]}² − ${t[0]}² = ${t[2]**2} − ${t[0]**2} = ${t[1]**2}.`,
+    `<b>Achando a subida:</b> ${t[1]} × ${t[1]} = ${t[1]**2}, então subimos ${t[1]}.`,
+    `<b>Chegando a B:</b> k = ${n(y)} + ${t[1]} = ${n(k)}.`,
+    `<b>Conferindo:</b> ${g9dif(k,y)} = ${t[1]}. A subida confere.`,
+    `<b>Cuidado:</b> subtrair a subida colocaria B abaixo de A.`
+  ]};}
 ]);}});
 
 topic({id:'c27-ponto-medio',nome:'Ponto médio de um segmento',ano:'9º ano',area:'Geometria',
