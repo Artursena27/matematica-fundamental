@@ -243,30 +243,76 @@ tags:'capítulo 27 geometria no plano cartesiano ponto médio coordenadas do pon
 gen:function(r,i){
   var par=function(){var A=[r.i(-8,6),r.i(-8,6)],B;do{B=[A[0]+2*r.i(-5,5),A[1]+2*r.i(-5,5)];}while(B[0]===A[0]||B[1]===A[1]);return [A,B,[(A[0]+B[0])/2,(A[1]+B[1])/2]];};
   var erros=function(A,B,M){return g9Et('M'+g9P(M),[[A[0]+B[0],A[1]+B[1]],[(B[0]-A[0])/2,(B[1]-A[1])/2],[M[1],M[0]],[M[0]+1,M[1]],[M[0],M[1]-1],[M[0]-1,M[1]+1]].map(function(q){return 'M'+g9P(q);}));};
-  var conta=function(A,B,M){return ['x do ponto médio: ('+n(A[0])+' + '+p(B[0])+') ÷ 2 = '+n(A[0]+B[0])+' ÷ 2 = '+n(M[0])+'.','y do ponto médio: ('+n(A[1])+' + '+p(B[1])+') ÷ 2 = '+n(A[1]+B[1])+' ÷ 2 = '+n(M[1])+'.'];};
+  var conta=function(A,B,M){return ['<b>Coluna:</b> ('+n(A[0])+' + '+p(B[0])+') ÷ 2 = '+n(A[0]+B[0])+' ÷ 2 = '+n(M[0])+'.','<b>Altura:</b> ('+n(A[1])+' + '+p(B[1])+') ÷ 2 = '+n(A[1]+B[1])+' ÷ 2 = '+n(M[1])+'.'];};
+  var meio=function(A,B,M,pedido,ideia,fig='',aviso=''){var eixo=A[0]===B[0]?1:0;return [
+    `<b>O que a questão pede:</b> ${pedido}`,
+    `<b>O que já sabemos:</b> use os pontos ${g9P(A)} e ${g9P(B)}. Em cada par, x indica a coluna e y indica a altura.`,
+    `<b>A ideia:</b> ${ideia} Para ficar a meio caminho em cada direção, faça a média dos dois valores. Some e divida por dois.`,
+    ...conta(A,B,M),
+    `<b>Juntando:</b> escreva a coluna antes da altura. Você chega a <b>M${g9P(M)}</b>.`,
+    `<b>Conferindo:</b> na ${eixo?'altura':'coluna'}, do início até M, a mudança é ${g9dif(M[eixo],A[eixo])} = ${n(M[eixo]-A[eixo])}. No trecho seguinte, ${g9dif(B[eixo],M[eixo])} = ${n(B[eixo]-M[eixo])}.${fig}`,
+    `<b>Cuidado:</b> ${aviso?aviso:'somar e parar aí dá o dobro de cada valor procurado. Divida as duas somas por 2.'}`
+  ];};
   return mix(i,[
 /* direto */
-function(){var z=par();return {q:'Qual é o ponto médio M do segmento de extremos A'+g9P(z[0])+' e B'+g9P(z[1])+'?',a:'M'+g9P(z[2]),o:erros(z[0],z[1],z[2]),s:['O ponto médio é a média das coordenadas.'].concat(conta(z[0],z[1],z[2]),['M'+g9P(z[2])+'.'])};},
+function(){var z=par();return {q:'Qual é o ponto médio M do segmento de extremos A'+g9P(z[0])+' e B'+g9P(z[1])+'?',a:'M'+g9P(z[2]),o:erros(z[0],z[1],z[2]),s:meio(...z,'localize o ponto médio M, que divide AB em duas partes iguais.','Os dois extremos têm o mesmo peso.')};},
 /* no gráfico */
-function(){var x=r.i(-5,-1),y=r.i(-5,3),A=[x,y],B=[x+2*r.i(2,4),y+2*r.p([-2,-1,1,2])],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {q:'Quais são as coordenadas do ponto médio M do segmento AB da figura?'+g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'}],r:'Segmento AB no plano cartesiano'}),a:'M'+g9P(M),o:erros(A,B,M),s:['Lendo na figura: A'+g9P(A)+' e B'+g9P(B)+'.'].concat(conta(A,B,M),['M'+g9P(M)+'.'+g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'},{p:M,t:'M',c:G9_VD}],m:230})])};},
+function(){var x=r.i(-5,-1),y=r.i(-5,3),A=[x,y],B=[x+2*r.i(2,4),y+2*r.p([-2,-1,1,2])],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {q:'Quais são as coordenadas do ponto médio M do segmento AB da figura?'+g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'}],r:'Segmento AB no plano cartesiano'}),a:'M'+g9P(M),o:erros(A,B,M),s:meio(A,B,M,'ache o meio do traço entre A e B.','Leia cada ponto seguindo a grade até os eixos.',''+g9Plano({S:[{a:A,b:B}],P:[{p:A,t:'A'},{p:B,t:'B'},{p:M,t:'M',c:G9_VD}],m:230}))};},
 /* segmento horizontal ou vertical */
-function(){var hz=r.f()<.5,k=r.nz(-7,7),a=r.i(-9,2),b=a+2*r.i(2,6),A=hz?[a,k]:[k,a],B=hz?[b,k]:[k,b],M=hz?[(a+b)/2,k]:[k,(a+b)/2];return {q:'O segmento '+(hz?'horizontal':'vertical')+' AB tem extremos A'+g9P(A)+' e B'+g9P(B)+'. Qual é o seu ponto médio?',a:'M'+g9P(M),o:g9Et('M'+g9P(M),[hz?[(b-a)/2,k]:[k,(b-a)/2],[M[1],M[0]],hz?[a+b,k]:[k,a+b],[M[0]+1,M[1]],[M[0],M[1]+1]].map(function(q){return 'M'+g9P(q);})),s:[hz?'O y é o mesmo nos dois pontos, então o y do ponto médio também é '+n(k)+'.':'O x é o mesmo nos dois pontos, então o x do ponto médio também é '+n(k)+'.',(hz?'x':'y')+' do ponto médio: ('+n(a)+' + '+p(b)+') ÷ 2 = '+n(a+b)+' ÷ 2 = '+n((a+b)/2)+'.']};},
+function(){var hz=r.f()<.5,k=r.nz(-7,7),a=r.i(-9,2),b=a+2*r.i(2,6),A=hz?[a,k]:[k,a],B=hz?[b,k]:[k,b],M=hz?[(a+b)/2,k]:[k,(a+b)/2];return {q:'O segmento '+(hz?'horizontal':'vertical')+' AB tem extremos A'+g9P(A)+' e B'+g9P(B)+'. Qual é o seu ponto médio?',a:'M'+g9P(M),o:g9Et('M'+g9P(M),[hz?[(b-a)/2,k]:[k,(b-a)/2],[M[1],M[0]],hz?[a+b,k]:[k,a+b],[M[0]+1,M[1]],[M[0],M[1]+1]].map(function(q){return 'M'+g9P(q);})),s:meio(A,B,M,'ache o ponto que divide AB em duas partes iguais.',hz?'A altura se mantém porque o traço fica deitado.':'A coluna se mantém porque o traço fica em pé.','','metade do comprimento indica quanto andar a partir de A. Lembre de considerar a posição inicial.')};},
 /* com meio */
-function(){var A=[r.i(-7,6),r.i(-7,6)],B;do{B=[r.i(-7,8),r.i(-7,8)];}while((A[0]+B[0])%2===0||A[1]===B[1]);var M=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {q:'Encontre o ponto médio M do segmento de extremos A'+g9P(A)+' e B'+g9P(B)+'.',a:'M'+g9P(M),o:erros(A,B,M),s:conta(A,B,M).concat(['A soma pode ser ímpar: aí a coordenada fica com vírgula, sem problema.','M'+g9P(M)+' (com vírgula decimal, separamos x e y com ponto e vírgula).'])};},
+function(){var A=[r.i(-7,6),r.i(-7,6)],B;do{B=[r.i(-7,8),r.i(-7,8)];}while((A[0]+B[0])%2===0||A[1]===B[1]);var M=[(A[0]+B[0])/2,(A[1]+B[1])/2];return {q:'Encontre o ponto médio M do segmento de extremos A'+g9P(A)+' e B'+g9P(B)+'.',a:'M'+g9P(M),o:erros(A,B,M),s:meio(A,B,M,'ache o ponto que fica exatamente no meio de AB.','O meio pode cair entre duas marcas da grade.','','não arredonde a metade de uma soma ímpar. A vírgula marca a parte decimal e o ponto e vírgula separa as coordenadas.')};},
 /* achar a outra ponta */
-function(){var z=par(),A=z[0],B=z[1],M=z[2],f=function(q){return 'B'+g9P(q);};return {q:'M'+g9P(M)+' é o ponto médio do segmento AB, e A é o ponto '+g9P(A)+'. Quais são as coordenadas de B?',a:f(B),o:g9Et(f(B),[[(A[0]+M[0])/2,(A[1]+M[1])/2],[M[0]+A[0],M[1]+A[1]],[M[0]-A[0],M[1]-A[1]],[B[1],B[0]],[B[0]+1,B[1]]].map(f)),s:['De A até M o x '+(M[0]>A[0]?'aumenta':'diminui')+' '+Math.abs(M[0]-A[0])+'. De M até B, repete: '+n(M[0])+(M[0]>A[0]?' + ':' − ')+Math.abs(M[0]-A[0])+' = '+n(B[0])+'.','De A até M o y '+(M[1]>A[1]?'aumenta':'diminui')+' '+Math.abs(M[1]-A[1])+'. Repete: '+n(M[1])+(M[1]>A[1]?' + ':' − ')+Math.abs(M[1]-A[1])+' = '+n(B[1])+'.','B'+g9P(B)+'. Confira: a média de A e B tem que dar M.']};},
+function(){var z=par(),A=z[0],B=z[1],M=z[2],f=function(q){return 'B'+g9P(q);};return {q:'M'+g9P(M)+' é o ponto médio do segmento AB, e A é o ponto '+g9P(A)+'. Quais são as coordenadas de B?',a:f(B),o:g9Et(f(B),[[(A[0]+M[0])/2,(A[1]+M[1])/2],[M[0]+A[0],M[1]+A[1]],[M[0]-A[0],M[1]-A[1]],[B[1],B[0]],[B[0]+1,B[1]]].map(f)),s:[
+    `<b>O que a questão pede:</b> descubra a outra ponta B do segmento.`,
+    `<b>O que já sabemos:</b> você conhece A${g9P(A)} e o meio M${g9P(M)}. O primeiro número é a coluna e o segundo, a altura.`,
+    `<b>A ideia:</b> de A até M você percorre metade do caminho. Repita o mesmo movimento a partir de M para completar o segmento.`,
+    `<b>Na coluna:</b> ${g9dif(M[0],A[0])} = ${n(M[0]-A[0])}. Repita a mudança: ${n(M[0])} + ${p(M[0]-A[0])} = ${n(B[0])}.`,
+    `<b>Na altura:</b> ${g9dif(M[1],A[1])} = ${n(M[1]-A[1])}. Repita: ${n(M[1])} + ${p(M[1]-A[1])} = ${n(B[1])}.`,
+    `<b>Conferindo:</b> com B${g9P(B)}, confira se as médias devolvem M.`,
+    ...conta(A,B,M),
+    `<b>Cuidado:</b> a média de A e M daria um ponto antes de M. B fica depois dele.`
+  ]};},
 /* problema */
-function(){var z=par(),T='A'+g9P(z[0]),U='B'+g9P(z[1]),L=r.p(['Num mapa quadriculado, Ana está em '+T+' e Bruno está em '+U+'. Eles combinaram de se encontrar exatamente no meio do caminho em linha reta. Em que ponto vão se encontrar?','Um cabo reto liga uma torre em '+T+' a outra em '+U+'. Uma antena vai ser presa exatamente no meio do cabo. Em que ponto do mapa ela fica?','Uma estrada reta vai da casa de Lia, em '+T+', até a casa de Caio, em '+U+'. Uma parada de ônibus fica exatamente no meio. Em que ponto do mapa ela está?']);return {q:L,a:'M'+g9P(z[2]),o:erros(z[0],z[1],z[2]),s:['“Exatamente no meio” → ponto médio.'].concat(conta(z[0],z[1],z[2]))};},
+function(){var z=par(),T='A'+g9P(z[0]),U='B'+g9P(z[1]),L=r.p(['Num mapa quadriculado, Ana está em '+T+' e Bruno está em '+U+'. Eles combinaram de se encontrar exatamente no meio do caminho em linha reta. Em que ponto vão se encontrar?','Um cabo reto liga uma torre em '+T+' a outra em '+U+'. Uma antena vai ser presa exatamente no meio do cabo. Em que ponto do mapa ela fica?','Uma estrada reta vai da casa de Lia, em '+T+', até a casa de Caio, em '+U+'. Uma parada de ônibus fica exatamente no meio. Em que ponto do mapa ela está?']);return {q:L,a:'M'+g9P(z[2]),o:erros(z[0],z[1],z[2]),s:meio(...z,'localize no mapa o meio do caminho em linha reta.','O ponto precisa ficar à mesma distância de A e de B.')};},
 /* encontro das diagonais do retângulo */
-function(){var x=r.i(-6,0),y=r.i(-6,0),b=2*r.i(2,5),h=2*r.i(1,4),V=[[x,y],[x+b,y],[x+b,y+h],[x,y+h]],M=[x+b/2,y+h/2];return {q:'O retângulo ABCD tem vértices '+g9Lista(V)+'. Em que ponto as diagonais se cruzam?',a:'M'+g9P(M),o:g9Et('M'+g9P(M),[[b/2,h/2],[M[1],M[0]],[x+b,y+h],[M[0]+1,M[1]],[M[0],M[1]+1]].map(function(q){return 'M'+g9P(q);})),s:['As diagonais do retângulo se cruzam no meio: é o ponto médio de AC.'].concat(conta(V[0],V[2],M),['Confira com BD: dá o mesmo ponto.'+g9Plano({G:V,S:[{a:V[0],b:V[2],c:G9_LA,w:1.8},{a:V[1],b:V[3],c:G9_LA,w:1.8}],P:g9Let(V),m:230})])};},
+function(){var x=r.i(-6,0),y=r.i(-6,0),b=2*r.i(2,5),h=2*r.i(1,4),V=[[x,y],[x+b,y],[x+b,y+h],[x,y+h]],M=[x+b/2,y+h/2];return {q:'O retângulo ABCD tem vértices '+g9Lista(V)+'. Em que ponto as diagonais se cruzam?',a:'M'+g9P(M),o:g9Et('M'+g9P(M),[[b/2,h/2],[M[1],M[0]],[x+b,y+h],[M[0]+1,M[1]],[M[0],M[1]+1]].map(function(q){return 'M'+g9P(q);})),s:meio(V[0],V[2],M,'ache o cruzamento das diagonais, os traços que ligam cantos opostos.','No retângulo, cada diagonal corta a outra ao meio. Use AC.',g9Plano({G:V,S:[{a:V[0],b:V[2],c:G9_LA,w:1.8},{a:V[1],b:V[3],c:G9_LA,w:1.8}],P:g9Let(V),m:230}),'usar A e B dá o meio de um lado. Para chegar ao centro, escolha cantos opostos.')};},
 /* centro da circunferência */
-function(){var z=par(),f=function(q){return g9P(q);};return {q:'Um diâmetro de uma circunferência tem extremos A'+g9P(z[0])+' e B'+g9P(z[1])+'. Qual é o centro dessa circunferência?',a:f(z[2]),o:erros(z[0],z[1],z[2]).map(function(t){return t.slice(1);}),s:['O centro fica no meio do diâmetro: é o ponto médio de AB.'].concat(conta(z[0],z[1],z[2]))};},
+function(){var z=par(),f=function(q){return g9P(q);};return {q:'Um diâmetro de uma circunferência tem extremos A'+g9P(z[0])+' e B'+g9P(z[1])+'. Qual é o centro dessa circunferência?',a:f(z[2]),o:erros(z[0],z[1],z[2]).map(function(t){return t.slice(1);}),s:meio(...z,'ache o centro da circunferência.','O diâmetro liga duas pontas da circunferência passando pelo centro. Cada metade mede um raio.','','metade do comprimento do diâmetro dá o raio. Para localizar o centro, você precisa de duas coordenadas.')};},
 /* coordenada que falta */
-function(){var z=par(),A=z[0],B=z[1],M=z[2],k=B[1],f=function(v){return 'k = '+n(v);};return {q:'O ponto M'+g9P(M)+' é o ponto médio do segmento de extremos A'+g9P(A)+' e B('+n(B[0])+', k). Quanto vale k?',a:f(k),o:g9Et(f(k),[(A[1]+M[1])/2,M[1]-A[1],M[1]+A[1],k+2,k-2,k+1].map(f)),s:['O k é um y, então use só os y: ('+n(A[1])+' + k) ÷ 2 = '+n(M[1])+'.','Multiplique por 2: '+n(A[1])+' + k = '+n(2*M[1])+'.','k = '+n(2*M[1])+' − '+p(A[1])+' = '+n(k)+'.']};},
+function(){var z=par(),A=z[0],B=z[1],M=z[2],k=B[1],f=function(v){return 'k = '+n(v);};return {q:'O ponto M'+g9P(M)+' é o ponto médio do segmento de extremos A'+g9P(A)+' e B('+n(B[0])+', k). Quanto vale k?',a:f(k),o:g9Et(f(k),[(A[1]+M[1])/2,M[1]-A[1],M[1]+A[1],k+2,k-2,k+1].map(f)),s:[
+    `<b>O que a questão pede:</b> descubra k, a altura de B.`,
+    `<b>O que já sabemos:</b> a altura de A é ${n(A[1])} e a do meio M é ${n(M[1])}. As alturas são os segundos números dos pares.`,
+    `<b>A ideia:</b> a altura do meio é a média das duas alturas. Se você dobrar essa média, recupera a soma das alturas das pontas.`,
+    `<b>Recuperando a soma:</b> 2 × ${p(M[1])} = ${n(2*M[1])}.`,
+    `<b>Retirando a parte de A:</b> k = ${g9dif(2*M[1],A[1])} = ${n(k)}.`,
+    `<b>Conferindo:</b> refaça a média. (${n(A[1])} + ${p(k)}) ÷ 2 = ${n(A[1]+k)} ÷ 2 = ${n(M[1])}.`,
+    `<b>Cuidado:</b> calcular a média de A e M dá a altura de um ponto entre eles. B fica além de M.`
+  ]};},
 /* mediana */
-function(){var t=g9Terno(r,8),bx=r.i(1,4),by=r.i(0,3),A=[r.i(-4,1),r.i(-4,1)],M=[A[0]+t[0],A[1]+t[1]],B=[M[0]-bx,M[1]+by],C=[M[0]+bx,M[1]-by];return {q:'No triângulo de vértices '+g9Lista([A,B,C])+', M é o ponto médio de BC. Quanto mede a mediana AM, em unidades (u)?',a:g9u(t[2]),o:g9Er(t[2],[t[0]+t[1],Math.abs(t[0]-t[1]),t[2]+2],g9u,1),s:['Ponto médio de BC: x = ('+n(B[0])+' + '+p(C[0])+') ÷ 2 = '+n(M[0])+' e y = ('+n(B[1])+' + '+p(C[1])+') ÷ 2 = '+n(M[1])+' → M'+g9P(M)+'.','De A até M: anda '+t[0]+' no x e '+t[1]+' no y.','AM² = '+(t[0]*t[0])+' + '+(t[1]*t[1])+' = '+(t[2]*t[2])+' → AM = '+t[2]+' u.']};},
+function(){var t=g9Terno(r,8),bx=r.i(1,4),by=r.i(0,3),A=[r.i(-4,1),r.i(-4,1)],M=[A[0]+t[0],A[1]+t[1]],B=[M[0]-bx,M[1]+by],C=[M[0]+bx,M[1]-by];return {q:'No triângulo de vértices '+g9Lista([A,B,C])+', M é o ponto médio de BC. Quanto mede a mediana AM, em unidades (u)?',a:g9u(t[2]),o:g9Er(t[2],[t[0]+t[1],Math.abs(t[0]-t[1]),t[2]+2],g9u,1),s:[
+    `<b>O que a questão pede:</b> meça a mediana, o traço de A até o meio do lado BC.`,
+    `<b>O que já sabemos:</b> use B${g9P(B)} e C${g9P(C)} para localizar M.`,
+    `<b>A ideia:</b> faça a média de cada par de coordenadas. Depois use Pitágoras, que soma os quadrados dos caminhos horizontal e vertical para obter o quadrado da distância direta.`,
+    ...conta(B,C,M),
+    `<b>Para o lado:</b> ${g9dif(M[0],A[0])} = ${t[0]}.`,
+    `<b>Para cima:</b> ${g9dif(M[1],A[1])} = ${t[1]}.`,
+    `<b>Distância:</b> AM² = ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}.`,
+    `<b>Conferindo:</b> AM mede ${t[2]} u, pois ${t[2]} × ${t[2]} = ${t[2]**2}.`,
+    `<b>Cuidado:</b> somar os dois deslocamentos mede um caminho dobrado, mais longo que AM.`
+  ]};},
 /* quatro partes iguais */
-function(){var A=[r.i(-7,2),r.i(-7,2)],e=[r.nz(-2,2),r.nz(-2,2)],B=[A[0]+4*e[0],A[1]+4*e[1]],M=[A[0]+2*e[0],A[1]+2*e[1]],N=[A[0]+e[0],A[1]+e[1]],f=function(q){return 'N'+g9P(q);};return {q:'M é o ponto médio do segmento de extremos A'+g9P(A)+' e B'+g9P(B)+', e N é o ponto médio de AM. Quais são as coordenadas de N?',a:f(N),o:g9Et(f(N),[M,[A[0]+3*e[0],A[1]+3*e[1]],[N[1],N[0]],[N[0]+1,N[1]],[N[0],N[1]+1]].map(f)),s:['Primeiro M: x = ('+n(A[0])+' + '+p(B[0])+') ÷ 2 = '+n(M[0])+' e y = ('+n(A[1])+' + '+p(B[1])+') ÷ 2 = '+n(M[1])+' → M'+g9P(M)+'.','Agora N, no meio de A e M: x = ('+n(A[0])+' + '+p(M[0])+') ÷ 2 = '+n(N[0])+' e y = ('+n(A[1])+' + '+p(M[1])+') ÷ 2 = '+n(N[1])+'.','N'+g9P(N)+'.']};}
+function(){var A=[r.i(-7,2),r.i(-7,2)],e=[r.nz(-2,2),r.nz(-2,2)],B=[A[0]+4*e[0],A[1]+4*e[1]],M=[A[0]+2*e[0],A[1]+2*e[1]],N=[A[0]+e[0],A[1]+e[1]],f=function(q){return 'N'+g9P(q);};return {q:'M é o ponto médio do segmento de extremos A'+g9P(A)+' e B'+g9P(B)+', e N é o ponto médio de AM. Quais são as coordenadas de N?',a:f(N),o:g9Et(f(N),[M,[A[0]+3*e[0],A[1]+3*e[1]],[N[1],N[0]],[N[0]+1,N[1]],[N[0],N[1]+1]].map(f)),s:[
+    `<b>O que a questão pede:</b> encontre N, o meio do trecho AM.`,
+    `<b>O que já sabemos:</b> A${g9P(A)} e B${g9P(B)} são as pontas. M fica no meio delas.`,
+    `<b>A ideia:</b> para dividir um trecho ao meio, faça a média das colunas e a das alturas. Repita com o trecho menor.`,
+    `<b>Localizando M:</b> use A e B.`,
+    ...conta(A,B,M),
+    `<b>Localizando N:</b> agora use A e M${g9P(M)}.`,
+    ...conta(A,M,N),
+    `<b>Conferindo:</b> em N${g9P(N)}, a mudança de coluna desde A é ${g9dif(N[0],A[0])} = ${n(e[0])}. Até M falta a mesma mudança, ${g9dif(M[0],N[0])} = ${n(e[0])}.`,
+    `<b>Cuidado:</b> parar em M divide o percurso em duas partes. N fica a um quarto do caminho desde A.`
+  ]};}
 ]);}});
 
 topic({id:'c27-perimetro-area',nome:'Perímetro e área no plano cartesiano',ano:'9º ano',area:'Geometria',
