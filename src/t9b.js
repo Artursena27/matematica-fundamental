@@ -150,26 +150,109 @@ gen:function(r,i){
   var L=g9un('L'),mL=g9un('mL'),mil=function(certa,f){return g9Er(certa,r.sh([certa*10,certa/10,certa*100,certa/100,certa*1000]).filter(function(x){return rnd(x,6)>=.0001;}),f,1);};
   return mix(i,[
 /* m³ → L */
-function(){var x=r.p([.5,1.5,2,2.5,3,4,5,.8,1.2,7,10,12]);return {q:'Quantos litros cabem em '+g9m3(x)+'?',a:L(x*1000),o:mil(x*1000,L),s:['1 m³ = 1.000 dm³ e 1 dm³ = 1 L. Então 1 m³ = 1.000 L.',n(x)+' × 1.000 = '+L(x*1000)+'.']};},
+function(){var x=r.p([.5,1.5,2,2.5,3,4,5,.8,1.2,7,10,12]);return {q:'Quantos litros cabem em '+g9m3(x)+'?',a:L(x*1000),o:mil(x*1000,L),s:[
+    `<b>O que a questão pede:</b> descubra quantos litros cabem em ${g9m3(x)}.`,
+    `<b>O que já sabemos:</b> um metro cúbico (m³) é o espaço de um cubo com um metro de lado. Um cubo de um decímetro de lado comporta um litro.`,
+    `<b>A ideia:</b> em um metro cabem dez decímetros. Imagine dez cubinhos por fila, dez filas por camada e dez camadas.`,
+    `<b>Uma camada:</b> 10 × 10 = 100 cubinhos.`,
+    `<b>Cubo inteiro:</b> 100 × 10 = 1.000 cubinhos de um litro.`,
+    `<b>Convertendo:</b> ${n(x)} × 1.000 = ${L(x*1000)}.`,
+    `<b>Conferindo:</b> ${n(x*1000)} ÷ 1.000 = ${g9m3(x)}.`,
+    `<b>Cuidado:</b> multiplicar por 100 conta só uma camada. Falta considerar a altura.`
+  ]};},
 /* um degrau */
-function(){var U=['m','dm','cm','mm'],k=r.i(0,2),desce=r.f()<.5,x=desce?r.p([2,3,5,8,.5,1.2,.25,4.5,.06,12]):r.p([2000,5000,3500,700,450,12000,80,900,6000]),de=U[desce?k:k+1],pa=U[desce?k+1:k],v=desce?x*1000:x/1000,f=g9u3(pa);return {q:'Converta '+g9u3(de)(x)+' em '+pa+'³.',a:f(v),o:mil(v,f),s:['Em volume, cada degrau da escada m³ → dm³ → cm³ → mm³ vale 1.000.',desce?'De '+de+'³ para '+pa+'³ a unidade fica menor: multiplique por 1.000.':'De '+de+'³ para '+pa+'³ a unidade fica maior: divida por 1.000.',n(x)+(desce?' × ':' ÷ ')+'1.000 = '+f(v)+'.']};},
+function(){var U=['m','dm','cm','mm'],k=r.i(0,2),desce=r.f()<.5,x=desce?r.p([2,3,5,8,.5,1.2,.25,4.5,.06,12]):r.p([2000,5000,3500,700,450,12000,80,900,6000]),de=U[desce?k:k+1],pa=U[desce?k+1:k],v=desce?x*1000:x/1000,f=g9u3(pa);return {q:'Converta '+g9u3(de)(x)+' em '+pa+'³.',a:f(v),o:mil(v,f),s:[
+    `<b>O que a questão pede:</b> expresse ${g9u3(de)(x)} em ${pa}³.`,
+    `<b>O que já sabemos:</b> o símbolo ³ indica volume, o espaço ocupado. As unidades ${de}³ e ${pa}³ são vizinhas na sequência m³, dm³, cm³, mm³.`,
+    `<b>A ideia:</b> o cubo maior comporta dez menores em cada direção. Uma camada tem 10 × 10 = 100 cubinhos. Nas dez camadas há 100 × 10 = 1.000.`,
+    `<b>Escolhendo a operação:</b> a nova unidade é ${desce?'menor. Você precisa de mais cubinhos, então multiplique':'maior. Agrupe os cubinhos de mil em mil, então divida'}.`,
+    `<b>Convertendo:</b> ${n(x)} ${desce?'×':'÷'} 1.000 = ${f(v)}.`,
+    `<b>Conferindo:</b> faça o caminho inverso. ${n(v,6)} ${desce?'÷':'×'} 1.000 = ${g9u3(de)(x)}.`,
+    `<b>Cuidado:</b> o fator 10 sozinho serve para comprimentos. Aqui há três direções.`
+  ]};},
 /* cm³ → L */
-function(){var x=r.p([250,500,750,1500,2000,3500,4000,350,600,12000,1200,18000]);return {q:'Um recipiente tem volume interno de '+g9cm3(x)+'. Quantos litros cabem nele?',a:L(x/1000),o:mil(x/1000,L),s:['1 cm³ = 1 mL, então '+g9cm3(x)+' = '+mL(x)+'.','1 L = 1.000 mL: '+n(x)+' ÷ 1.000 = '+L(x/1000)+'.']};},
+function(){var x=r.p([250,500,750,1500,2000,3500,4000,350,600,12000,1200,18000]);return {q:'Um recipiente tem volume interno de '+g9cm3(x)+'. Quantos litros cabem nele?',a:L(x/1000),o:mil(x/1000,L),s:[
+    `<b>O que a questão pede:</b> ache a capacidade do recipiente em litros.`,
+    `<b>O que já sabemos:</b> o espaço interno mede ${g9cm3(x)}. Um centímetro cúbico é um cubinho com 1 cm de lado. Ele comporta um mililitro (mL).`,
+    `<b>A ideia:</b> troque os cubinhos por mililitros. Como mil mililitros enchem uma garrafa de um litro, divida por mil para contar quantas garrafas cabem no recipiente.`,
+    `<b>Em mililitros:</b> ${g9cm3(x)} = ${mL(x)}.`,
+    `<b>Em litros:</b> ${n(x)} ÷ 1.000 = ${L(x/1000)}.`,
+    `<b>Conferindo:</b> ${n(x/1000)} × 1.000 = ${mL(x)}. Você recupera a capacidade inicial.`,
+    `<b>Cuidado:</b> um cubinho de 1 cm de lado cabe numa colher. Atribuir um litro a cada cubinho exagera a capacidade.`
+  ]};},
 /* dois degraus */
-function(){var d=r.f()<.5,x=d?r.p([1,2,3,.5,.2,.04,1.5,.006]):r.p([1000000,2000000,500000,250000,3000000,40000]),v=d?x*1e6:x/1e6,f=d?g9cm3:g9m3;return {q:'Converta '+(d?g9m3(x):g9cm3(x))+' em '+(d?'cm³':'m³')+'.',a:f(v),o:g9Er(v,[d?x*100:x/100,d?x*1000:x/1000,d?x*10000:x/10000].filter(function(z){return z>=.0001;}).concat([v*10,v/10]),f,1),s:['De m³ até cm³ são dois degraus: m³ → dm³ → cm³.','Cada degrau vale 1.000, então são 1.000 × 1.000 = 1.000.000.',n(x)+(d?' × ':' ÷ ')+'1.000.000 = '+f(v)+'.']};},
+function(){var d=r.f()<.5,x=d?r.p([1,2,3,.5,.2,.04,1.5,.006]):r.p([1000000,2000000,500000,250000,3000000,40000]),v=d?x*1e6:x/1e6,f=d?g9cm3:g9m3;return {q:'Converta '+(d?g9m3(x):g9cm3(x))+' em '+(d?'cm³':'m³')+'.',a:f(v),o:g9Er(v,[d?x*100:x/100,d?x*1000:x/1000,d?x*10000:x/10000].filter(function(z){return z>=.0001;}).concat([v*10,v/10]),f,1),s:[
+    `<b>O que a questão pede:</b> passe de ${d?'metros cúbicos para centímetros cúbicos':'centímetros cúbicos para metros cúbicos'}.`,
+    `<b>O que já sabemos:</b> entre m³ e cm³ existe o decímetro cúbico (dm³). Vamos fazer duas trocas de unidade.`,
+    `<b>A ideia:</b> em cada troca, dez cubos menores cabem em cada direção. São 10 × 10 = 100 por camada e 100 × 10 = 1.000 no total. ${d?'Multiplique para contar cubos menores.':'Divida para agrupar em cubos maiores.'}`,
+    `<b>Até dm³:</b> ${n(x)} ${d?'×':'÷'} 1.000 = ${n(d?x*1000:x/1000,6)} dm³.`,
+    `<b>Até o destino:</b> ${n(d?x*1000:x/1000,6)} ${d?'×':'÷'} 1.000 = ${f(v)}.`,
+    `<b>Conferindo:</b> as duas trocas juntas usam 1.000 × 1.000 = 1.000.000. ${n(v,6)} ${d?'÷':'×'} 1.000.000 = ${n(x)}.`,
+    `<b>Cuidado:</b> parar depois da primeira conta deixa o resultado em dm³.`
+  ]};},
 /* L → m³ / dm³ / cm³ */
-function(){var k=r.i(0,2),x=[r.p([500,1500,2000,8000,12000,250]),r.p([3,7.5,12,20,45]),r.p([2,.5,1.5,.25,3])][k],v=[x/1000,x,x*1000][k],f=g9u3(['m','dm','cm'][k]);return {q:L(x)+' correspondem a quantos '+['m³','dm³','cm³'][k]+'?',a:f(v),o:mil(v,f),s:[['1 m³ = 1.000 L: divida por 1.000.','1 dm³ = 1 L: o número não muda.','1 L = 1.000 mL = 1.000 cm³: multiplique por 1.000.'][k],L(x)+' = '+f(v)+'.']};},
+function(){var k=r.i(0,2),x=[r.p([500,1500,2000,8000,12000,250]),r.p([3,7.5,12,20,45]),r.p([2,.5,1.5,.25,3])][k],v=[x/1000,x,x*1000][k],f=g9u3(['m','dm','cm'][k]);return {q:L(x)+' correspondem a quantos '+['m³','dm³','cm³'][k]+'?',a:f(v),o:mil(v,f),s:[
+    `<b>O que a questão pede:</b> escreva ${L(x)} em ${['m³','dm³','cm³'][k]}.`,
+    `<b>O que já sabemos:</b> um litro ocupa um decímetro cúbico (dm³). Imagine um cubo com 10 cm de lado cheio de água.`,
+    `<b>A ideia:</b> ${['um metro tem dez decímetros. Cabem dez desses cubos em cada direção de um metro cúbico.','o litro mede a capacidade e o decímetro cúbico mede o espaço ocupado. As duas unidades representam a mesma quantidade.','em cada direção do cubo de um litro cabem dez cubinhos de um centímetro de lado.'][k]}`,
+    `<b>Comparando:</b> ${k===1?'1 L ocupa exatamente 1 dm³. Para cada litro, conte um cubo.':'10 × 10 = 100 por camada. Com dez camadas, 100 × 10 = 1.000.'}`,
+    `<b>Convertendo:</b> ${n(x)} ${['÷ 1.000','× 1','× 1.000'][k]} = ${f(v)}.`,
+    `<b>Conferindo:</b> ${n(v,6)} ${['× 1.000','÷ 1','÷ 1.000'][k]} = ${L(x)}.`,
+    `<b>Cuidado:</b> ${['metros cúbicos são maiores que litros, então o número precisa diminuir.','dividir por mil daria metros cúbicos.','cada litro reúne muitos cubinhos. Dividir por mil inverteria a troca.'][k]}`
+  ]};},
 /* igualdade certa */
-function(){var P=[['1 m³ = 1.000 L',['1 m³ = 100 L','1 m³ = 10 L','1 m³ = 1 L']],['1 dm³ = 1 L',['1 dm³ = 10 L','1 dm³ = 100 L','1 dm³ = 1 mL']],['1 cm³ = 1 mL',['1 cm³ = 1 L','1 cm³ = 10 mL','1 cm³ = 1.000 mL']],['1 m³ = 1.000.000 cm³',['1 m³ = 100 cm³','1 m³ = 1.000 cm³','1 m³ = 10.000 cm³']],['1 cm³ = 1.000 mm³',['1 cm³ = 10 mm³','1 cm³ = 100 mm³','1 cm³ = 10.000 mm³']]],x=r.p(P),T=r.sh([x[0]].concat(x[1]));return {q:'Qual destas igualdades está certa: '+T.slice(0,3).join('; ')+' ou '+T[3]+'?',a:x[0],o:x[1],s:['Grave as três pontes: 1 m³ = 1.000 L, 1 dm³ = 1 L e 1 cm³ = 1 mL.','Entre unidades de volume vizinhas, o fator é sempre 1.000.','A certa é '+x[0]+'.']};},
+function(){var P=[['1 m³ = 1.000 L',['1 m³ = 100 L','1 m³ = 10 L','1 m³ = 1 L']],['1 dm³ = 1 L',['1 dm³ = 10 L','1 dm³ = 100 L','1 dm³ = 1 mL']],['1 cm³ = 1 mL',['1 cm³ = 1 L','1 cm³ = 10 mL','1 cm³ = 1.000 mL']],['1 m³ = 1.000.000 cm³',['1 m³ = 100 cm³','1 m³ = 1.000 cm³','1 m³ = 10.000 cm³']],['1 cm³ = 1.000 mm³',['1 cm³ = 10 mm³','1 cm³ = 100 mm³','1 cm³ = 10.000 mm³']]],x=r.p(P),T=r.sh([x[0]].concat(x[1]));return {q:'Qual destas igualdades está certa: '+T.slice(0,3).join('; ')+' ou '+T[3]+'?',a:x[0],o:x[1],s:[
+    `<b>O que a questão pede:</b> identifique a igualdade que representa o mesmo volume dos dois lados.`,
+    `<b>O que já sabemos:</b> um litro ocupa um decímetro cúbico. Um mililitro ocupa um centímetro cúbico. O símbolo ³ indica que medimos espaço em três direções.`,
+    `<b>A ideia:</b> imagine cubinhos em uma caixa. Se cabem dez em cada direção, são 10 × 10 = 100 por camada e 100 × 10 = 1.000 no total.`,
+    `<b>Aplicando:</b> ${['um metro cúbico contém mil cubos de um litro.','um cubo de 10 cm de lado contém 1.000 cm³. São 1.000 mL, ou seja, um litro.','divida 1.000 mL entre 1.000 cubinhos de 1 cm³. Cada um recebe 1.000 ÷ 1.000 = 1 mL.','de m³ para dm³ e depois para cm³ há duas trocas. 1.000 × 1.000 = 1.000.000.','como 1 cm tem 10 mm, cabem mil cubinhos de 1 mm de lado em 1 cm³.'][P.indexOf(x)]}`,
+    `<b>Conferindo:</b> procure a opção que reproduz essa relação. <b>${x[0]}</b>.`,
+    `<b>Cuidado:</b> multiplicar por dez considera uma única direção. Volume inclui comprimento, largura e altura.`
+  ]};},
 /* aquário */
-function(){var a=10*r.i(3,8),b=10*r.i(2,4),c=10*r.i(2,5),V=a*b*c;return {q:'Um aquário tem '+a+' cm de comprimento, '+b+' cm de largura e '+c+' cm de altura. Quantos litros de água cabem nele?'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:L(V/1000),o:mil(V/1000,L),s:['V = '+a+' × '+b+' × '+c+' = '+g9cm3(V)+'.','1 L = 1.000 cm³: '+n(V)+' ÷ 1.000 = '+L(V/1000)+'.','Atalho: passe para dm antes: '+a/10+' × '+b/10+' × '+c/10+' = '+V/1000+' dm³ = '+L(V/1000)+'.']};},
+function(){var a=10*r.i(3,8),b=10*r.i(2,4),c=10*r.i(2,5),V=a*b*c;return {q:'Um aquário tem '+a+' cm de comprimento, '+b+' cm de largura e '+c+' cm de altura. Quantos litros de água cabem nele?'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:L(V/1000),o:mil(V/1000,L),s:[
+    `<b>O que a questão pede:</b> descubra quantos litros enchem o aquário.`,
+    `<b>O que já sabemos:</b> ele mede ${a} cm por ${b} cm na base e tem ${c} cm de altura.`,
+    `<b>A ideia:</b> imagine cubinhos de 1 cm de lado. Multiplique as medidas do fundo para contar uma camada. Depois multiplique pela quantidade de camadas. Cada cubinho corresponde a um mililitro.`,
+    `<b>Uma camada:</b> ${a} × ${b} = ${a*b} cubinhos.`,
+    `<b>Todas as camadas:</b> ${a*b} × ${c} = ${g9cm3(V)}.`,
+    `<b>Em litros:</b> cada litro reúne 1.000 mL. ${n(V)} ÷ 1.000 = ${L(V/1000)}.`,
+    `<b>Conferindo:</b> volte aos mililitros. ${n(V/1000)} × 1.000 = ${mL(V)}.`,
+    `<b>Cuidado:</b> parar no produto das três medidas deixa o resultado em centímetros cúbicos.`
+  ]};},
 /* copos */
-function(){var c=r.p([200,250,300,500]),k=r.p([4,6,8,10,12,20]),t=c*k/1000,f=function(x){return n(x)+' copos';};return {q:'Uma jarra tem '+L(t)+' de suco. Quantos copos de '+c+' mL dá para encher?',a:f(k),o:g9Er(k,[k*2,k*10,k+2,k-2],f,1),s:[L(t)+' = '+n(t)+' × 1.000 = '+mL(t*1000)+'.',n(t*1000)+' ÷ '+c+' = '+k+' copos.']};},
+function(){var c=r.p([200,250,300,500]),k=r.p([4,6,8,10,12,20]),t=c*k/1000,f=function(x){return n(x)+' copos';};return {q:'Uma jarra tem '+L(t)+' de suco. Quantos copos de '+c+' mL dá para encher?',a:f(k),o:g9Er(k,[k*2,k*10,k+2,k-2],f,1),s:[
+    `<b>O que a questão pede:</b> conte quantos copos cheios a jarra rende.`,
+    `<b>O que já sabemos:</b> a jarra contém ${L(t)}. Em cada copo cabem ${c} mililitros (mL).`,
+    `<b>A ideia:</b> um litro tem 1.000 mililitros. Passe o suco todo para mililitros. Depois divida em grupos do tamanho de um copo, como se você servisse um de cada vez.`,
+    `<b>Suco disponível:</b> ${n(t)} × 1.000 = ${mL(t*1000)}.`,
+    `<b>Copos cheios:</b> ${n(t*1000)} ÷ ${c} = ${k} copos.`,
+    `<b>Conferindo:</b> junte o conteúdo dos copos. ${k} × ${c} = ${mL(c*k)}, exatamente o que havia na jarra.`,
+    `<b>Cuidado:</b> dividir litros diretamente por mililitros mistura unidades e faz a quantidade de copos parecer pequena demais.`
+  ]};},
 /* caixa-d'água e consumo */
-function(){var d=r.p([250,400,500,800]),k=r.i(3,12),V=d*k/1000,f=function(x){return n(x)+' dias';};return {q:'Uma caixa-d’água cheia tem '+g9m3(V)+'. Uma família gasta '+d+' L por dia. A água dura quantos dias?',a:f(k),o:g9Er(k,[k*10,k+1,k*2,k-1],f,1),s:[g9m3(V)+' = '+n(V)+' × 1.000 = '+L(V*1000)+'.',n(V*1000)+' ÷ '+d+' = '+k+' dias.']};},
+function(){var d=r.p([250,400,500,800]),k=r.i(3,12),V=d*k/1000,f=function(x){return n(x)+' dias';};return {q:'Uma caixa-d’água cheia tem '+g9m3(V)+'. Uma família gasta '+d+' L por dia. A água dura quantos dias?',a:f(k),o:g9Er(k,[k*10,k+1,k*2,k-1],f,1),s:[
+    `<b>O que a questão pede:</b> descubra por quantos dias a água vai durar.`,
+    `<b>O que já sabemos:</b> a caixa tem ${g9m3(V)}. A família usa ${L(d)} por dia.`,
+    `<b>A ideia:</b> um metro cúbico comporta 1.000 litros. Converta a reserva para litros para poder separá-la em porções iguais ao consumo de um dia.`,
+    `<b>Reserva em litros:</b> ${n(V)} × 1.000 = ${L(V*1000)}.`,
+    `<b>Dias completos:</b> ${n(V*1000)} ÷ ${d} = ${k} dias.`,
+    `<b>Conferindo:</b> multiplique o consumo diário pelo número de dias. ${d} × ${k} = ${L(d*k)}, toda a reserva.`,
+    `<b>Cuidado:</b> multiplicar a reserva pelo consumo diário não conta os dias. Você quer saber quantas vezes a porção diária cabe na caixa.`
+  ]};},
 /* maior volume */
 function(){var b;for(;;){b=[[r.p([1,2,3,1.5]),'m³',1000],[100*r.i(5,29),'L',1],[100*r.i(5,29)+50,'dm³',1],[1000*r.p([90,150,400,700,900]),'cm³',.001]];var w=b.map(function(x){return x[0]*x[2];});if(new Set(w).size===4)break;}
-  var S=r.sh(b),nm=S.map(function(x){return n(x[0])+' '+x[1];}),v=S.map(function(x){return x[0]*x[2];}),k=v.indexOf(Math.max.apply(0,v));return {q:'Qual é a maior quantidade: '+nm.slice(0,3).join('; ')+' ou '+nm[3]+'?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:['Passe tudo para litros.',nm.map(function(t,j){return t+' = '+L(v[j]);}).join('; ')+'.','A maior é '+nm[k]+'.']};}
+  var S=r.sh(b),nm=S.map(function(x){return n(x[0])+' '+x[1];}),v=S.map(function(x){return x[0]*x[2];}),k=v.indexOf(Math.max.apply(0,v));return {q:'Qual é a maior quantidade: '+nm.slice(0,3).join('; ')+' ou '+nm[3]+'?',a:nm[k],o:nm.filter(function(_,j){return j!==k;}),s:[
+    `<b>O que a questão pede:</b> escolha a maior quantidade de líquido.`,
+    `<b>O que já sabemos:</b> as opções usam unidades diferentes. Um decímetro cúbico (dm³) equivale a um litro e um metro cúbico (m³) equivale a mil litros.`,
+    `<b>A ideia:</b> escreva tudo em litros. Como cada centímetro cúbico (cm³) vale um mililitro, são necessários mil deles para completar um litro.`,
+    `<b>Metros cúbicos:</b> ${n(b[0][0])} × 1.000 = ${L(w[0])}.`,
+    `<b>Litros:</b> a medida já está em litros, ${L(w[1])}.`,
+    `<b>Decímetros cúbicos:</b> ${n(b[2][0])} dm³ = ${L(w[2])}.`,
+    `<b>Centímetros cúbicos:</b> ${n(b[3][0])} ÷ 1.000 = ${L(w[3])}.`,
+    `<b>Conferindo:</b> ${L(v[k])} supera as outras três medidas. A opção correspondente é ${nm[k]}.`,
+    `<b>Cuidado:</b> um número grande pode contar unidades muito pequenas. Compare só depois da conversão.`
+  ]};}
 ]);}});
 
 topic({id:'c28-volume-prismas',nome:'Volume do cubo, do paralelepípedo e dos prismas',ano:'9º ano',area:'Geometria',
