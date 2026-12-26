@@ -41,3 +41,27 @@ for(const k in ctx.INTRO) if(!ctx.TOPICS.find(t=>t.id===k)) console.log('INTRO �
       const k=q.key; if(vist.has(k)){ console.log('PTDIAG repetida',seed,q.key); jbad++; } vist.add(k); } }
   console.log('jogos',njogos,'rodadas',nr,'nivelamentos PT',nd,'bad',jbad); if(jbad) process.exitCode=1;
 }
+
+// planos de aula: tempos, gabaritos aceitos pela própria correção, alternativas e textos
+{
+  const ac={console,setInterval(){},document:{addEventListener(){},querySelector(){return null;}},navigator:{},localStorage:{getItem(){return null;},setItem(){}},location:{hash:''},MOCK:null,A:{},FORMS:{},CHANGE:{}};
+  vm.createContext(ac);
+  vm.runInContext(['core','t9fig','aula_2612','aulas'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n')+';this.AULAS=AULAS;this.AUT=AUT;this.auCampoOk=auCampoOk;this.auCertaTxt=auCertaTxt;this.auN=auN;this.poe=function(a,t){AU={a:a,s:Object.assign(auNovo(),{t:t}),T:auTelas(a),i:0};};this.n=n;',ac);
+  let ab=0, nex=0; const erro=(...m)=>{ console.log('AULA',...m); ab++; }, ruim=/NaN|undefined|Infinity|\[object|null/, ids={};
+  const limpa=h=>String(h).replace(/<[^>]+>/g,'').replace(/−/g,'-');
+  for(const a of ac.AULAS){
+    for(const b of a.blocos){ const s=b.telas.reduce((k,t)=>k+t.min,0); if(s!==b.min) erro(b.id,'telas somam',s,'e o bloco tem',b.min);
+      for(const t of b.telas){ if(!ac.AUT[t.tipo]) erro('tipo sem tela',t.tipo); if(ruim.test(JSON.stringify(t))) erro('texto',t.id);
+        if(t.tipo==='nivel') for(const q of t.qs){ const o=[q.a].concat(q.o.map(x=>x[0])); if(new Set(o).size!==o.length||o.length!==4) erro('opções',q.id); }
+        if(t.tipo==='qual') for(const q of t.qs) if(!t.ops.some(o=>o[0]===q.a)) erro('fórmula',q.q);
+        const L=(t.exs||[]).concat(t.tipo==='simulado'?t.qs:[],t.tipo==='nivel'?t.qs.map(q=>({id:q.id+'r',c:q.r.c,s:q.r.s,q:q.r.q})):[]);
+        for(const e of L){ nex++; if(ids[e.id]) erro('id repetido',e.id); ids[e.id]=1; if(e.tp&&!ctx.TOPICS.find(x=>x.id===e.tp)) erro('assunto',e.id,e.tp);
+          e.c.forEach((c,k)=>{ const tx={}; if(c.par){ tx[e.id+'.'+k+'.0']=ac.n(c.par[0]); tx[e.id+'.'+k+'.1']=ac.n(c.par[1]); } else tx[e.id+'.'+k]=ac.n(c.v);
+            ac.poe(a,tx); if(!ac.auCampoOk(e.id,c,k).ok) erro('gabarito recusado',e.id,k);
+            for(const w in (c.e||{})){ const t2={}; if(c.par){ const z=w.split(';'); t2[e.id+'.'+k+'.0']=z[0].replace('.',','); t2[e.id+'.'+k+'.1']=z[1].replace('.',','); } else t2[e.id+'.'+k]=String(w).replace('.',','); ac.poe(a,t2); const r=ac.auCampoOk(e.id,c,k); if(r.ok||!r.dica) erro('erro comum sem explicação',e.id,w); }
+            const alvo=c.par?'('+ac.n(c.par[0])+', '+ac.n(c.par[1])+')':String(c.v).replace('.',','); const passos=limpa(e.s.join(' ')).replace(/(\d)\.(?=\d{3})/g,'$1'); if(passos.indexOf(alvo.replace(/−/g,'-'))<0) erro('resolução não chega na resposta',e.id,alvo); });
+        } } }
+    const tot=a.blocos.reduce((k,b)=>k+b.min,0); console.log('aula',a.id,tot,'min,',nex,'questões, bad',ab); }
+  for(const [t,v] of [['3.500',3500],['80.000 L',80000],['78,5',78.5],['376.8',376.8],['−3',-3],[' 2,5 ',2.5],['6.280',6280],['0.500',.5]]) if(ac.auN(t)!==v) erro('leitura',t,ac.auN(t));
+  if(ab) process.exitCode=1;
+}

@@ -144,7 +144,7 @@ function navHTML(cur){
 }
 function page(o){
   // o: {title, sub, back, nav, body, fab}
-  var top='<header class="top">'+(o.back?'<button class="back" data-a="voltar" aria-label="Voltar">'+ic('back','#fff')+'</button>':'<span class="logo">∑</span>')+
+  var top='<header class="top">'+(o.back?'<button class="back" '+(typeof o.back==='string'?'data-a="irPara" data-v="'+o.back+'"':'data-a="voltar"')+' aria-label="Voltar">'+ic('back','#fff')+'</button>':'<span class="logo">∑</span>')+
     '<div class="tt"><b>'+o.title+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+
     topExtras()+'<button class="avatar" data-a="perfil" aria-label="Meu perfil">'+esc(iniciais(ST.me.nome))+'</button></header>';
   $app.innerHTML=top+'<main id="main"'+(o.fab?' class="has-fab"':'')+'>'+o.body+'</main>'+(o.fab||'')+navHTML(o.nav);
@@ -167,6 +167,7 @@ function sheet(title,body,footer){
 function closeSheet(){ var s=document.getElementById('sheet'); if(s) s.remove(); document.body.style.overflow=''; }
 A.fecharSheet=closeSheet;
 A.voltar=function(){ if(history.length>1) history.back(); else location.hash='#/'; };
+A.irPara=function(el){ location.hash=el.dataset.v; };
 A.perfil=function(){ location.hash = isProf()?'#/meu-perfil':'#/perfil'; };
 
 /* ---------- cartões de assunto ---------- */
@@ -503,7 +504,7 @@ async function vPainel(){
   var nt=await DB.q('notes',{eq:{dificuldade:true},order:['created_at',false],limit:10});
   asg.forEach(function(a){a._aluno=nomeAluno(a.student_id);}); dv.forEach(function(d){d._aluno=nomeAluno(d.student_id);}); nt.forEach(function(n){n._aluno=nomeAluno(n.student_id);});
   var h='<div class="hero"><h1>Olá, professor '+esc(primeiroNome(ST.me.nome))+'!</h1><p>Resumo da sua turma</p></div><div class="stats" style="margin-top:12px"><a class="stat" href="#/alunos" style="text-decoration:none"><b>'+al.length+'</b><span>alunos</span></a><a class="stat" href="#/p-listas" style="text-decoration:none"><b>'+asg.length+'</b><span>listas para corrigir</span></a><a class="stat" href="#/p-duvidas" style="text-decoration:none"><b>'+dv.length+'</b><span>dúvidas abertas</span></a><div class="stat"><b>'+nt.length+'</b><span>dificuldades recentes</span></div></div>';
-  h+='<div class="grid" style="margin-top:12px"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/nova-lista">+ Mandar lista</a><a class="btn ghost" href="#/agenda-prof">'+ic('cal')+' Minha agenda</a><button class="btn ghost" data-a="novoAviso">'+ic('bell')+' Enviar aviso</button><a class="btn ghost" href="#/financeiro">💰 Financeiro</a><a class="btn ghost" href="#/materiais">'+ic('file')+' Materiais (PDF)</a><button class="btn ghost" data-a="novoMat">+ Enviar PDF</button></div>'+installCard();
+  h+=auPainel()+'<div class="grid" style="margin-top:12px"><button class="btn primary" data-a="novoAluno">+ Cadastrar aluno</button><a class="btn gold" href="#/nova-lista">+ Mandar lista</a><a class="btn ghost" href="#/agenda-prof">'+ic('cal')+' Minha agenda</a><a class="btn ghost" href="#/plano-aula">'+ic('book')+' Plano de aula</a><button class="btn ghost" data-a="novoAviso">'+ic('bell')+' Enviar aviso</button><a class="btn ghost" href="#/financeiro">💰 Financeiro</a><a class="btn ghost" href="#/materiais">'+ic('file')+' Materiais (PDF)</a><button class="btn ghost" data-a="novoMat">+ Enviar PDF</button></div>'+installCard();
   h+='<h2>Listas para corrigir</h2>'+(asg.length?'<div class="stack">'+asg.slice(0,5).map(asgItem).join('')+'</div>':'<p class="muted">Nenhuma entrega pendente.</p>');
   h+='<h2>Dúvidas abertas</h2>'+(dv.length?'<div class="stack">'+dv.slice(0,3).map(doubtItem).join('')+'</div>':'<p class="muted">Nenhuma dúvida aberta.</p>');
   h+='<h2>O que os alunos acham difícil</h2>'+(nt.length?'<div class="stack">'+nt.map(noteItem).join('')+'</div>':'<p class="muted">Nenhuma anotação de dificuldade.</p>');
@@ -1024,7 +1025,7 @@ function installCard(){
   if(isStandalone()||MOCK&&/instalado=1/.test(location.search)) return '';
   return '<div class="installcard"><div class="row"><img src="/icons/icon-192.png" alt="" width="52" height="52" style="border-radius:14px"><div class="grow"><b>Instale o app no celular</b><span class="small">Abre direto pelo ícone ∑, em tela cheia, e recebe os lembretes da sequência 🔥</span></div></div><button class="btn gold block" style="margin-top:10px" data-a="instalar">📲 Instalar agora</button></div>';
 }
-function installNudge(){ if(isStandalone()) return; var k='inst-nudge', last=0; try{ last=+localStorage.getItem(k)||0; }catch(e){} if(Date.now()-last<2*86400000) return; try{ localStorage.setItem(k,Date.now()); }catch(e){} A.instalar(); }
+function installNudge(){ if(isStandalone()||/^#\/plano-aula/.test(location.hash)) return; var k='inst-nudge', last=0; try{ last=+localStorage.getItem(k)||0; }catch(e){} if(Date.now()-last<2*86400000) return; try{ localStorage.setItem(k,Date.now()); }catch(e){} A.instalar(); }
 A.instalar=async function(){
   if(ST.bip){ ST.bip.prompt(); try{ await ST.bip.userChoice; }catch(e){} ST.bip=null; return; }
   var step=function(n,html){ return '<div class="istep"><span class="inum">'+n+'</span><div>'+html+'</div></div>'; };
@@ -1218,6 +1219,7 @@ async function render(){
       if(r==='corrigir'||r==='ver-lista') return await vCorrigir(p[1]); if(r==='p-duvidas') return await vPDuvidas();
       if(r==='conteudo'||r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]); if(r==='meu-perfil') return vMeuPerfil(); if(r==='materiais') return await vMateriais(); if(r==='financeiro') return await vFinProf();
       if(r==='avisos') return await vAvisos(); if(r==='relatorio') return await vRelatorio(p[1]); if(r==='agenda-prof') return await vAgendaProf();
+      if(r==='plano-aula') return p[2]?vAulaTela(p[1],p[2]):p[1]?vAula(p[1]):vPlanosAula();
       location.hash='#/painel'; return;
     }
     if(r==='inicio') return await vInicio(); if(r==='assuntos') return vAssuntos(); if(r==='assunto') return await vAssunto(p[1],p[2]); if(r==='pt') return await vPt(p[1],p[2]);
@@ -1267,5 +1269,6 @@ async function boot(){
   screenLogin();
 }
 /*JOGOS*/
+/*AULAS*/
 boot();
 })();
