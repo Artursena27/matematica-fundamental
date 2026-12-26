@@ -699,25 +699,124 @@ gen:function(r,i){
   var cm=g9un('cm'),vz=function(x){return n(x)+' vezes';},FR=[[1,2],[1,3],[2,3],[3,4],[2,5],[3,5],[1,4]];
   return mix(i,[
 /* volume do maior */
-function(){var k=r.i(2,5),V=r.i(2,30),t=r.p([['Dois cones','o'],['Dois cilindros','o'],['Dois prismas','o'],['Duas pirâmides','a']]),d='d'+t[1];return {q:t[0]+' são semelhantes. As medidas '+d+' maior são '+k+' vezes as '+d+' menor. Se o volume '+d+' menor é '+g9cm3(V)+', qual é o volume '+d+' maior?',a:g9cm3(V*k*k*k),o:g9Er(V*k*k*k,[V*k,V*k*k,V*k*3],g9cm3,V),s:['Se as medidas ficam '+k+' vezes maiores, o volume fica '+k+'³ vezes maior.',k+'³ = '+k+' × '+k+' × '+k+' = '+k*k*k+'.',V+' × '+k*k*k+' = '+g9cm3(V*k*k*k)+'.']};},
+function(){var k=r.i(2,5),V=r.i(2,30),t=r.p([['Dois cones','o'],['Dois cilindros','o'],['Dois prismas','o'],['Duas pirâmides','a']]),d='d'+t[1];return {q:t[0]+' são semelhantes. As medidas '+d+' maior são '+k+' vezes as '+d+' menor. Se o volume '+d+' menor é '+g9cm3(V)+', qual é o volume '+d+' maior?',a:g9cm3(V*k*k*k),o:g9Er(V*k*k*k,[V*k,V*k*k,V*k*3],g9cm3,V),s:[
+    `<b>O que a questão pede:</b> ache o volume do sólido maior.`,
+    `<b>O que já sabemos:</b> o menor ocupa ${g9cm3(V)}. Os sólidos são semelhantes, ou seja, têm a mesma forma. Cada comprimento do maior é ${k} vezes o correspondente do menor.`,
+    `<b>A ideia:</b> imagine ampliar a base em duas direções e depois aumentar a altura. Como o volume mede o espaço em três direções, o fator de ampliação aparece três vezes.`,
+    `<b>Base:</b> ${k} × ${k} = ${k*k} vezes a área inicial.`,
+    `<b>Com a altura:</b> ${k*k} × ${k} = ${k**3} vezes o volume inicial.`,
+    `<b>Volume maior:</b> ${V} × ${k**3} = ${g9cm3(V*k**3)}.`,
+    `<b>Conferindo:</b> ${n(V*k**3)} ÷ ${k**3} = ${V} cm³.`,
+    `<b>Cuidado:</b> multiplicar só por ${k} mudaria apenas uma das três direções.`
+  ]};},
 /* aresta multiplicada */
-function(){var k=r.p([2,3,4,5,10]),nm={2:'dobrada',3:'triplicada',4:'multiplicada por 4',5:'multiplicada por 5',10:'multiplicada por 10'}[k],a=r.i(2,9);return {q:'A aresta de um cubo de '+a+' cm é '+nm+'. O volume do cubo fica quantas vezes maior?'+g9Semelhantes('cubo',Math.min(k,2.6),a+' cm',a*k+' cm'),a:vz(k*k*k),o:g9Er(k*k*k,[k,k*k,3*k],vz,1),s:['Antes: '+a+'³ = '+g9cm3(a*a*a)+'. Depois: '+a*k+'³ = '+g9cm3(a*a*a*k*k*k)+'.',n(a*a*a*k*k*k)+' ÷ '+n(a*a*a)+' = '+n(k*k*k)+' vezes.','Atalho: razão ao cubo, '+k+'³ = '+n(k*k*k)+'. A figura é só um esquema.']};},
+function(){var k=r.p([2,3,4,5,10]),nm={2:'dobrada',3:'triplicada',4:'multiplicada por 4',5:'multiplicada por 5',10:'multiplicada por 10'}[k],a=r.i(2,9);return {q:'A aresta de um cubo de '+a+' cm é '+nm+'. O volume do cubo fica quantas vezes maior?'+g9Semelhantes('cubo',Math.min(k,2.6),a+' cm',a*k+' cm'),a:vz(k*k*k),o:g9Er(k*k*k,[k,k*k,3*k],vz,1),s:[
+    `<b>O que a questão pede:</b> descubra por quanto o volume do cubo foi multiplicado.`,
+    `<b>O que já sabemos:</b> uma aresta é a borda entre duas faces. Ela passou de ${a} cm para ${a*k} cm.`,
+    `<b>A ideia:</b> o volume é comprimento vezes largura vezes altura. Como as três medidas do cubo são iguais, a mesma mudança aparece em cada uma delas.`,
+    `<b>Fator da aresta:</b> ${a*k} ÷ ${a} = ${k}.`,
+    `<b>Fator da base:</b> ${k} × ${k} = ${k*k}.`,
+    `<b>Fator do volume:</b> inclua a altura. ${k*k} × ${k} = ${k**3} vezes.`,
+    `<b>Conferindo:</b> antes, a base tinha ${a} × ${a} = ${a*a} cm². Agora tem ${a*k} × ${a*k} = ${a*a*k*k} cm², um fator de ${k*k}. A altura ainda cresce ${k} vezes.`,
+    `<b>Cuidado:</b> o desenho é ilustrativo. Use os valores escritos.`
+  ]};},
 /* volume do menor */
-function(){var k=r.i(2,5),V=r.i(2,20),W=V*k*k*k;return {q:'Dois cilindros são semelhantes, e a razão entre as medidas do maior e do menor é '+k+'. O maior tem volume de '+g9cm3(W)+'. Qual é o volume do menor?',a:g9cm3(V),o:g9Er(V,[W/k,W/k/k,W/3/k].map(function(x){return rnd(x,1);}),g9cm3,1),s:['A razão entre os volumes é '+k+'³ = '+k*k*k+'.','Do maior para o menor, divida: '+n(W)+' ÷ '+k*k*k+' = '+g9cm3(V)+'.']};},
+function(){var k=r.i(2,5),V=r.i(2,20),W=V*k*k*k;return {q:'Dois cilindros são semelhantes, e a razão entre as medidas do maior e do menor é '+k+'. O maior tem volume de '+g9cm3(W)+'. Qual é o volume do menor?',a:g9cm3(V),o:g9Er(V,[W/k,W/k/k,W/3/k].map(function(x){return rnd(x,1);}),g9cm3,1),s:[
+    `<b>O que a questão pede:</b> ache o volume do cilindro menor.`,
+    `<b>O que já sabemos:</b> o maior ocupa ${g9cm3(W)}. Como são semelhantes, cada comprimento do maior vale ${k} vezes o correspondente do menor.`,
+    `<b>A ideia:</b> para voltar ao menor, divida as medidas pelo mesmo fator. A base circular depende do raio ao quadrado, então o fator entra duas vezes na base e mais uma na altura.`,
+    `<b>Comparando as bases:</b> ${k} × ${k} = ${k*k}.`,
+    `<b>Incluindo a altura:</b> ${k*k} × ${k} = ${k**3}.`,
+    `<b>Reduzindo o volume:</b> ${n(W)} ÷ ${k**3} = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> ${V} × ${k**3} = ${n(W)} cm³, o volume maior.`,
+    `<b>Cuidado:</b> multiplicar pelo fator aumentaria um volume que já é o maior.`
+  ]};},
 /* razão dos volumes */
-function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'A razão de semelhança entre dois sólidos é '+F(a,b)+'. Qual é a razão entre os volumes deles, na mesma ordem?',a:t(a*a*a,b*b*b),o:g9Et(t(a*a*a,b*b*b),[t(a*a,b*b),t(a,b),t(3*a,3*b+1),t(a*a*a,b*b),t(a,b*b*b)]),s:['A razão entre os volumes é o cubo da razão de semelhança.',F(a,b)+' ao cubo = '+F(a+'³',b+'³')+' = '+t(a*a*a,b*b*b)+'.']};},
+function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'A razão de semelhança entre dois sólidos é '+F(a,b)+'. Qual é a razão entre os volumes deles, na mesma ordem?',a:t(a*a*a,b*b*b),o:g9Et(t(a*a*a,b*b*b),[t(a*a,b*b),t(a,b),t(3*a,3*b+1),t(a*a*a,b*b),t(a,b*b*b)]),s:[
+    `<b>O que a questão pede:</b> compare os volumes na mesma ordem das medidas dadas.`,
+    `<b>O que já sabemos:</b> a razão, ou divisão entre comprimentos correspondentes, é ${F(a,b)}. Compare ${a} no primeiro sólido com ${b} no segundo.`,
+    `<b>A ideia:</b> o volume depende de três direções. Multiplique a fração por ela mesma três vezes. Multiplique entre si os números de cima e faça o mesmo com os de baixo.`,
+    `<b>Em cima:</b> ${a} × ${a} = ${a*a}. Depois ${a*a} × ${a} = ${a**3}.`,
+    `<b>Embaixo:</b> ${b} × ${b} = ${b*b}. Depois ${b*b} × ${b} = ${b**3}.`,
+    `<b>Razão dos volumes:</b> ${t(a**3,b**3)}.`,
+    `<b>Conferindo:</b> a razão inicial é menor que um. Ao multiplicá-la três vezes, você obtém uma fração ainda menor.`,
+    `<b>Cuidado:</b> inverter a fração compara o segundo sólido com o primeiro.`
+  ]};},
 /* razão das arestas a partir dos volumes */
-function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'Dois cubos têm volumes de '+g9cm3(a*a*a)+' e '+g9cm3(b*b*b)+'. Qual é a razão entre a aresta do menor e a do maior?',a:t(a,b),o:g9Et(t(a,b),[t(a*a*a,b*b*b),t(a*a,b*b),t(a,b+1),t(a+1,b+3)]),s:['Aresta do menor: ∛'+a*a*a+' = '+a+' cm.','Aresta do maior: ∛'+b*b*b+' = '+b+' cm.','Razão: '+t(a,b)+'. Dos volumes para as medidas, tire a raiz cúbica.']};},
+function(){var f=r.p(FR),a=f[0],b=f[1],t=function(x,y){return FQ(Q(x,y));};return {q:'Dois cubos têm volumes de '+g9cm3(a*a*a)+' e '+g9cm3(b*b*b)+'. Qual é a razão entre a aresta do menor e a do maior?',a:t(a,b),o:g9Et(t(a,b),[t(a*a*a,b*b*b),t(a*a,b*b),t(a,b+1),t(a+1,b+3)]),s:[
+    `<b>O que a questão pede:</b> compare a aresta do cubo menor com a do maior, nessa ordem.`,
+    `<b>O que já sabemos:</b> a aresta é a borda entre duas faces. Os volumes são ${g9cm3(a**3)} e ${g9cm3(b**3)}.`,
+    `<b>A ideia:</b> no cubo, a mesma medida aparece três vezes no produto que dá o volume. Para recuperar a aresta, procure o número que, usado como fator três vezes, produz esse volume. Essa é a raiz cúbica.`,
+    `<b>Menor:</b> ${a} × ${a} = ${a*a} e ${a*a} × ${a} = ${a**3}. A aresta mede ${a} cm.`,
+    `<b>Maior:</b> ${b} × ${b} = ${b*b} e ${b*b} × ${b} = ${b**3}. A aresta mede ${b} cm.`,
+    `<b>Comparando:</b> divida a menor pela maior. A razão é ${t(a,b)}.`,
+    `<b>Conferindo:</b> o número de cima é menor, como esperado.`,
+    `<b>Cuidado:</b> dividir os volumes diretamente compara espaço ocupado, não comprimento.`
+  ]};},
 /* medida que falta */
-function(){var x=r.i(2,8),h=r.i(3,12),k=r.i(2,4),cone=r.f()<.5,t=cone?'cones':'cilindros';if(x===h)h++;return {q:'Dois '+t+' são semelhantes. O menor tem raio '+x+' cm e altura '+h+' cm. O maior tem raio '+x*k+' cm. Qual é a altura do maior?'+g9Semelhantes(cone?'cone':'cil',Math.min(k,2.4),x+' cm',x*k+' cm',h+' cm','?'),a:cm(h*k),o:g9Er(h*k,[h+x*k-x,h*k*k,h+k],cm,1),s:['Razão de semelhança: '+x*k+' ÷ '+x+' = '+k+'.','Todas as medidas de comprimento são multiplicadas por '+k+': '+h+' × '+k+' = '+h*k+' cm.']};},
+function(){var x=r.i(2,8),h=r.i(3,12),k=r.i(2,4),cone=r.f()<.5,t=cone?'cones':'cilindros';if(x===h)h++;return {q:'Dois '+t+' são semelhantes. O menor tem raio '+x+' cm e altura '+h+' cm. O maior tem raio '+x*k+' cm. Qual é a altura do maior?'+g9Semelhantes(cone?'cone':'cil',Math.min(k,2.4),x+' cm',x*k+' cm',h+' cm','?'),a:cm(h*k),o:g9Er(h*k,[h+x*k-x,h*k*k,h+k],cm,1),s:[
+    `<b>O que a questão pede:</b> ache a altura do maior dos dois ${t}.`,
+    `<b>O que já sabemos:</b> o raio vai do centro até a borda da base. Ele passa de ${x} cm para ${x*k} cm. A altura menor é ${h} cm.`,
+    `<b>A ideia:</b> sólidos semelhantes têm a mesma forma. Para conservar essa forma, a altura precisa crescer pelo mesmo fator que o raio. Divida o raio maior pelo menor.`,
+    `<b>Comparando os raios:</b> ${x*k} ÷ ${x} = ${k}.`,
+    `<b>Ampliando a altura:</b> ${h} × ${k} = ${h*k} cm.`,
+    `<b>Conferindo:</b> compare também as alturas. ${h*k} ÷ ${h} = ${k}, o mesmo fator dos raios.`,
+    `<b>Cuidado:</b> elevar o fator ao cubo serviria para volumes. Aqui você procura um comprimento.`
+  ]};},
 /* são semelhantes? */
-function(){var a=r.i(2,5),b=r.i(3,7),c=r.i(4,9),k=r.i(2,4),sim=r.f()<.5,d=[a*k,b*k,c*k];if(!sim)d[r.i(0,2)]+=r.p([1,2]);return {q:'Uma caixa mede '+a+' cm × '+b+' cm × '+c+' cm e outra mede '+d.join(' cm × ')+' cm. Comparando as medidas nessa ordem, as duas caixas são semelhantes?',a:sim?'Sim':'Não',s:['Divida cada medida da segunda pela correspondente da primeira.',d[0]+' ÷ '+a+' = '+n(d[0]/a,2)+'; '+d[1]+' ÷ '+b+' = '+n(d[1]/b,2)+'; '+d[2]+' ÷ '+c+' = '+n(d[2]/c,2)+'.',sim?'Deu sempre '+k+': todas as medidas cresceram na mesma proporção. São semelhantes.':'Os resultados não são todos iguais: não são semelhantes.']};},
+function(){var a=r.i(2,5),b=r.i(3,7),c=r.i(4,9),k=r.i(2,4),sim=r.f()<.5,d=[a*k,b*k,c*k];if(!sim)d[r.i(0,2)]+=r.p([1,2]);return {q:'Uma caixa mede '+a+' cm × '+b+' cm × '+c+' cm e outra mede '+d.join(' cm × ')+' cm. Comparando as medidas nessa ordem, as duas caixas são semelhantes?',a:sim?'Sim':'Não',s:[
+    `<b>O que a questão pede:</b> verifique se as duas caixas têm a mesma forma, mesmo com tamanhos diferentes.`,
+    `<b>O que já sabemos:</b> a primeira mede ${a} cm por ${b} cm por ${c} cm. Compare as medidas na ordem em que aparecem.`,
+    `<b>A ideia:</b> para serem semelhantes, todas as medidas precisam crescer pelo mesmo fator. Divida cada medida da segunda caixa pela correspondente da primeira.`,
+    `<b>Primeira direção:</b> ${d[0]} ÷ ${a} ${d[0]%a?'≈':'='} ${n(d[0]/a,3)}.`,
+    `<b>Segunda direção:</b> ${d[1]} ÷ ${b} ${d[1]%b?'≈':'='} ${n(d[1]/b,3)}.`,
+    `<b>Terceira direção:</b> ${d[2]} ÷ ${c} ${d[2]%c?'≈':'='} ${n(d[2]/c,3)}.`,
+    `<b>Conferindo:</b> com o fator ${k}, as medidas seriam ${a} × ${k} = ${a*k}, ${b} × ${k} = ${b*k} e ${c} × ${k} = ${c*k}. ${sim?'As três conferem. São semelhantes.':'Uma delas difere. As caixas não são semelhantes.'}`,
+    `<b>Cuidado:</b> duas divisões iguais ainda deixam uma direção por conferir.`
+  ]};},
 /* miniatura */
-function(){var k=r.p([2,5,10]),V=r.p([1,2,3,4])*k*k*k,o=r.p(['garrafa','caixa de leite','lata']),f=function(x){return n(x)+' mL';};return {q:'Uma miniatura de '+o+' foi feita na escala 1 : '+k+'. A original tem capacidade de '+f(V)+'. Qual é a capacidade da miniatura?',a:f(V/k/k/k),o:g9Er(V/k/k/k,[V/k,V/k/k,V/3].map(function(x){return rnd(x,2);}),f,1),s:['Na escala 1 : '+k+', cada medida é dividida por '+k+'.','O volume é dividido por '+k+'³ = '+n(k*k*k)+'.',n(V)+' ÷ '+n(k*k*k)+' = '+f(V/k/k/k)+'.']};},
+function(){var k=r.p([2,5,10]),V=r.p([1,2,3,4])*k*k*k,o=r.p(['garrafa','caixa de leite','lata']),f=function(x){return n(x)+' mL';};return {q:'Uma miniatura de '+o+' foi feita na escala 1 : '+k+'. A original tem capacidade de '+f(V)+'. Qual é a capacidade da miniatura?',a:f(V/k/k/k),o:g9Er(V/k/k/k,[V/k,V/k/k,V/3].map(function(x){return rnd(x,2);}),f,1),s:[
+    `<b>O que a questão pede:</b> ache a capacidade da miniatura de ${o}.`,
+    `<b>O que já sabemos:</b> a original comporta ${f(V)}. Na escala 1 : ${k}, cada comprimento da miniatura vale uma parte de ${k} partes iguais da medida original.`,
+    `<b>A ideia:</b> a capacidade mede o espaço interno. Pense em reduzir o comprimento e a largura do fundo e depois a altura. Cada direção acrescenta uma divisão pelo mesmo fator.`,
+    `<b>Fator da base:</b> ${k} × ${k} = ${k*k}.`,
+    `<b>Com a altura:</b> ${k*k} × ${k} = ${k**3}.`,
+    `<b>Capacidade reduzida:</b> ${n(V)} ÷ ${k**3} = ${f(V/k**3)}.`,
+    `<b>Conferindo:</b> multiplique de volta. ${V/k**3} × ${k**3} = ${f(V)}.`,
+    `<b>Cuidado:</b> dividir uma vez só reduz um comprimento. O líquido ocupa três direções.`
+  ]};},
 /* cone cortado: cone menor */
-function(){var d=r.p([2,3,4,5]),h=d*r.i(2,5),v=r.i(1,6),V=v*d*d*d;return {q:'Um cone de altura '+h+' cm e volume '+g9cm3(V)+' foi cortado por um plano paralelo à base, a '+h/d+' cm do vértice. Qual é o volume do cone menor, que ficou em cima?'+g9ConeCorte(1/d<.3?.32:1/d,h/d+' cm',h+' cm'),a:g9cm3(v),o:g9Er(v,[V/d,V/d/d,V-v],g9cm3,1),s:['O cone de cima é semelhante ao cone inteiro. Razão: '+h/d+' ÷ '+h+' = '+F(1,d)+'.','Razão entre os volumes: ('+F(1,d)+')³ = '+F(1,d*d*d)+'.','Volume do menor: '+n(V)+' ÷ '+d*d*d+' = '+g9cm3(v)+'.']};},
+function(){var d=r.p([2,3,4,5]),h=d*r.i(2,5),v=r.i(1,6),V=v*d*d*d;return {q:'Um cone de altura '+h+' cm e volume '+g9cm3(V)+' foi cortado por um plano paralelo à base, a '+h/d+' cm do vértice. Qual é o volume do cone menor, que ficou em cima?'+g9ConeCorte(1/d<.3?.32:1/d,h/d+' cm',h+' cm'),a:g9cm3(v),o:g9Er(v,[V/d,V/d/d,V-v],g9cm3,1),s:[
+    `<b>O que a questão pede:</b> ache o volume do cone pequeno que ficou acima do corte.`,
+    `<b>O que já sabemos:</b> a altura inteira é ${h} cm. Da ponta até o corte são ${h/d} cm. O cone todo ocupa ${g9cm3(V)}.`,
+    `<b>A ideia:</b> o corte é paralelo à base, por isso a ponta conserva a forma do cone original. Compare as alturas para saber quanto cada comprimento diminuiu. No volume, a redução entra três vezes.`,
+    `<b>Comparando alturas:</b> ${h} ÷ ${h/d} = ${d}.`,
+    `<b>Fator da base:</b> ${d} × ${d} = ${d*d}.`,
+    `<b>Incluindo a altura:</b> ${d*d} × ${d} = ${d**3}.`,
+    `<b>Cone menor:</b> ${V} ÷ ${d**3} = ${g9cm3(v)}.`,
+    `<b>Conferindo:</b> ${v} × ${d**3} = ${V} cm³.`,
+    `<b>Cuidado:</b> subtrair esse resultado do volume original daria a parte de baixo. A pergunta pede a ponta.`
+  ]};},
 /* tronco */
-function(){var d=r.p([2,3]),v=r.i(1,12),V=v*d*d*d,nm=d===2?'na metade da altura':'a um terço da altura, contando do vértice';return {q:'Uma pirâmide de volume '+g9cm3(V)+' foi cortada por um plano paralelo à base, '+nm+'. A parte de cima foi retirada. Qual é o volume da parte que sobrou (o tronco)?',a:g9cm3(V-v),o:g9Er(V-v,[V-V/d,v,V-V/d/d],g9cm3,1),s:['A parte retirada é uma pirâmide semelhante, com razão '+F(1,d)+'.','Volume retirado: '+n(V)+' ÷ '+d+'³ = '+n(V)+' ÷ '+d*d*d+' = '+g9cm3(v)+'.','Sobrou: '+n(V)+' − '+n(v)+' = '+g9cm3(V-v)+'.']};},
+function(){var d=r.p([2,3]),v=r.i(1,12),V=v*d*d*d,nm=d===2?'na metade da altura':'a um terço da altura, contando do vértice';return {q:'Uma pirâmide de volume '+g9cm3(V)+' foi cortada por um plano paralelo à base, '+nm+'. A parte de cima foi retirada. Qual é o volume da parte que sobrou (o tronco)?',a:g9cm3(V-v),o:g9Er(V-v,[V-V/d,v,V-V/d/d],g9cm3,1),s:[
+    `<b>O que a questão pede:</b> meça o tronco, a parte da pirâmide que sobra depois de retirar a ponta.`,
+    `<b>O que já sabemos:</b> o volume inicial é ${g9cm3(V)}. O corte foi feito ${nm}.`,
+    `<b>A ideia:</b> como o corte acompanha a base, a ponta é uma pirâmide de mesma forma. Cada comprimento dela é o original dividido por ${d}. Para o volume, faça essa redução em três direções.`,
+    `<b>Fator da base:</b> ${d} × ${d} = ${d*d}.`,
+    `<b>Fator do volume:</b> ${d*d} × ${d} = ${d**3}.`,
+    `<b>Ponta retirada:</b> ${V} ÷ ${d**3} = ${v} cm³.`,
+    `<b>Parte restante:</b> ${V} − ${v} = ${g9cm3(V-v)}.`,
+    `<b>Conferindo:</b> recoloque a ponta. ${V-v} + ${v} = ${V} cm³.`,
+    `<b>Cuidado:</b> parar na divisão dá justamente o pedaço retirado.`
+  ]};},
 /* área × volume */
-function(){var k=r.p([2,3,4,5]),A=r.i(2,20)*10;return {q:'Dois sólidos são semelhantes com razão '+k+' entre as medidas do maior e do menor. A área total do menor é '+A+' cm². Qual é a área total do maior?',a:n(A*k*k)+' cm²',o:g9Er(A*k*k,[A*k,A*k*k*k,A*2*k],g9un('cm²'),A),s:['Cuidado: área não é volume. A razão entre as áreas é o quadrado da razão de semelhança.',k+'² = '+k*k+'.',A+' × '+k*k+' = '+n(A*k*k)+' cm². (Para o volume seria '+k+'³ = '+k*k*k+'.)']};}
+function(){var k=r.p([2,3,4,5]),A=r.i(2,20)*10;return {q:'Dois sólidos são semelhantes com razão '+k+' entre as medidas do maior e do menor. A área total do menor é '+A+' cm². Qual é a área total do maior?',a:n(A*k*k)+' cm²',o:g9Er(A*k*k,[A*k,A*k*k*k,A*2*k],g9un('cm²'),A),s:[
+    `<b>O que a questão pede:</b> calcule a área total da superfície do sólido maior.`,
+    `<b>O que já sabemos:</b> a superfície do menor cobre ${A} cm². Os sólidos têm a mesma forma e cada comprimento foi multiplicado por ${k}.`,
+    `<b>A ideia:</b> imagine marcar um quadrado de 1 cm de lado na superfície. Ao ampliar a figura, tanto a largura quanto o comprimento desse quadrado são multiplicados pelo mesmo número.`,
+    `<b>Fator da área:</b> ${k} × ${k} = ${k*k}.`,
+    `<b>Área ampliada:</b> cada centímetro quadrado passa a ocupar ${k*k} cm². Logo ${A} × ${k*k} = ${n(A*k*k)} cm².`,
+    `<b>Conferindo:</b> ${n(A*k*k)} ÷ ${k*k} = ${A} cm².`,
+    `<b>Cuidado:</b> um terceiro fator serviria para o volume. A superfície tem apenas duas dimensões.`
+  ]};}
 ]);}});
