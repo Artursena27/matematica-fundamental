@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1B3D">
-<meta name="academy-version" content="4b2f489b1e0a21e96edf">
+<meta name="academy-version" content="ec8d2eb6002b6c365d69">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2044,23 +2044,77 @@ gen:function(r,i){
 /* contar no prisma */
 function(){var N=r.p(NS),w=r.i(0,2),b=G9_BASE[N],nm=['faces','vértices','arestas'][w],v=[N+2,2*N,3*N][w];
   return dado('Um prisma tem bases em forma de '+b[1]+'. '+(w===1?'Quantos ':'Quantas ')+nm+' ele tem ao todo?'+(N<7?g9Solido(N,'prisma',0,''):''),v,w===0?[N,N+1,2*N,N+3]:w===1?[N,N+1,3*N,N+2]:[2*N,N,2*N+1,N+2],
-  [w===0?'Faces: 2 bases + '+N+' faces laterais (uma para cada lado da base).':w===1?'Vértices: '+N+' na base de baixo + '+N+' na base de cima.':'Arestas: '+N+' na base de baixo + '+N+' na de cima + '+N+' laterais.',w===0?'2 + '+N+' = '+v+' faces.':w===1?'2 × '+N+' = '+v+' vértices.':'3 × '+N+' = '+v+' arestas.']);},
+  [
+    `<b>O que a questão pede:</b> conte ${nm} no prisma.`,
+    `<b>O que já sabemos:</b> a base é um ${b[1]}, com ${N} lados. ${['Faces são superfícies planas.','Vértices são os cantos.','Arestas são as linhas onde duas faces se encontram.'][w]}`,
+    `<b>A ideia:</b> imagine montar uma caixa. ${['Coloque uma parede em cada lado da base. Inclua também o fundo e a tampa.','Cada canto do fundo tem um correspondente na tampa. Forme dois grupos iguais.','Conte a borda do fundo, a borda da tampa e as ligações entre os cantos correspondentes.'][w]}`,
+    `<b>Contando:</b> ${[N+' + 2', '2 × '+N,'3 × '+N][w]} = ${v} ${nm}.`,
+    `<b>Conferindo:</b> ${[v+' − 2',v+' ÷ 2',v+' ÷ 3'][w]} = ${N}, o número de lados da base.`,
+    `<b>Cuidado:</b> se você contar só o que vê de frente, pode deixar de fora a parte de trás.`
+  ]);},
 /* contar na pirâmide */
 function(){var N=r.p(NS),w=r.i(0,2),b=G9_BASE[N],nm=['faces','vértices','arestas'][w],v=[N+1,N+1,2*N][w];
   return dado('Uma pirâmide tem base em forma de '+b[1]+'. '+(w===1?'Quantos ':'Quantas ')+nm+' ela tem ao todo?'+(N<7?g9Solido(N,'piramide',0,''):''),v,w===2?[3*N,N,N+1,N+2]:[N,N+2,2*N,3*N],
-  [w===0?'Faces: 1 base + '+N+' faces laterais.':w===1?'Vértices: '+N+' na base + 1 no topo.':'Arestas: '+N+' na base + '+N+' laterais, que sobem até o vértice.',w===0?'1 + '+N+' = '+v+' faces.':w===1?N+' + 1 = '+v+' vértices.':'2 × '+N+' = '+v+' arestas.']);},
+  [
+    `<b>O que a questão pede:</b> conte ${nm} na pirâmide.`,
+    `<b>O que já sabemos:</b> a base é um ${b[1]} de ${N} lados. ${['As faces são as superfícies planas.','Os vértices são os cantos.','As arestas são os traços onde duas faces se encontram.'][w]}`,
+    `<b>A ideia:</b> ${['Imagine um triângulo apoiado em cada lado da base. Conte esses triângulos e acrescente o fundo.','Percorra os cantos da base e acrescente a ponta onde todos os triângulos se encontram.','Cada canto da base tem uma ligação com o topo. Há tantas ligações quanto lados na base.'][w]}`,
+    `<b>Somando:</b> ${N} + ${w===2?N:1} = ${v} ${nm}.`,
+    `<b>Conferindo:</b> ${w===2?v+' ÷ 2':v+' − 1'} = ${N}. Você recupera o número de lados da base.`,
+    `<b>Cuidado:</b> ${w===2?'contar só os lados do fundo deixa de fora todas as ligações com a ponta.':'a pirâmide termina numa única ponta. Não imagine uma segunda base no alto.'}`
+  ]);},
 /* parte destacada */
 function(){var pir=r.f()<.5,N=r.p([4,5,6]),L=[['aresta-base','Aresta da base'],['aresta-lateral','Aresta lateral'],['vertice','Vértice'],['base','Base'],['face','Face lateral'],['altura','Altura']],k=r.i(0,5),ex=['É um lado do polígono da base.',pir?'Ela liga um vértice da base ao vértice da pirâmide (o topo).':'Ela liga um vértice de uma base ao vértice correspondente da outra base.',pir?'É a ponta onde todas as faces laterais se encontram.':'É o canto onde as arestas se encontram.',pir?'É o polígono em que a pirâmide se apoia. A pirâmide tem só uma base.':'É um dos dois polígonos iguais e paralelos do prisma.',pir?'Na pirâmide, toda face lateral é um triângulo.':'No prisma reto, toda face lateral é um retângulo.',pir?'É a distância do vértice até o plano da base, medida em ângulo de 90°.':'É a distância entre as duas bases, medida em ângulo de 90°.'][k];
-  return {q:'Como se chama a parte destacada em laranja '+(pir?'na pirâmide':'no prisma')+'?'+g9Solido(N,pir?'piramide':'prisma',0,L[k][0],' com uma parte destacada'),a:L[k][1],o:r.sh(L.filter(function(_,j){return j!==k&&!(k===5&&j===1)&&!(k===1&&j===5);})).slice(0,3).map(function(x){return x[1];}),s:[ex,'Resposta: '+L[k][1].toLowerCase()+'.']};},
+  return {q:'Como se chama a parte destacada em laranja '+(pir?'na pirâmide':'no prisma')+'?'+g9Solido(N,pir?'piramide':'prisma',0,L[k][0],' com uma parte destacada'),a:L[k][1],o:r.sh(L.filter(function(_,j){return j!==k&&!(k===5&&j===1)&&!(k===1&&j===5);})).slice(0,3).map(function(x){return x[1];}),s:[
+    `<b>O que a questão pede:</b> identifique a parte laranja da figura.`,
+    `<b>O que já sabemos:</b> você está olhando ${pir?'uma pirâmide, com uma base e uma ponta':'um prisma, com duas bases iguais e paralelas'}.`,
+    `<b>A ideia:</b> observe o que a cor cobre. Um ponto pode marcar um vértice, ou canto. Uma superfície plana inteira é uma face. Uma linha na junção de duas faces é uma aresta.`,
+    `<b>Observando:</b> ${ex}`,
+    `<b>Identificando:</b> a marca indica <b>${L[k][1].toLowerCase()}</b>.`,
+    `<b>Conferindo:</b> ${['siga o contorno da base. O trecho está nele.','siga a borda que sai da base em direção ao alto.','vários traços chegam a esse único ponto.','a cor ocupa todo o fundo ou toda a tampa.','a região faz parte da parede do sólido.','a medida faz um canto reto com a base.'][k]}`,
+    `<b>Cuidado:</b> ${k===5?'altura é a distância mais curta até o plano da base. Um caminho inclinado é maior.':'uma borda é só uma linha. Uma face inclui toda a região dentro do contorno.'}`
+  ]};},
 /* reto ou oblíquo, com figura */
 function(){var N=r.p([3,4,5,6]),ob=r.f()<.5?r.p([-34,34]):0,b=G9_BASE[N][0],T=['Prisma '+b+' reto','Prisma '+b+' oblíquo','Pirâmide '+b+' reta','Pirâmide '+b+' oblíqua'],pir=r.f()<.35,k=(pir?2:0)+(ob?1:0);
-  return {q:'Observe o sólido. Como ele é classificado?'+g9Solido(N,pir?'piramide':'prisma',ob,''),a:T[k],o:T.filter(function(_,j){return j!==k;}),s:[pir?'Tem uma só base e as faces laterais se encontram em um ponto: é pirâmide.':'Tem duas bases iguais e paralelas: é prisma.','A base tem '+N+' lados: '+b+'.',pir?(ob?'O vértice não fica acima do centro da base: é oblíqua.':'O vértice fica exatamente acima do centro da base: é reta.'):(ob?'As arestas laterais estão inclinadas em relação à base: é oblíquo.':'As arestas laterais fazem 90° com a base: é reto.')]};},
+  return {q:'Observe o sólido. Como ele é classificado?'+g9Solido(N,pir?'piramide':'prisma',ob,''),a:T[k],o:T.filter(function(_,j){return j!==k;}),s:[
+    `<b>O que a questão pede:</b> descubra o nome completo da figura.`,
+    `<b>O que já sabemos:</b> as faces são as superfícies planas. Observe primeiro quantas bases há. Depois conte os lados de uma delas.`,
+    `<b>A ideia:</b> a base dá parte do nome. Para saber se há inclinação, observe ${pir?'a posição da ponta em relação ao centro da base':'como as bordas laterais saem da base'}.`,
+    `<b>Tipo:</b> ${pir?'as paredes se encontram numa ponta. É uma pirâmide.':'duas bases iguais e paralelas indicam um prisma.'}`,
+    `<b>Base:</b> ${N} lados dão a classificação ${b}.`,
+    `<b>Posição:</b> ${pir?(ob?'a ponta está deslocada para o lado':'a ponta fica sobre o centro'):(ob?'as bordas laterais saem inclinadas':'as bordas laterais fazem 90° com a base, como o canto de uma folha')}.`,
+    `<b>Conferindo:</b> reúna as características. <b>${T[k]}</b>.`,
+    `<b>Cuidado:</b> ${pir?'mesmo na pirâmide reta as paredes se inclinam. Olhe o topo.':'uma base pode parecer inclinada pelo ângulo do desenho. Compare as bordas que ligam as duas bases.'}`
+  ]};},
 /* faces laterais */
-function(){var N=r.p([3,4,5,6,8]),pir=r.f()<.5,b=G9_BASE[N],a=N+(pir?' triângulos':' retângulos');return {q:(pir?'Quais são as faces laterais de uma pirâmide ':'Quais são as faces laterais de um prisma reto ')+b[0]+'?',a:a,o:g9Et(a,[N+(pir?' retângulos':' triângulos'),(pir?'1 ':'2 ')+b[1]+(pir?'':'s'),(N+1)+(pir?' triângulos':' retângulos'),(N+2)+(pir?' triângulos':' retângulos')]),s:['Cada lado da base dá origem a uma face lateral: são '+N+'.',pir?'Na pirâmide, cada face lateral vai de um lado da base até o vértice: é um triângulo.':'No prisma reto, cada face lateral é um retângulo que liga as duas bases.']};},
+function(){var N=r.p([3,4,5,6,8]),pir=r.f()<.5,b=G9_BASE[N],a=N+(pir?' triângulos':' retângulos');return {q:(pir?'Quais são as faces laterais de uma pirâmide ':'Quais são as faces laterais de um prisma reto ')+b[0]+'?',a:a,o:g9Et(a,[N+(pir?' retângulos':' triângulos'),(pir?'1 ':'2 ')+b[1]+(pir?'':'s'),(N+1)+(pir?' triângulos':' retângulos'),(N+2)+(pir?' triângulos':' retângulos')]),s:[
+    `<b>O que a questão pede:</b> diga quantas faces laterais existem e qual é o formato delas.`,
+    `<b>O que já sabemos:</b> as faces laterais são as paredes do sólido. A base é um ${b[1]}, com ${N} lados.`,
+    `<b>A ideia:</b> percorra a borda da base com o dedo. Em cada lado começa uma parede. Assim você conta uma parede por lado.`,
+    `<b>Observando o formato:</b> ${pir?'as duas pontas de cada lado se ligam ao mesmo topo. São três cantos, formando um triângulo.':'cada lado se liga ao lado correspondente da outra base. Os quatro cantos são retos, formando um retângulo.'}`,
+    `<b>Conferindo:</b> ao completar a volta, você encontra ${a}.`,
+    `<b>Cuidado:</b> ${pir?'a base também é uma face, mas fica no fundo.':'as duas bases fecham o sólido.'} Conte só as paredes.`
+  ]};},
 /* descobrir a base do prisma */
-function(){var N=r.p(NS),w=r.i(0,2),v=[N+2,2*N,3*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Um prisma tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[w===0?'Total de faces = 2 bases + lados da base. '+v+' − 2 = '+N+'.':w===1?'Os vértices se dividem nas duas bases: '+v+' ÷ 2 = '+N+'.':'São 3 arestas para cada lado da base: '+v+' ÷ 3 = '+N+'.','Base com '+N+' lados: '+G9_BASE[N][1]+'.']};},
+function(){var N=r.p(NS),w=r.i(0,2),v=[N+2,2*N,3*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Um prisma tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[
+    `<b>O que a questão pede:</b> identifique a figura que forma a base do prisma.`,
+    `<b>O que já sabemos:</b> há ${v} ${nm}. ${['Faces são as superfícies planas.','Vértices são os cantos.','Arestas são as bordas onde duas superfícies se encontram.'][w]}`,
+    `<b>A ideia:</b> ${['Reserve duas faces para as bases. Cada parede restante corresponde a um lado da base.','Os cantos se repartem igualmente entre as duas bases. Cada base tem tantos cantos quanto lados.','Separe três grupos iguais. Um contorna cada base e o terceiro liga os cantos correspondentes.'][w]}`,
+    `<b>Achando os lados:</b> ${v} ${['− 2','÷ 2','÷ 3'][w]} = ${N}.`,
+    `<b>Nomeando:</b> uma figura fechada com ${N} lados retos é um ${G9_BASE[N][1]}.`,
+    `<b>Conferindo:</b> refaça a contagem. ${[N+' + 2',N+' × 2',N+' × 3'][w]} = ${v}.`,
+    `<b>Cuidado:</b> o total descreve o sólido inteiro. Usá-lo como número de lados incluiria partes de fora da base.`
+  ]};},
 /* descobrir a base da pirâmide */
-function(){var N=r.p(NS),w=r.i(0,2),v=[N+1,N+1,2*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Uma pirâmide tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[w===0?'Total de faces = 1 base + lados da base. '+v+' − 1 = '+N+'.':w===1?'Um dos vértices é o topo: '+v+' − 1 = '+N+'.':'São 2 arestas para cada lado da base: '+v+' ÷ 2 = '+N+'.','Base com '+N+' lados: '+G9_BASE[N][1]+'.']};},
+function(){var N=r.p(NS),w=r.i(0,2),v=[N+1,N+1,2*N][w],nm=['faces','vértices','arestas'][w],a=g9mai(G9_BASE[N][1]);return {q:'Uma pirâmide tem '+v+' '+nm+' ao todo. Qual é o polígono da base?',a:a,o:g9Et(a,r.sh([N-1,N+1,N+2,N-2,N+3]).filter(function(x){return G9_BASE[x];}).concat([5,6,3,8,4]).map(function(x){return g9mai(G9_BASE[x][1]);})),s:[
+    `<b>O que a questão pede:</b> identifique a forma da base da pirâmide.`,
+    `<b>O que já sabemos:</b> há ${v} ${nm}. ${['Faces são superfícies planas.','Vértices são os cantos.','Arestas são as bordas entre as faces.'][w]}`,
+    `<b>A ideia:</b> ${['Desconte a base. Cada triângulo que sobra se apoia em um lado dela.','Desconte o topo. Cada canto que sobra pertence à base, que tem tantos lados quanto cantos.','Para cada lado da base existe uma ligação de um canto até a ponta. Separe esses dois grupos iguais.'][w]}`,
+    `<b>Calculando:</b> ${v} ${w===2?'÷ 2':'− 1'} = ${N}.`,
+    `<b>Nomeando:</b> com ${N} lados, a base é um ${G9_BASE[N][1]}.`,
+    `<b>Conferindo:</b> refaça o total. ${N} ${w===2?'× 2':'+ 1'} = ${v}.`,
+    `<b>Cuidado:</b> uma pirâmide tem uma base e uma ponta. Usar a regra de um prisma incluiria outra base.`
+  ]};},
 /* classificação pelo texto */
 function(){var L=[['Um prisma tem as arestas laterais perpendiculares às bases, e a base é um polígono regular. Como ele se chama?','Prisma regular',['Prisma oblíquo','Pirâmide regular','Tetraedro regular'],'Reto + base regular = prisma regular.'],
   ['Um prisma tem as arestas laterais inclinadas em relação às bases. Como ele se chama?','Prisma oblíquo',['Prisma reto','Prisma regular','Pirâmide oblíqua'],'Aresta lateral inclinada → oblíquo. Aresta lateral a 90° → reto.'],
@@ -2068,13 +2122,57 @@ function(){var L=[['Um prisma tem as arestas laterais perpendiculares às bases,
   ['Uma pirâmide tem 4 faces, e todas são triângulos equiláteros. Como ela se chama?','Tetraedro regular',['Cubo','Pirâmide quadrangular regular','Prisma triangular regular'],'Tetra = 4. Quatro faces iguais e regulares: tetraedro regular. É uma pirâmide de base triangular.'],
   ['Um prisma tem 6 faces, e todas são quadrados. Como ele se chama?','Cubo',['Tetraedro regular','Paralelepípedo oblíquo','Pirâmide quadrangular'],'Seis faces quadradas → cubo, que é um caso especial de paralelepípedo.'],
   ['Um prisma reto tem todas as faces retangulares, inclusive as bases. Como ele se chama?','Paralelepípedo reto-retângulo',['Pirâmide quadrangular','Prisma hexagonal','Tetraedro regular'],'É a “caixa de sapato”: seis faces retangulares.'],
-  ['Uma pirâmide tem o vértice fora da linha que passa pelo centro da base. Como ela se chama?','Pirâmide oblíqua',['Pirâmide reta','Pirâmide regular','Prisma oblíquo'],'Vértice “torto”, fora do centro → oblíqua.']],x=r.p(L);return {q:x[0],a:x[1],o:x[2],s:[x[3]]};},
+  ['Uma pirâmide tem o vértice fora da linha que passa pelo centro da base. Como ela se chama?','Pirâmide oblíqua',['Pirâmide reta','Pirâmide regular','Prisma oblíquo'],'Vértice “torto”, fora do centro → oblíqua.']],x=r.p(L);return {q:x[0],a:x[1],o:x[2],s:[
+    `<b>O que a questão pede:</b> dê o nome do sólido descrito pelas pistas.`,
+    `<b>O que já sabemos:</b> ${x[0].split('. ')[0]}.`,
+    `<b>A ideia:</b> ${['As arestas são as bordas. Perpendiculares quer dizer que fazem 90° com a base. Uma base regular tem lados iguais e ângulos iguais.','As arestas são as bordas que ligam as duas bases. Compare a inclinação delas com o canto reto de uma folha.','O quadrado tem quatro lados iguais e quatro cantos retos. Isso faz dele uma base regular.','Equilátero quer dizer que os três lados são iguais. Como os triângulos compartilham lados, todos têm o mesmo tamanho.','Uma face é uma superfície plana. Imagine quatro quadrados formando as paredes e mais dois fechando o fundo e a tampa.','Imagine uma caixa de sapatos. As quatro paredes, o fundo e a tampa têm cantos de 90°, como os de uma folha.','Imagine uma linha subindo do centro da base, formando 90° com ela. Observe se a ponta da pirâmide fica nessa linha.'][L.indexOf(x)]}`,
+    `<b>Classificando:</b> ${x[3]}`,
+    `<b>Conferindo:</b> as pistas juntas levam a <b>${x[1]}</b>.`,
+    `<b>Cuidado:</b> ${['só ser reto não garante que a base seja regular.','um prisma reto teria as bordas laterais a 90° da base.','os triângulos nas paredes não determinam o nome da base.','quatro faces não significam quatro lados na base. Uma face é a base e três são laterais.','seis faces retangulares de tamanhos diferentes não formam um cubo.','seis faces no total incluem as bases. Uma base hexagonal já exigiria seis paredes.','uma pirâmide reta teria a ponta alinhada com o centro.'][L.indexOf(x)]}`
+  ]};},
 /* comparar prisma e pirâmide */
-function(){var N=r.p([3,4,5,6]),b=G9_BASE[N][0],w=r.i(0,1);return w?dado('Quantas arestas um prisma '+b+' tem a mais que uma pirâmide '+b+'?',N,[2*N,N+1,N-1,1],['Prisma: 3 × '+N+' = '+3*N+' arestas.','Pirâmide: 2 × '+N+' = '+2*N+' arestas.','Diferença: '+3*N+' − '+2*N+' = '+N+'.'])
-  :dado('Somando os vértices de um prisma '+b+' e de uma pirâmide '+b+', quantos vértices são ao todo?',3*N+1,[3*N,4*N,2*N+1,3*N+2],['Prisma: 2 × '+N+' = '+2*N+' vértices.','Pirâmide: '+N+' + 1 = '+(N+1)+' vértices.','Total: '+2*N+' + '+(N+1)+' = '+(3*N+1)+'.']);},
+function(){var N=r.p([3,4,5,6]),b=G9_BASE[N][0],w=r.i(0,1);return w?dado('Quantas arestas um prisma '+b+' tem a mais que uma pirâmide '+b+'?',N,[2*N,N+1,N-1,1],[
+    `<b>O que a questão pede:</b> compare as quantidades de arestas, as bordas onde duas faces se encontram.`,
+    `<b>O que já sabemos:</b> cada base tem ${N} lados. Conte as bordas da base separadas das que sobem.`,
+    `<b>A ideia:</b> o prisma tem duas bases e um grupo de ligações entre elas. A pirâmide tem uma base e um grupo de ligações até a ponta. Cada grupo tem ${N} bordas.`,
+    `<b>Prisma:</b> 3 × ${N} = ${3*N}.`,
+    `<b>Pirâmide:</b> 2 × ${N} = ${2*N}.`,
+    `<b>Diferença:</b> ${3*N} − ${2*N} = ${N} arestas.`,
+    `<b>Conferindo:</b> ${2*N} + ${N} = ${3*N}.`,
+    `<b>Cuidado:</b> “a mais” pede a diferença. Somar daria o total das duas figuras.`
+  ])
+  :dado('Somando os vértices de um prisma '+b+' e de uma pirâmide '+b+', quantos vértices são ao todo?',3*N+1,[3*N,4*N,2*N+1,3*N+2],[
+    `<b>O que a questão pede:</b> some os vértices, ou cantos, dos dois sólidos.`,
+    `<b>O que já sabemos:</b> cada base tem ${N} lados. Ao contornar uma delas você passa por ${N} cantos.`,
+    `<b>A ideia:</b> o prisma tem duas bases iguais. A pirâmide tem só uma base e todas as paredes se encontram em um único canto a mais, o topo.`,
+    `<b>Prisma:</b> 2 × ${N} = ${2*N}.`,
+    `<b>Pirâmide:</b> ${N} + 1 = ${N+1}.`,
+    `<b>Juntando:</b> ${2*N} + ${N+1} = ${3*N+1} vértices.`,
+    `<b>Conferindo:</b> as três bases juntas dão 3 × ${N} = ${3*N}. Falta justamente o topo.`,
+    `<b>Cuidado:</b> contar a ponta uma vez para cada parede repete o mesmo canto.`
+  ]);},
 /* arame */
-function(){var c=r.f()<.5,f=function(x){return n(x)+' cm';};if(c){var a=r.i(3,15);return {q:'Quantos centímetros de arame são necessários para montar só as arestas de um cubo de aresta '+a+' cm?',a:f(12*a),o:g9Er(12*a,[6*a,8*a,4*a],f,a),s:['O cubo tem 12 arestas iguais: 4 embaixo, 4 em cima e 4 laterais.','12 × '+a+' = '+12*a+' cm.']};}
-  var N=r.p([3,5,6]),l=r.i(3,9),h=r.i(6,15);return {q:'Um prisma reto '+G9_BASE[N][0]+' tem todas as arestas da base com '+l+' cm e altura '+h+' cm. Quantos centímetros de arame são necessários para montar todas as arestas dele?',a:f(2*N*l+N*h),o:g9Er(2*N*l+N*h,[N*l+N*h,2*N*l+h,N*l*h],f,l),s:['Arestas das duas bases: 2 × '+N+' × '+l+' = '+2*N*l+' cm.','Arestas laterais: '+N+' × '+h+' = '+N*h+' cm.','Total: '+2*N*l+' + '+N*h+' = '+(2*N*l+N*h)+' cm.']};}
+function(){var c=r.f()<.5,f=function(x){return n(x)+' cm';};if(c){var a=r.i(3,15);return {q:'Quantos centímetros de arame são necessários para montar só as arestas de um cubo de aresta '+a+' cm?',a:f(12*a),o:g9Er(12*a,[6*a,8*a,4*a],f,a),s:[
+    `<b>O que a questão pede:</b> calcule o comprimento de arame para montar o cubo.`,
+    `<b>O que já sabemos:</b> cada aresta, a borda onde duas faces se encontram, mede ${a} cm.`,
+    `<b>A ideia:</b> imagine montar primeiro o quadrado de baixo e depois o de cima. Ligue os cantos correspondentes com mais quatro pedaços. Cada borda precisa de um único pedaço.`,
+    `<b>Bases:</b> 4 + 4 = 8 arestas.`,
+    `<b>Com as ligações:</b> 8 + 4 = 12 arestas.`,
+    `<b>Arame:</b> 12 × ${a} = ${12*a} cm.`,
+    `<b>Conferindo:</b> divida pelo tamanho de um pedaço. ${12*a} ÷ ${a} = 12.`,
+    `<b>Cuidado:</b> o cubo tem seis faces, mas você está montando as bordas. Usar seis pedaços deixaria metade delas faltando.`
+  ]};}
+  var N=r.p([3,5,6]),l=r.i(3,9),h=r.i(6,15);return {q:'Um prisma reto '+G9_BASE[N][0]+' tem todas as arestas da base com '+l+' cm e altura '+h+' cm. Quantos centímetros de arame são necessários para montar todas as arestas dele?',a:f(2*N*l+N*h),o:g9Er(2*N*l+N*h,[N*l+N*h,2*N*l+h,N*l*h],f,l),s:[
+    `<b>O que a questão pede:</b> ache quanto arame forma todas as arestas, as bordas do prisma.`,
+    `<b>O que já sabemos:</b> cada base tem ${N} lados de ${l} cm. Como o prisma é reto, cada ligação entre as bases mede a altura, ${h} cm.`,
+    `<b>A ideia:</b> monte as duas molduras iguais e depois ligue os cantos correspondentes. Calcule o comprimento de cada grupo antes de somar.`,
+    `<b>Uma base:</b> ${N} × ${l} = ${N*l} cm.`,
+    `<b>Duas bases:</b> 2 × ${N*l} = ${2*N*l} cm.`,
+    `<b>Ligações:</b> ${N} × ${h} = ${N*h} cm.`,
+    `<b>Total:</b> ${2*N*l} + ${N*h} = ${2*N*l+N*h} cm.`,
+    `<b>Conferindo:</b> retire as ligações. ${2*N*l+N*h} − ${N*h} = ${2*N*l} cm.`,
+    `<b>Cuidado:</b> usar a altura só uma vez deixa os outros cantos sem ligação.`
+  ]};}
 ]);}});
 
 topic({id:'c28-unidades-volume',nome:'Unidades de volume e capacidade: conversões',ano:'9º ano',area:'Geometria',
