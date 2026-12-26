@@ -143,7 +143,9 @@ blocos:[
     f:g9Plano({S:[{a:[1,-1],b:[5,5],c:AZ,w:3}],P:[{p:[1,-1],t:'A'},{p:[3,2],t:'M',c:VD},{p:[5,5],t:'B'}],m:280})},
    {id:'b1-7',n:3,tp:'c27-distancia',q:'Determine a distância entre A(1, 2) e B(3, 6). Deixe a resposta com a raiz simplificada.',c:[{l:'Distância',v:2,u:'√5 u',e:{20:'20 fica dentro da raiz. Simplifique √20 usando 20 = 4 × 5.',4:'√4 é 2. O 4 sai da raiz como 2.'}}],dica:'Vai aparecer √20. Procure um quadrado perfeito que divide 20.',
     s:['Diferença dos x: 3 − 1 = 2. Diferença dos y: 6 − 2 = 4.','Some os quadrados: 4 + 16 = 20. Então d = √20.','20 não tem raiz exata, mas 20 = 4 × 5 e √4 = 2.','√20 = √4 × √5 = 2√5.','A distância é '+B('2√5 unidades')+', mais ou menos 4,5.']}
-  ]}
+  ]},
+ {id:'b1r',tipo:'video',modo:'Vídeo',min:0,dur:'9:37',yt:'RzA8bI_nOV0',t:'Resolução das 5 questões de geometria analítica',
+  prof:'Correção comentada das questões 5 a 8 e do desafio: ponto médio, extremidade do segmento, distância até o balão, posição do segmento e coordenada desconhecida. O enunciado aparece inteiro antes de cada resolução: pause ali e deixe ele tentar primeiro. O tempo do vídeo não está somado no bloco.'}
 ]},
 /* ------------------------------------------------ 2. ÁREA E PERÍMETRO */
 {id:'b2',nome:'Área e perímetro',min:30,pag:'páginas 392 a 395',resumo:'Cerca e grama, fórmulas das figuras e o trapézio de dois jeitos',telas:[

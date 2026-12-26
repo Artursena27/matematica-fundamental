@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1B3D">
-<meta name="academy-version" content="1f0b7872b20c40a6c379">
+<meta name="academy-version" content="b9f057ea0b52f8367968">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -343,6 +343,8 @@ main.has-fab{padding-bottom:calc(160px + var(--safeb))}
 @media (max-width:460px){#auTot{display:none}}
 .au-main{padding-bottom:calc(104px + var(--safeb))!important}
 .nav.au-foot{gap:8px;padding:9px 14px calc(9px + var(--safeb));justify-content:flex-start}@media (min-width:900px){.nav.au-foot{max-width:900px;width:100%}}.au-foot .btn{min-height:50px;padding:10px 16px}.au-foot .primary{min-width:0;line-height:1.15;padding:8px 10px}
+.au-pasta{margin-top:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}.au-pasta summary{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px;list-style:none}.au-pasta summary::-webkit-details-marker{display:none}.au-pasta summary:after{content:"";width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 0;flex-shrink:0}.au-pasta[open] summary:after{transform:rotate(-135deg);margin:4px 4px 0 0}
+.au-pasta summary .ico{font-size:28px;line-height:1}.au-pasta summary b,.au-pasta summary .small{display:block}.au-pasta .grow{flex:1;min-width:0}.au-pasta .stack{margin-top:10px}.au-pasta .item{align-items:center;text-decoration:none}.au-pasta .item b{min-width:0}.au-pasta .play{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--navy);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding-left:2px}
 .au-prof{margin-top:14px;border:1.5px dashed #B9C4DE;border-radius:14px;padding:10px 14px;font-size:15px}.au-prof summary{cursor:pointer;font-weight:800;color:var(--muted);min-height:28px}.au-prof p{margin:8px 0 2px}
 .au-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 @media (min-width:760px){.au-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.au-gruda{position:sticky;top:150px}}
@@ -5343,7 +5345,9 @@ blocos:[
     f:g9Plano({S:[{a:[1,-1],b:[5,5],c:AZ,w:3}],P:[{p:[1,-1],t:'A'},{p:[3,2],t:'M',c:VD},{p:[5,5],t:'B'}],m:280})},
    {id:'b1-7',n:3,tp:'c27-distancia',q:'Determine a distância entre A(1, 2) e B(3, 6). Deixe a resposta com a raiz simplificada.',c:[{l:'Distância',v:2,u:'√5 u',e:{20:'20 fica dentro da raiz. Simplifique √20 usando 20 = 4 × 5.',4:'√4 é 2. O 4 sai da raiz como 2.'}}],dica:'Vai aparecer √20. Procure um quadrado perfeito que divide 20.',
     s:['Diferença dos x: 3 − 1 = 2. Diferença dos y: 6 − 2 = 4.','Some os quadrados: 4 + 16 = 20. Então d = √20.','20 não tem raiz exata, mas 20 = 4 × 5 e √4 = 2.','√20 = √4 × √5 = 2√5.','A distância é '+B('2√5 unidades')+', mais ou menos 4,5.']}
-  ]}
+  ]},
+ {id:'b1r',tipo:'video',modo:'Vídeo',min:0,dur:'9:37',yt:'RzA8bI_nOV0',t:'Resolução das 5 questões de geometria analítica',
+  prof:'Correção comentada das questões 5 a 8 e do desafio: ponto médio, extremidade do segmento, distância até o balão, posição do segmento e coordenada desconhecida. O enunciado aparece inteiro antes de cada resolução: pause ali e deixe ele tentar primeiro. O tempo do vídeo não está somado no bloco.'}
 ]},
 /* ------------------------------------------------ 2. ÁREA E PERÍMETRO */
 {id:'b2',nome:'Área e perímetro',min:30,pag:'páginas 392 a 395',resumo:'Cerca e grama, fórmulas das figuras e o trapézio de dois jeitos',telas:[
@@ -7155,6 +7159,9 @@ function vPlanosAula(){
   page({aula:1,title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
 }
 
+/* pastinha com todos os vídeos da aula: primeiro os que abrem os blocos, depois os de resolução */
+function auPasta(a){ var V=AU.T.map(function(c,i){return {t:c.t,i:i,r:c.ti?1:0};}).filter(function(v){return v.t.tipo==='video';}).sort(function(x,y){return x.r-y.r||x.i-y.i;}); return V.length?'<details class="au-pasta"><summary><span class="ico" aria-hidden="true">📁</span><span class="grow"><b>Vídeos da aula</b><span class="small muted">'+auPl(V.length,'vídeo','vídeos')+' · toque para abrir</span></span></summary><div class="stack">'+V.map(function(v){return '<a class="item" href="#/plano-aula/'+a.id+'/'+v.i+'"><span class="play" aria-hidden="true">▶</span><b class="grow">'+v.t.t+'</b><span class="small muted">'+v.t.dur+'</span></a>';}).join('')+'</div></details>':''; }
+
 /* ---------- roteiro da aula ---------- */
 function vAula(id){
   if(!auAbre(id)){ location.hash='#/plano-aula'; return; }
@@ -7162,7 +7169,7 @@ function vAula(id){
   var hora=function(m){ if(base==null) return auHM(m); var x=(base+m)%1440; return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'); };
   var pf=isProf(), h='<div class="hero"><p style="font-weight:800;color:var(--accent)">'+a.tipo+' · '+auDiaSem(a)+', '+auDataCurta(a)+'</p><h1 style="margin-top:4px">'+a.titulo+'</h1><p>'+a.ano+' · '+a.conteudo+(pf?' · '+auDur(tot):'')+'</p>'+
     '<button class="btn gold block" style="margin-top:14px" data-a="auComecar">'+(s.ini?'Continuar a aula':'Começar a aula')+'</button></div>';
-  h+=auPlacar();
+  h+=auPlacar()+auPasta(a);
   h+='<div class="row wrap" style="justify-content:space-between;margin-top:20px"><h2 style="margin:0">Roteiro</h2>'+(pf?'<label class="row au-hora" for="auHora">Começa às <input id="auHora" type="time" value="'+esc(ini)+'" data-change="auHora"></label>':'')+'</div>';
   var prim=0, cur=s.ini?AU.T[Math.min(s.pos,AU.T.length-1)].bi:-1;
   h+='<ol class="au-rot">'+a.blocos.map(function(b,bi){ var ex=b.telas.reduce(function(k,t){return k+(t.exs||t.qs||[]).length;},0), i0=prim; prim+=b.telas.length;

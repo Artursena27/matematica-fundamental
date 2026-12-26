@@ -56,6 +56,9 @@ function vPlanosAula(){
   page({aula:1,title:'Plano de aula',back:'#/painel',nav:'painel',body:tipos.map(function(t){ return '<h2>'+t+'</h2><div class="stack">'+AULAS.filter(function(a){return a.tipo===t;}).sort(function(x,y){return x.data<y.data?1:-1;}).map(function(a){return auCartao(a,a.data===hj);}).join('')+'</div>'; }).join('')||'<p class="empty">Nenhum plano de aula ainda.</p>'});
 }
 
+/* pastinha com todos os vídeos da aula: primeiro os que abrem os blocos, depois os de resolução */
+function auPasta(a){ var V=AU.T.map(function(c,i){return {t:c.t,i:i,r:c.ti?1:0};}).filter(function(v){return v.t.tipo==='video';}).sort(function(x,y){return x.r-y.r||x.i-y.i;}); return V.length?'<details class="au-pasta"><summary><span class="ico" aria-hidden="true">📁</span><span class="grow"><b>Vídeos da aula</b><span class="small muted">'+auPl(V.length,'vídeo','vídeos')+' · toque para abrir</span></span></summary><div class="stack">'+V.map(function(v){return '<a class="item" href="#/plano-aula/'+a.id+'/'+v.i+'"><span class="play" aria-hidden="true">▶</span><b class="grow">'+v.t.t+'</b><span class="small muted">'+v.t.dur+'</span></a>';}).join('')+'</div></details>':''; }
+
 /* ---------- roteiro da aula ---------- */
 function vAula(id){
   if(!auAbre(id)){ location.hash='#/plano-aula'; return; }
@@ -63,7 +66,7 @@ function vAula(id){
   var hora=function(m){ if(base==null) return auHM(m); var x=(base+m)%1440; return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'); };
   var pf=isProf(), h='<div class="hero"><p style="font-weight:800;color:var(--accent)">'+a.tipo+' · '+auDiaSem(a)+', '+auDataCurta(a)+'</p><h1 style="margin-top:4px">'+a.titulo+'</h1><p>'+a.ano+' · '+a.conteudo+(pf?' · '+auDur(tot):'')+'</p>'+
     '<button class="btn gold block" style="margin-top:14px" data-a="auComecar">'+(s.ini?'Continuar a aula':'Começar a aula')+'</button></div>';
-  h+=auPlacar();
+  h+=auPlacar()+auPasta(a);
   h+='<div class="row wrap" style="justify-content:space-between;margin-top:20px"><h2 style="margin:0">Roteiro</h2>'+(pf?'<label class="row au-hora" for="auHora">Começa às <input id="auHora" type="time" value="'+esc(ini)+'" data-change="auHora"></label>':'')+'</div>';
   var prim=0, cur=s.ini?AU.T[Math.min(s.pos,AU.T.length-1)].bi:-1;
   h+='<ol class="au-rot">'+a.blocos.map(function(b,bi){ var ex=b.telas.reduce(function(k,t){return k+(t.exs||t.qs||[]).length;},0), i0=prim; prim+=b.telas.length;
