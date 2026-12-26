@@ -261,29 +261,136 @@ gen:function(r,i){
   var cm=g9un('cm');
   return mix(i,[
 /* paralelepípedo */
-function(){var a=r.i(4,12),b=r.i(2,8),c=r.i(2,10);return {q:'Calcule o volume do paralelepípedo da figura.'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:g9cm3(a*b*c),o:g9Er(a*b*c,[a+b+c,2*(a*b+a*c+b*c),a*b+c],g9cm3,a),s:['V = comprimento × largura × altura.','V = '+a+' × '+b+' × '+c+' = '+a*b+' × '+c+' = '+g9cm3(a*b*c)+'.']};},
+function(){var a=r.i(4,12),b=r.i(2,8),c=r.i(2,10);return {q:'Calcule o volume do paralelepípedo da figura.'+g9Caixa(a,b,c,a+' cm',b+' cm',c+' cm'),a:g9cm3(a*b*c),o:g9Er(a*b*c,[a+b+c,2*(a*b+a*c+b*c),a*b+c],g9cm3,a),s:[
+    `<b>O que a questão pede:</b> meça o volume, o espaço ocupado pela caixa.`,
+    `<b>O que já sabemos:</b> o fundo mede ${a} cm por ${b} cm. A altura é ${c} cm.`,
+    `<b>A ideia:</b> imagine encher a caixa com cubinhos de um centímetro de lado. Cada cubinho ocupa um centímetro cúbico (cm³). Multiplique comprimento e largura para contar uma camada e depois conte todas as camadas.`,
+    `<b>Fundo:</b> ${a} × ${b} = ${a*b} cubinhos por camada.`,
+    `<b>Volume:</b> ${a*b} × ${c} = ${g9cm3(a*b*c)}.`,
+    `<b>Conferindo:</b> divida pelo número de camadas. ${a*b*c} ÷ ${c} = ${a*b} cubinhos.`,
+    `<b>Cuidado:</b> somar as medidas mistura comprimentos. Para preencher a caixa, você precisa multiplicar.`
+  ]};},
 /* cubo */
-function(){var a=r.i(2,12);return {q:'Calcule o volume do cubo da figura.'+g9Caixa(5,5,5,a+' cm',a+' cm',a+' cm'),a:g9cm3(a*a*a),o:g9Er(a*a*a,[3*a,a*a,6*a*a,12*a],g9cm3,a),s:['No cubo, as três medidas são iguais: V = a³.','V = '+a+' × '+a+' × '+a+' = '+a*a+' × '+a+' = '+g9cm3(a*a*a)+'.']};},
+function(){var a=r.i(2,12);return {q:'Calcule o volume do cubo da figura.'+g9Caixa(5,5,5,a+' cm',a+' cm',a+' cm'),a:g9cm3(a*a*a),o:g9Er(a*a*a,[3*a,a*a,6*a*a,12*a],g9cm3,a),s:[
+    `<b>O que a questão pede:</b> calcule o volume do cubo em centímetros cúbicos (cm³).`,
+    `<b>O que já sabemos:</b> a aresta é a borda entre duas faces. Todas as arestas medem ${a} cm.`,
+    `<b>A ideia:</b> pense em montar o cubo com cubinhos de 1 cm de lado. Em cada direção cabe a mesma quantidade. Por isso o comprimento da aresta aparece três vezes no produto.`,
+    `<b>Uma camada:</b> ${a} × ${a} = ${a*a} cubinhos.`,
+    `<b>Cubo completo:</b> empilhe ${a} camadas. ${a*a} × ${a} = ${g9cm3(a**3)}.`,
+    `<b>Conferindo:</b> ${a**3} ÷ ${a*a} = ${a} camadas, como pede a altura.`,
+    `<b>Cuidado:</b> elevar ao quadrado conta só o fundo. Falta multiplicar pela altura.`
+  ]};},
 /* prisma triangular */
-function(){var b=r.i(3,12),h=r.i(2,9),H=r.i(5,20);if(b*h%2)b++;var A=b*h/2;return {q:'Calcule o volume do prisma triangular da figura. A base do prisma é o triângulo da frente.'+g9PrismaTri(b+' cm',h+' cm',H+' cm'),a:g9cm3(A*H),o:g9Er(A*H,[b*h*H,A+H,b*h+H],g9cm3,H),s:['Área da base (triângulo): '+b+' × '+h+' ÷ 2 = '+A+' cm².','A altura do prisma é a distância entre as duas bases: '+H+' cm.','V = área da base × altura = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+function(){var b=r.i(3,12),h=r.i(2,9),H=r.i(5,20);if(b*h%2)b++;var A=b*h/2;return {q:'Calcule o volume do prisma triangular da figura. A base do prisma é o triângulo da frente.'+g9PrismaTri(b+' cm',h+' cm',H+' cm'),a:g9cm3(A*H),o:g9Er(A*H,[b*h*H,A+H,b*h+H],g9cm3,H),s:[
+    `<b>O que a questão pede:</b> ache o volume do prisma de base triangular.`,
+    `<b>O que já sabemos:</b> o triângulo tem base ${b} cm e altura ${h} cm. Entre as duas bases do sólido há ${H} cm.`,
+    `<b>A ideia:</b> dois triângulos iguais formam uma figura com área igual à base vezes a altura. Divida por dois para medir um triângulo. Depois imagine empilhar essa base até completar o prisma.`,
+    `<b>Dois triângulos:</b> ${b} × ${h} = ${b*h} cm².`,
+    `<b>Uma base:</b> ${b*h} ÷ 2 = ${A} cm².`,
+    `<b>Volume:</b> ${A} × ${H} = ${g9cm3(A*H)}.`,
+    `<b>Conferindo:</b> ${A*H} ÷ ${A} = ${H} cm.`,
+    `<b>Cuidado:</b> os ${h} cm medem a altura dentro do triângulo. Na última conta use a distância entre as bases.`
+  ]};},
 /* área da base dada */
-function(){var A=r.i(8,60),H=r.i(3,15),N=r.p(['pentagonal','hexagonal','octogonal','triangular','quadrangular']);return {q:'Um prisma '+N+' tem área da base igual a '+A+' cm² e altura '+H+' cm. Qual é o seu volume?',a:g9cm3(A*H),o:g9Er(A*H,[A+H,A*H/3,A*H/2,2*A*H],g9cm3,H),s:['Para qualquer prisma: V = área da base × altura.','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+function(){var A=r.i(8,60),H=r.i(3,15),N=r.p(['pentagonal','hexagonal','octogonal','triangular','quadrangular']);return {q:'Um prisma '+N+' tem área da base igual a '+A+' cm² e altura '+H+' cm. Qual é o seu volume?',a:g9cm3(A*H),o:g9Er(A*H,[A+H,A*H/3,A*H/2,2*A*H],g9cm3,H),s:[
+    `<b>O que a questão pede:</b> ache o volume, o espaço ocupado pelo prisma.`,
+    `<b>O que já sabemos:</b> a base do prisma ${N} cobre ${A} cm² e a distância entre as duas bases é ${H} cm.`,
+    `<b>A ideia:</b> imagine fatias de 1 cm de espessura, todas com o desenho da base. Cada fatia ocupa tantos centímetros cúbicos quanto o número de centímetros quadrados da base.`,
+    `<b>Uma fatia:</b> ${A} × 1 = ${A} cm³.`,
+    `<b>Todas as fatias:</b> ${A} × ${H} = ${g9cm3(A*H)}.`,
+    `<b>Conferindo:</b> divida o volume pela altura. ${A*H} ÷ ${H} = ${A} cm², a área inicial.`,
+    `<b>Cuidado:</b> a área já foi dada. Elevá-la ao quadrado contaria a base duas vezes.`
+  ]};},
 /* achar a altura */
-function(){var a=r.i(3,12),b=r.i(2,9),c=r.i(3,15);return {q:'Uma caixa em forma de paralelepípedo tem volume de '+g9cm3(a*b*c)+'. A base mede '+a+' cm por '+b+' cm. Qual é a altura?',a:cm(c),o:g9Er(c,[a*b*c/(a+b),b*c,a*c,c+2],function(x){return n(x,1)+' cm';},1),s:['Área da base: '+a+' × '+b+' = '+a*b+' cm².','V = área da base × altura → '+n(a*b*c)+' = '+a*b+' × h.','h = '+n(a*b*c)+' ÷ '+a*b+' = '+c+' cm.']};},
+function(){var a=r.i(3,12),b=r.i(2,9),c=r.i(3,15);return {q:'Uma caixa em forma de paralelepípedo tem volume de '+g9cm3(a*b*c)+'. A base mede '+a+' cm por '+b+' cm. Qual é a altura?',a:cm(c),o:g9Er(c,[a*b*c/(a+b),b*c,a*c,c+2],function(x){return n(x,1)+' cm';},1),s:[
+    `<b>O que a questão pede:</b> descubra a altura da caixa.`,
+    `<b>O que já sabemos:</b> o volume é ${g9cm3(a*b*c)} e a base mede ${a} cm por ${b} cm.`,
+    `<b>A ideia:</b> cada camada de 1 cm de altura ocupa o mesmo volume. Divida o volume total pelo de uma camada para descobrir quantas camadas há.`,
+    `<b>Área do fundo:</b> ${a} × ${b} = ${a*b} cm².`,
+    `<b>Uma camada:</b> ${a*b} × 1 = ${a*b} cm³.`,
+    `<b>Altura:</b> ${a*b*c} ÷ ${a*b} = ${c} camadas de 1 cm, ou ${c} cm.`,
+    `<b>Conferindo:</b> ${a*b} × ${c} = ${g9cm3(a*b*c)}.`,
+    `<b>Cuidado:</b> dividir por um único lado deixa uma área. Use o produto dos dois lados.`
+  ]};},
 /* achar a aresta do cubo */
-function(){var a=r.i(2,12);return {q:'Um cubo tem volume de '+g9cm3(a*a*a)+'. Quanto mede a aresta dele?',a:cm(a),o:g9Er(a,[a*a,a+1,a-1,a+2],cm,1),s:['V = a³ → a³ = '+n(a*a*a)+'.','Que número, vezes ele mesmo, vezes ele mesmo, dá '+n(a*a*a)+'? '+a+' × '+a+' × '+a+' = '+n(a*a*a)+'.','a = ∛'+n(a*a*a)+' = '+a+' cm. (Não divida por 3!)']};},
+function(){var a=r.i(2,12);return {q:'Um cubo tem volume de '+g9cm3(a*a*a)+'. Quanto mede a aresta dele?',a:cm(a),o:g9Er(a,[a*a,a+1,a-1,a+2],cm,1),s:[
+    `<b>O que a questão pede:</b> ache o comprimento de uma aresta, a borda do cubo.`,
+    `<b>O que já sabemos:</b> o volume é ${g9cm3(a**3)}. Comprimento, largura e altura são iguais.`,
+    `<b>A ideia:</b> procure um número que, usado três vezes como fator, produza o volume. Isso se chama extrair a raiz cúbica. Teste números inteiros positivos em ordem até chegar ao volume.`,
+    `<b>Comparando:</b> ${a-1} × ${a-1} = ${(a-1)**2}. Multiplicando por ${a-1}, obtemos ${(a-1)**3}, ainda pouco.`,
+    `<b>Próxima tentativa:</b> ${a} × ${a} = ${a*a}.`,
+    `<b>Conferindo:</b> ${a*a} × ${a} = ${a**3}. Portanto, a aresta mede ${a} cm.`,
+    `<b>Cuidado:</b> o expoente 3 indica três fatores iguais. Dividir o volume por três separaria o cubo em três partes.`
+  ]};},
 /* prisma de base triângulo retângulo */
-function(){var t=g9Terno(r,12),H=r.i(4,15),A=t[0]*t[1]/2;return {q:'A base de um prisma reto é um triângulo retângulo de lados '+t.slice().sort(function(x,y){return x-y;}).join(' cm, ').replace(/, (\d+)$/,' e $1')+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[t[0]*t[1]*H,t[0]*t[2]/2*H,(t[0]+t[1]+t[2])*H],g9cm3,H),s:['O maior lado ('+t[2]+' cm) é a hipotenusa. Base e altura do triângulo são os catetos: '+Math.min(t[0],t[1])+' e '+Math.max(t[0],t[1])+'.','Área da base: '+t[0]+' × '+t[1]+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};},
+function(){var t=g9Terno(r,12),H=r.i(4,15),A=t[0]*t[1]/2;return {q:'A base de um prisma reto é um triângulo retângulo de lados '+t.slice().sort(function(x,y){return x-y;}).join(' cm, ').replace(/, (\d+)$/,' e $1')+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[t[0]*t[1]*H,t[0]*t[2]/2*H,(t[0]+t[1]+t[2])*H],g9cm3,H),s:[
+    `<b>O que a questão pede:</b> descubra o volume do prisma.`,
+    `<b>O que já sabemos:</b> a base é um triângulo retângulo, com um canto de 90°. O lado maior, de ${t[2]} cm, fica em frente a esse canto e se chama hipotenusa.`,
+    `<b>A ideia:</b> os outros lados, chamados catetos, formam o canto reto. Use um como base e outro como altura. O triângulo ocupa metade do retângulo formado com essas medidas.`,
+    `<b>Retângulo:</b> ${t[0]} × ${t[1]} = ${t[0]*t[1]} cm².`,
+    `<b>Triângulo:</b> ${t[0]*t[1]} ÷ 2 = ${A} cm².`,
+    `<b>Volume:</b> multiplique pela distância entre as bases. ${A} × ${H} = ${g9cm3(A*H)}.`,
+    `<b>Conferindo:</b> ${A*H} ÷ ${H} = ${A} cm².`,
+    `<b>Cuidado:</b> a hipotenusa fica inclinada em relação aos catetos. Ela não mede a altura relativa a nenhum deles.`
+  ]};},
 /* litros */
-function(){var a=r.p([2,3,4,5]),b=r.p([1,2,3]),c=r.p([.5,1,1.5,2]),V=a*b*c,f=g9un('L');return {q:'Uma piscina em forma de paralelepípedo tem '+a+' m de comprimento, '+b+' m de largura e '+n(c)+' m de profundidade. Quantos litros de água cabem nela?',a:f(V*1000),o:g9Er(V*1000,[V*100,V,V*10,V*10000],f,1000),s:['V = '+a+' × '+b+' × '+n(c)+' = '+g9m3(V)+'.','1 m³ = 1.000 L: '+n(V)+' × 1.000 = '+f(V*1000)+'.']};},
+function(){var a=r.p([2,3,4,5]),b=r.p([1,2,3]),c=r.p([.5,1,1.5,2]),V=a*b*c,f=g9un('L');return {q:'Uma piscina em forma de paralelepípedo tem '+a+' m de comprimento, '+b+' m de largura e '+n(c)+' m de profundidade. Quantos litros de água cabem nela?',a:f(V*1000),o:g9Er(V*1000,[V*100,V,V*10,V*10000],f,1000),s:[
+    `<b>O que a questão pede:</b> ache a capacidade em litros.`,
+    `<b>O que já sabemos:</b> as três medidas estão em metros. Cada metro cúbico, o espaço de um cubo com 1 m de lado, comporta 1.000 litros.`,
+    `<b>A ideia:</b> multiplique os dois lados da base para descobrir a área do fundo. Ao multiplicar pela altura, você inclui todo o espaço acima do fundo. Só então passe para litros.`,
+    `<b>Área:</b> ${a} × ${b} = ${a*b} m².`,
+    `<b>Volume:</b> ${a*b} × ${n(c)} = ${g9m3(V)}.`,
+    `<b>Capacidade:</b> ${n(V)} × 1.000 = ${f(V*1000)}.`,
+    `<b>Conferindo:</b> ${n(V*1000)} ÷ 1.000 = ${g9m3(V)}.`,
+    `<b>Cuidado:</b> dividir por mil faria o caminho de litros para metros cúbicos.`
+  ]};},
 /* cubinhos na caixa */
-function(){var e=r.i(2,5),x=r.i(2,5),y=r.i(2,4),z=r.i(2,4),f=function(v){return n(v)+' cubos';};return {q:'Quantos cubos de aresta '+e+' cm cabem, sem sobrar espaço, numa caixa de '+x*e+' cm × '+y*e+' cm × '+z*e+' cm?',a:f(x*y*z),o:g9Er(x*y*z,[x*y*z*e,x+y+z,x*y*z*e*e],f,x),s:['Quantos cabem em cada direção: '+x*e+' ÷ '+e+' = '+x+'; '+y*e+' ÷ '+e+' = '+y+'; '+z*e+' ÷ '+e+' = '+z+'.','Total: '+x+' × '+y+' × '+z+' = '+x*y*z+' cubos.','Confira pelo volume: '+n(x*y*z*e*e*e)+' ÷ '+e*e*e+' = '+x*y*z+'.']};},
+function(){var e=r.i(2,5),x=r.i(2,5),y=r.i(2,4),z=r.i(2,4),f=function(v){return n(v)+' cubos';};return {q:'Quantos cubos de aresta '+e+' cm cabem, sem sobrar espaço, numa caixa de '+x*e+' cm × '+y*e+' cm × '+z*e+' cm?',a:f(x*y*z),o:g9Er(x*y*z,[x*y*z*e,x+y+z,x*y*z*e*e],f,x),s:[
+    `<b>O que a questão pede:</b> conte quantos cubinhos cabem na caixa.`,
+    `<b>O que já sabemos:</b> cada cubinho ocupa ${e} cm em cada direção. As três medidas da caixa são múltiplos desse comprimento, então não sobra espaço.`,
+    `<b>A ideia:</b> divida cada medida pelo lado do cubinho. Multiplique quantos cabem por fila pelo número de filas e depois pelo número de camadas.`,
+    `<b>Por fila:</b> ${x*e} ÷ ${e} = ${x}.`,
+    `<b>Filas:</b> ${y*e} ÷ ${e} = ${y}.`,
+    `<b>Camadas:</b> ${z*e} ÷ ${e} = ${z}.`,
+    `<b>Uma camada:</b> ${x} × ${y} = ${x*y} cubinhos.`,
+    `<b>Caixa toda:</b> ${x*y} × ${z} = ${x*y*z} cubinhos.`,
+    `<b>Conferindo:</b> ${x*y*z} ÷ ${z} = ${x*y} por camada.`,
+    `<b>Cuidado:</b> somar os resultados das divisões ignora que cada camada repete todas as filas.`
+  ]};},
 /* nível da água */
-function(){var a=10*r.i(2,5),b=10*r.i(1,4),h=r.i(2,6),V=a*b*h;return {q:'Um aquário tem base de '+a+' cm por '+b+' cm. Quando uma pedra é colocada dentro dele e fica toda coberta, o nível da água sobe '+h+' cm. Qual é o volume da pedra?',a:g9cm3(V),o:g9Er(V,[a*b,a*b+h,V/10,(a+b)*h],g9cm3,a),s:['A água que subiu ocupa o mesmo volume da pedra.','É um paralelepípedo de '+a+' cm × '+b+' cm × '+h+' cm.','V = '+a*b+' × '+h+' = '+g9cm3(V)+'.']};},
+function(){var a=10*r.i(2,5),b=10*r.i(1,4),h=r.i(2,6),V=a*b*h;return {q:'Um aquário tem base de '+a+' cm por '+b+' cm. Quando uma pedra é colocada dentro dele e fica toda coberta, o nível da água sobe '+h+' cm. Qual é o volume da pedra?',a:g9cm3(V),o:g9Er(V,[a*b,a*b+h,V/10,(a+b)*h],g9cm3,a),s:[
+    `<b>O que a questão pede:</b> ache o volume da pedra, o espaço que ela ocupa.`,
+    `<b>O que já sabemos:</b> a base do recipiente mede ${a} cm por ${b} cm. A água subiu ${h} cm.`,
+    `<b>A ideia:</b> quando a pedra fica toda coberta, ela toma o lugar de parte da água. Essa água passa a ocupar uma camada acima do nível antigo. Basta medir a camada.`,
+    `<b>Área do fundo:</b> ${a} × ${b} = ${a*b} cm².`,
+    `<b>Volume deslocado:</b> multiplique pela subida da água. ${a*b} × ${h} = ${g9cm3(V)}.`,
+    `<b>Conferindo:</b> ${n(V)} ÷ ${a*b} = ${h} cm de subida.`,
+    `<b>Cuidado:</b> usar a altura final da água incluiria o líquido que já estava no recipiente.`
+  ]};},
 /* prisma hexagonal regular */
-function(){var l=2*r.i(1,5),H=r.p([5,10,20]),A=3*l*l/2*1.7;return {q:'Um prisma hexagonal regular tem aresta da base de '+l+' cm e altura '+H+' cm. Qual é o volume? (use √3 = 1,7)',a:g9cm3(rnd(A*H,2)),o:g9Er(rnd(A*H,2),[A*H/6,l*l*6*H,A*H*2,A*H/3].map(function(x){return rnd(x,2);}),g9cm3,H),s:['O hexágono regular é formado por 6 triângulos equiláteros de lado '+l+' cm.','Cada um tem área '+F('L²√3','4')+' = '+l*l+' × 1,7 ÷ 4 = '+n(rnd(l*l*1.7/4,2))+' cm².','Área da base: 6 × '+n(rnd(l*l*1.7/4,2))+' = '+n(rnd(A,2))+' cm².','V = '+n(rnd(A,2))+' × '+H+' = '+g9cm3(rnd(A*H,2))+'.']};},
+function(){var l=2*r.i(1,5),H=r.p([5,10,20]),A=3*l*l/2*1.7;return {q:'Um prisma hexagonal regular tem aresta da base de '+l+' cm e altura '+H+' cm. Qual é o volume? (use √3 = 1,7)',a:g9cm3(rnd(A*H,2)),o:g9Er(rnd(A*H,2),[A*H/6,l*l*6*H,A*H*2,A*H/3].map(function(x){return rnd(x,2);}),g9cm3,H),s:[
+    `<b>O que a questão pede:</b> calcule o volume aproximado do prisma.`,
+    `<b>O que já sabemos:</b> o hexágono regular tem seis lados iguais e seis ângulos iguais. Use √3 ≈ 1,7.`,
+    `<b>A ideia:</b> ligue o centro aos cantos. Surgem seis triângulos equiláteros, com três lados iguais. A altura de cada um é metade do lado vezes √3. Para a área, multiplique a base pela altura e divida por dois.`,
+    `<b>Altura do triângulo:</b> ${l} ÷ 2 = ${l/2}. Então ${l/2} × 1,7 = ${n(l/2*1.7)} cm.`,
+    `<b>Um triângulo:</b> ${l} × ${n(l/2*1.7)} = ${n(l*l*.85)}. Metade disso é ${n(A/6)} cm².`,
+    `<b>Base inteira:</b> 6 × ${n(A/6)} = ${n(A)} cm².`,
+    `<b>Volume:</b> ${n(A)} × ${H} = ${g9cm3(rnd(A*H,2))}.`,
+    `<b>Conferindo:</b> ${n(A*H)} ÷ ${H} = ${n(A)} cm².`,
+    `<b>Cuidado:</b> usar só um triângulo dá a sexta parte do volume.`
+  ]};},
 /* prisma de base trapézio */
-function(){var B=r.i(5,10),b=r.i(2,B-2),h=r.i(2,6),H=r.p([5,10,12,20]);if((B+b)*h%2)h++;var A=(B+b)*h/2;return {q:'A base de um prisma reto é um trapézio de bases '+B+' cm e '+b+' cm e altura '+h+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[2*A*H,B*h*H,A+H],g9cm3,H),s:['Área da base (trapézio): ('+B+' + '+b+') × '+h+' ÷ 2 = '+A+' cm².','V = '+A+' × '+H+' = '+g9cm3(A*H)+'.']};}
+function(){var B=r.i(5,10),b=r.i(2,B-2),h=r.i(2,6),H=r.p([5,10,12,20]);if((B+b)*h%2)h++;var A=(B+b)*h/2;return {q:'A base de um prisma reto é um trapézio de bases '+B+' cm e '+b+' cm e altura '+h+' cm. A altura do prisma é '+H+' cm. Qual é o volume?',a:g9cm3(A*H),o:g9Er(A*H,[2*A*H,B*h*H,A+H],g9cm3,H),s:[
+    `<b>O que a questão pede:</b> meça o volume do prisma.`,
+    `<b>O que já sabemos:</b> a base é um trapézio. Seus lados paralelos medem ${B} cm e ${b} cm e estão separados por ${h} cm.`,
+    `<b>A ideia:</b> junte dois trapézios iguais, um deles girado. A base da figura formada soma os lados paralelos. Multiplique pela altura e divida por dois para voltar a um trapézio.`,
+    `<b>Somando:</b> ${B} + ${b} = ${B+b} cm.`,
+    `<b>Duas peças:</b> ${B+b} × ${h} = ${(B+b)*h} cm².`,
+    `<b>Uma base:</b> ${(B+b)*h} ÷ 2 = ${A} cm².`,
+    `<b>Volume:</b> multiplique pela altura do prisma. ${A} × ${H} = ${g9cm3(A*H)}.`,
+    `<b>Conferindo:</b> ${A*H} ÷ ${A} = ${H} cm.`,
+    `<b>Cuidado:</b> a distância entre os lados paralelos pertence ao trapézio. A distância entre os dois trapézios pertence ao prisma.`
+  ]};}
 ]);}});
 
 topic({id:'c28-apotema',nome:'Polígonos regulares: apótema e área',ano:'9º ano',area:'Geometria',
