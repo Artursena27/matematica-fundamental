@@ -8,7 +8,8 @@ function auChave(id){ return (MOCK?'demo-':'')+'plano-aula:'+id; }
 function auNovo(){ return {v:1,hora:'',ini:null,t0:null,b:null,el:{},pos:0,x:{},r:{},t:{},livro:{}}; }
 function auLe(id){ try{ var s=JSON.parse(localStorage.getItem(auChave(id))); if(s&&s.v===1) return Object.assign(auNovo(),s); }catch(e){} return auNovo(); }
 function auSalva(){ if(!AU) return; try{ localStorage.setItem(auChave(AU.a.id),JSON.stringify(AU.s)); }catch(e){} }
-function auAbre(id){ if(AU&&AU.a.id===id) return true; var a=auAula(id); if(!a) return false; AU={a:a,s:auLe(id),T:auTelas(a),i:0}; return true; }
+function auAbre(id){ if(AU&&AU.a.id===id) return true; var a=auAula(id); if(!a) return false; AU={a:a,s:auLe(id),T:auTelas(a),i:0};
+  var c=AU.s.posId?AU.T.filter(function(x){return x.t.id===AU.s.posId;})[0]:AU.T.filter(function(x){return x.t.tipo!=='video';})[AU.s.pos]; if(AU.s.pos&&c) AU.s.pos=AU.T.indexOf(c); return true; } // guarda a parte pelo nome: continua no lugar certo quando entram partes novas
 function auTelas(a){ var T=[]; a.blocos.forEach(function(b,bi){ b.telas.forEach(function(t,ti){ T.push({b:b,bi:bi,ti:ti,t:t}); }); }); return T; }
 function auMinTotal(a){ return a.blocos.reduce(function(s,b){return s+b.min;},0); }
 function auDataCurta(a){ return a.data.slice(8,10)+'/'+a.data.slice(5,7); }
@@ -25,7 +26,7 @@ function auMsBloco(id){ return (AU.s.el[id]||0)+(AU.s.b===id?auCorrido():0); }
 function auMsAula(){ return AU.a.blocos.reduce(function(t,b){return t+auMsBloco(b.id);},0); }
 function auFecha(){ var s=AU.s; if(s.t0&&s.b) s.el[s.b]=(s.el[s.b]||0)+auCorrido(); s.t0=s.t0?Date.now():null; }
 function auBloco(id){ var s=AU.s; if(s.b===id) return; auFecha(); s.b=id; auSalva(); }
-A.auRelogio=function(){ var s=AU.s, b=AU.T[AU.i].b.id; if(s.t0){ auFecha(); s.t0=null; } else { if(!s.ini) s.ini=Date.now(); s.b=b; s.t0=Date.now(); } auSalva(); auBarra(); auTela(); auAcordado(); };
+A.auRelogio=function(){ var s=AU.s, b=AU.T[AU.i].b.id; if(s.t0){ auFecha(); s.t0=null; } else { if(!s.ini) s.ini=Date.now(); s.b=b; s.t0=Date.now(); } auSalva(); auBarra(); if(AU.T[AU.i].t.tipo!=='video') auTela(); auAcordado(); }; // no vídeo, redesenhar pararia o que está tocando
 function auAcordado(){ /* não deixa a tela apagar durante a aula */
   try{ if(AU&&AU.s.t0&&document.querySelector('.au-bar')&&document.visibilityState==='visible'){ if(!AU.wl&&navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ AU.wl=w; w.addEventListener('release',function(){AU.wl=null;}); }).catch(function(){}); } else if(AU&&AU.wl) AU.wl.release(); }catch(e){} }
 document.addEventListener('visibilitychange',auAcordado);
@@ -61,10 +62,10 @@ function vAula(id){
   h+='<div class="row wrap" style="justify-content:space-between;margin-top:20px"><h2 style="margin:0">Roteiro</h2><label class="row au-hora" for="auHora">Começa às <input id="auHora" type="time" value="'+esc(ini)+'" data-change="auHora"></label></div>';
   var prim=0, cur=s.ini?AU.T[Math.min(s.pos,AU.T.length-1)].bi:-1;
   h+='<ol class="au-rot">'+a.blocos.map(function(b,bi){ var ex=b.telas.reduce(function(k,t){return k+(t.exs||t.qs||[]).length;},0), i0=prim; prim+=b.telas.length;
-    var l='<li class="'+(bi<cur?'feito':bi===cur?'atual':'')+(b.telas[0].tipo==='pausa'?' pausa':'')+'" style="min-height:'+Math.max(74,Math.round(b.min*2.8))+'px"><span class="au-h">'+hora(ac)+'</span><a href="#/plano-aula/'+a.id+'/'+i0+'"><b>'+b.nome+'</b><span class="small muted">'+b.resumo+'</span><span class="small au-meta">'+b.min+' min'+(ex?' · '+ex+' questões':'')+(b.pag?' · '+b.pag:'')+'</span></a></li>'; ac+=b.min; return l; }).join('')+
+    var l='<li class="'+(bi<cur?'feito':bi===cur?'atual':'')+(b.telas[0].tipo==='pausa'?' pausa':'')+'" style="min-height:'+Math.max(74,Math.round(b.min*2.8))+'px"><span class="au-h">'+hora(ac)+'</span><a href="#/plano-aula/'+a.id+'/'+i0+'"><b>'+b.nome+'</b><span class="small muted">'+b.resumo+'</span><span class="small au-meta">'+b.min+' min'+(b.telas.some(function(t){return t.tipo==='video';})?' · vídeo':'')+(ex?' · '+ex+' questões':'')+(b.pag?' · '+b.pag:'')+'</span></a></li>'; ac+=b.min; return l; }).join('')+
     '<li class="fim"><span class="au-h">'+hora(ac)+'</span><span class="muted">Fim da aula</span></li></ol>';
   h+='<div class="card" style="margin-top:6px"><b>Para levar</b><div class="small muted" style="margin-top:2px">'+a.levar.join(' · ')+'</div></div>'+
-    '<details class="au-prof"><summary>Como conduzir as '+auDur(tot)+'</summary><p>Divida mais ou menos assim: 30% você explicando, 30% resolvendo junto e 40% ele resolvendo sozinho. O que importa é ver se ele escolhe a fórmula sem dica.</p><p>Se um bloco passar do tempo, pule as questões de Treino e Desafio. As Essenciais vêm sempre primeiro.</p><p>Os exercícios do livro aparecem no fim de cada bloco, com lugar para marcar os que vocês fizeram.</p></details>';
+    '<details class="au-prof"><summary>Como conduzir as '+auDur(tot)+'</summary><p>Divida mais ou menos assim: 30% você explicando, 30% resolvendo junto e 40% ele resolvendo sozinho. O que importa é ver se ele escolhe a fórmula sem dica.</p><p>Cada bloco de conteúdo começa com um vídeo de uns 8 minutos, que não está somado no tempo. Passe inteiro, só um trecho, ou toque em Próxima para pular.</p><p>Se um bloco passar do tempo, pule as questões de Treino e Desafio. As Essenciais vêm sempre primeiro.</p><p>Os exercícios do livro aparecem no fim de cada bloco, com lugar para marcar os que vocês fizeram.</p></details>';
   if(s.ini||Object.keys(s.r).length||Object.keys(s.x).length) h+='<button class="btn ghost block" style="margin-top:14px" data-a="auZerar">Zerar esta aula (relógio, respostas e notas)</button>';
   page({aula:1,title:'Aula '+auDataCurta(a),sub:a.tipo,back:'#/plano-aula',nav:'painel',body:h});
 }
@@ -87,7 +88,7 @@ function auPlacar(){ var nv=auNivel(), nt=auSimNota(), n=0, ac=0; AU.a.blocos.fo
 /* ---------- tela da aula ---------- */
 function vAulaTela(id,i){
   if(!auAbre(id)){ location.hash='#/plano-aula'; return; }
-  i=Math.max(0,Math.min(AU.T.length-1,parseInt(i,10)||0)); var c=AU.T[i], s=AU.s; AU.i=i; if(s.ini){ s.pos=i; } if(s.t0) auBloco(c.b.id); auSalva();
+  i=Math.max(0,Math.min(AU.T.length-1,parseInt(i,10)||0)); var c=AU.T[i], s=AU.s; AU.i=i; if(s.ini){ s.pos=i; s.posId=c.t.id; } if(s.t0) auBloco(c.b.id); auSalva();
   page({aula:1,title:c.b.nome,sub:AU.a.tipo+' '+auDataCurta(AU.a)+' · parte '+(c.ti+1)+' de '+c.b.telas.length,back:'#/plano-aula/'+id,nav:'',body:'<div id="auT"></div>'});
   var bar=document.createElement('div'); bar.className='au-bar'; document.querySelector('.top').insertAdjacentElement('afterend',bar);
   var nav=document.querySelector('.nav'), ult=i===AU.T.length-1, troca=!ult&&AU.T[i+1].b!==c.b;
@@ -101,7 +102,7 @@ function auBarra(){ var b=document.querySelector('.au-bar'); if(!b) return; var 
 function auJunto(h){ return h.replace(/\((−?[\d.,]+[,;]) (−?[\d.,]+)\)/g,'($1&nbsp;$2)').replace(/ →/g,'&nbsp;→'); } // par ordenado e seta não quebram de linha
 function auX(){ var id=AU.T[AU.i].t.id; return AU.s.x[id]||(AU.s.x[id]={}); }
 function auTela(){ var c=AU.T[AU.i], t=c.t, el=document.getElementById('auT'); if(!el) return; var x=auX();
-  el.innerHTML=auJunto('<div class="row wrap" style="gap:8px"><span class="badge">'+t.modo+'</span><span class="small muted" style="font-weight:700">'+t.min+' min'+(c.b.pag?' · '+c.b.pag:'')+'</span></div><h1 style="margin-top:8px">'+t.t+'</h1>'+AUT[t.tipo](t,x)+(t.prof?'<details class="au-prof"><summary>Para o professor</summary><p>'+t.prof+'</p></details>':''));
+  el.innerHTML=auJunto('<div class="row wrap" style="gap:8px"><span class="badge">'+t.modo+'</span><span class="small muted" style="font-weight:700">'+(t.dur?t.dur+' min':t.min+' min')+(c.b.pag?' · '+c.b.pag:'')+'</span></div><h1 style="margin-top:8px">'+t.t+'</h1>'+AUT[t.tipo](t,x)+(t.prof?'<details class="au-prof"><summary>Para o professor</summary><p>'+t.prof+'</p></details>':''));
   if(AU_POS[t.tipo]) AU_POS[t.tipo](t,x); }
 /* todo botão da aula passa por aqui: data-a="au" data-h="nome" */
 A.au=function(el,e){ var f=AUH[el.dataset.h]; if(!f||!AU) return; var r=f(el,auX(),AU.T[AU.i].t,e); auSalva(); if(r!==false) auTela(); };
@@ -283,6 +284,9 @@ AUT.exs=function(t,x){ var nv=auNivel(), guarda=nv&&nv.rota==='base'&&!x.des, L=
 AUH.exk=function(el,x){ x.k=Math.max(0,+el.dataset.v); };
 AUH.desaf=function(el,x){ x.des=1; };
 AUH.livro=function(el){ var c=el.dataset.v; AU.s.livro[c]=AU.s.livro[c]?0:1; };
+
+/* vídeo do YouTube (Não listado) tocando dentro da aula */
+AUT.video=function(t){ return '<div class="card au-video"><div class="vid-box"><iframe src="'+esc(vidEmbed('https://youtu.be/'+t.yt))+'&playsinline=1" title="'+esc(t.t)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="small muted" style="margin:10px 0 0">Não abriu? <a href="https://youtu.be/'+t.yt+'" target="_blank" rel="noopener">Abrir no YouTube</a></p></div>'; };
 
 AUT.pausa=function(t){ var s=AU.s, r=AU.T[AU.i].b.min*60000-auMsBloco(AU.T[AU.i].b.id), v=new Date(Date.now()+Math.max(0,r)); return '<div class="card" style="text-align:center;padding:34px 16px"><div class="au-grande" id="auGrande">'+auMS(Math.max(0,r))+'</div><p class="muted" style="margin:6px 0 0">'+(s.t0?'Voltamos às '+String(v.getHours()).padStart(2,'0')+':'+String(v.getMinutes()).padStart(2,'0')+'.':'Ligue o relógio para contar os '+t.min+' minutos.')+'</p></div><p class="muted" style="text-align:center">Metade da aula já foi. Na volta: volume de cubos, blocos e prismas.</p>'; };
 

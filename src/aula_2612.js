@@ -79,6 +79,8 @@ blocos:[
 ]},
 /* ------------------------------------------------ 1. PLANO CARTESIANO */
 {id:'b1',nome:'Plano cartesiano',min:40,pag:'páginas 385 a 391',resumo:'Quadrantes, distância entre dois pontos e ponto médio',telas:[
+ {id:'b1v',tipo:'video',modo:'Vídeo',min:0,dur:'8:05',yt:'1aD9n5D30pE',t:'Plano cartesiano, distância e ponto médio',
+  prof:'Eixos, quadrantes, distância e ponto médio. Pause antes de cada resposta e pergunte o que vem depois. Os 8 minutos não estão somados no tempo do bloco: se passar o vídeo inteiro, pule as explicações que ele já entendeu.'},
  {id:'b1a',tipo:'mostra',modo:'Explicação',min:4,t:'Como ler o plano cartesiano',
   prof:'Toque em cada nome e peça que ele explique com as palavras dele antes de ler o texto.',
   itens:[
@@ -144,6 +146,8 @@ blocos:[
 ]},
 /* ------------------------------------------------ 2. ÁREA E PERÍMETRO */
 {id:'b2',nome:'Área e perímetro',min:30,pag:'páginas 392 a 395',resumo:'Cerca e grama, fórmulas das figuras e o trapézio de dois jeitos',telas:[
+ {id:'b2v',tipo:'video',modo:'Vídeo',min:0,dur:'8:01',yt:'X_K9x7Qxx90',t:'Área e perímetro no plano cartesiano',
+  prof:'Cerca e grama, figuras planas e o trapézio cortado em duas partes. Pause antes de cada resposta e pergunte o que vem depois. Os 8 minutos não estão somados no tempo do bloco: se passar o vídeo inteiro, pule as explicações que ele já entendeu.'},
  {id:'b2a',tipo:'terreno',modo:'Explicação',min:4,t:'Cerca ou grama?',
   prof:'Dê situações e pergunte se é cerca ou grama: rodapé, piso, moldura, pintura de parede.'},
  {id:'b2b',tipo:'cartoes',modo:'Explicação',min:4,t:'Fórmulas de área',sub:'Diga a fórmula em voz alta e toque para conferir.',
@@ -193,6 +197,8 @@ blocos:[
 {id:'int',nome:'Intervalo',min:10,resumo:'Água, banheiro e celular',semFormula:1,telas:[{id:'int1',tipo:'pausa',modo:'Pausa',min:10,t:'Intervalo'}]},
 /* ------------------------------------------------ 3. PRISMAS */
 {id:'b3',nome:'Cubos, blocos e prismas',min:35,pag:'páginas 398 a 404',resumo:'Volume em camadas, conversões e área da base vezes altura',telas:[
+ {id:'b3v',tipo:'video',modo:'Vídeo',min:0,dur:'8:18',yt:'P1MBB9i0tI4',t:'Volume de cubos, paralelepípedos e prismas',
+  prof:'Cubinhos, litros, caixas e prismas. Pause antes de cada resposta e pergunte o que vem depois. Os 8 minutos não estão somados no tempo do bloco: se passar o vídeo inteiro, pule as explicações que ele já entendeu.'},
  {id:'b3a',tipo:'unidades',modo:'Explicação',min:6,t:'Volume e conversões',
   prof:'Reforce que em unidades cúbicas cada degrau vale 1.000. É o erro mais comum nos problemas de litros.',
   itens:[['2 m³ em litros','2.000 L','2 × 1.000'],['500 L em m³','0,5 m³','500 ÷ 1.000'],['250 cm³ em mL','250 mL','1 cm³ = 1 mL'],['4 dm³ em litros','4 L','1 dm³ = 1 L'],['3 dm³ em cm³','3.000 cm³','3 × 1.000'],['7.000 cm³ em litros','7 L','7.000 ÷ 1.000']]},
@@ -242,6 +248,8 @@ blocos:[
 ]},
 /* ------------------------------------------------ 4. CILINDRO, CONE E PIRÂMIDE */
 {id:'b4',nome:'Cilindro, cone e pirâmide',min:30,pag:'páginas 405 a 409',resumo:'Três cones enchem um cilindro, e quando dividir por 3',form:'b3',telas:[
+ {id:'b4v',tipo:'video',modo:'Vídeo',min:0,dur:'8:19',yt:'1bPKCWSfBv8',t:'Volume de cilindros, cones e pirâmides',
+  prof:'Círculo, cilindro, cone e pirâmide. Pause antes de cada resposta e pergunte o que vem depois. Os 8 minutos não estão somados no tempo do bloco: se passar o vídeo inteiro, pule as explicações que ele já entendeu.'},
  {id:'b4a',tipo:'guiado',modo:'Juntos',min:3,t:'Raio, diâmetro e círculo',q:'Um círculo tem 10 cm de diâmetro. Qual é a área dele? Use π = 3,14.',f:g9Cil(5,3,'10 cm','',1),
   prof:'Muita questão dá o diâmetro de propósito. Crie o hábito de circular essa palavra no enunciado.',
   partes:[{t:'',passos:[

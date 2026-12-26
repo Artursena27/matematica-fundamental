@@ -52,6 +52,7 @@ for(const k in ctx.INTRO) if(!ctx.TOPICS.find(t=>t.id===k)) console.log('INTRO �
   for(const a of ac.AULAS){
     for(const b of a.blocos){ const s=b.telas.reduce((k,t)=>k+t.min,0); if(s!==b.min) erro(b.id,'telas somam',s,'e o bloco tem',b.min);
       for(const t of b.telas){ if(!ac.AUT[t.tipo]) erro('tipo sem tela',t.tipo); if(ruim.test(JSON.stringify(t))) erro('texto',t.id);
+        if(t.tipo==='video'&&(!/^[\w-]{11}$/.test(t.yt)||!/^\d+:\d\d$/.test(t.dur)||t.min!==0)) erro('vídeo',t.id);
         if(t.tipo==='nivel') for(const q of t.qs){ const o=[q.a].concat(q.o.map(x=>x[0])); if(new Set(o).size!==o.length||o.length!==4) erro('opções',q.id); }
         if(t.tipo==='qual') for(const q of t.qs) if(!t.ops.some(o=>o[0]===q.a)) erro('fórmula',q.q);
         const L=(t.exs||[]).concat(t.tipo==='simulado'?t.qs:[],t.tipo==='nivel'?t.qs.map(q=>({id:q.id+'r',c:q.r.c,s:q.r.s,q:q.r.q})):[]);

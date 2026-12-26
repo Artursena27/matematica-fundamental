@@ -17,6 +17,7 @@ São 11 assuntos do 9º ano, na área Geometria. Na busca do app, “capítulo 2
 Em **Painel → Plano de aula** ficam as aulas prontas para dar na tela, separadas por tipo (hoje: **Aula individual → 26/12**, 3 horas, capítulos 27 e 28). No dia da aula, ela também aparece em destaque no Painel.
 - `src/aulas.js` é o motor: roteiro com horários, relógio por bloco, quiz de nivelamento, plano cartesiano que se toca, resolução passo a passo, exercícios com correção, minissimulado com nota e fechamento.
 - Cada aula é um arquivo só de conteúdo, como `src/aula_2612.js`. Para criar outra, copie esse arquivo, troque `id`, `data`, `titulo` e os `blocos`, e inclua o nome na lista de `build.js` e no fim de `test.js`.
+- Vídeo dentro da aula: uma parte `{tipo:'video',min:0,dur:'8:05',yt:'ID do YouTube',t:'título'}` no começo do bloco. O vídeo fica no YouTube como Não listado; o tempo dele não entra na soma do bloco.
 - Relógio, respostas e notas ficam salvos só no aparelho usado na aula (não vão para o Supabase). O botão **Zerar esta aula** limpa tudo.
 - `node test.js` confere se os minutos fecham, se cada gabarito é aceito pela correção e se a resolução chega na resposta.
 
